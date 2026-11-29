@@ -826,9 +826,35 @@
 
   /* Board body: 86px sides at 1280 (Figma 156:8287, content 1108 wide, cards 262), less on small screens */
   .bd-body { padding: 32px clamp(24px, 6.72vw, 86px); max-width: 1440px; }
+  /* ===== Dashboard shell (Figma 1138:28398, 2026-11-29): side nav on the left, no top bar; page on elevation/sunken ===== */
+  .bd { display: flex; align-items: flex-start; gap: 24px; padding: 32px 28px; box-sizing: border-box; background: #EEF2F8; }
+  .bd .bd-body { flex: 1 1 0; min-width: 0; padding: 0; margin: 0; max-width: none; }
+  .bd-side { position: sticky; top: 32px; flex: none; width: 58px; height: calc(100vh - 64px); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; z-index: 5; }
+  .bd-sidetop, .bd-sideme { box-sizing: border-box; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 12px; box-shadow: 0 1px 1px rgba(18,18,23,.05); display: flex; flex-direction: column; align-items: center; }
+  .bd-sidetop { gap: 8px; padding: 8px; }
+  .bd-sidelogo { width: 40px; height: 40px; display: grid; place-items: center; }
+  .bd-sidelogo .bd-logo { width: 32px; height: 32px; border-radius: 7.33px; box-shadow: 0 2px 4px -2px rgba(163,173,194,.12), 0 4px 4px -2px rgba(163,173,194,.08); }
+  .bd-sidedot { width: 3px; height: 3px; border-radius: 50%; background: #DDE4EE; margin: .5px 0; }
+  .bd-navs { display: flex; flex-direction: column; gap: 8px; }
+  .bd-nav { display: flex; padding: 4px; border-radius: 8px; }
+  .bd-nav.on { background: #D9E6FF; }   /* background/accent/strong/brand */
+  .bd-nav button { width: 32px; height: 32px; box-sizing: border-box; padding: 0; display: grid; place-items: center; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; color: #5C6480; box-shadow: 0 2px 2px rgba(24,39,75,.05); cursor: pointer; }
+  .bd-nav.on button { border-color: #A8C3FF; }
+  .bd-nav button:hover { background: #F7F9FC; }
+  .bd-nav button:focus-visible, .bd-meav:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .bd-nav svg { width: 20px; height: 20px; display: block; }
+  .bd-sideme { position: relative; padding: 12px; }
+  .bd-meav { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: #F7F9FC; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
+  .bd-meav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bd-meav .ini { font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; }
+  .bd-memenu { position: absolute; left: calc(100% + 8px); bottom: 0; min-width: 220px; padding: 4px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); display: flex; flex-direction: column; z-index: 7; }
+  .bd-memenu[hidden] { display: none; }
+  .bd-mehead { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid #DDE4EE; font-size: 14px; line-height: 20px; color: #1A1F2E; }
+  .bd-mehead strong { font-weight: 500; }
+  @media (max-width: 720px) { .bd { padding: 16px; gap: 12px; } .bd-side { top: 16px; height: calc(100vh - 32px); } }
   /* ===== Distribution (Figma 465:14440 / 1086:23318, component "Load distribution" 483:16733) ===== */
   .dd-grid { display: flex; flex-direction: column; gap: 20px; }
-  .dd-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #DDE4EE; border-radius: 12px; background: #EEF2F8; min-width: 0; }
+  .dd-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; background: #F7F9FC; min-width: 0; }   /* elevation/secondary (Figma 1138:28414) */
   .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; }
   .dd-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .dd-avatar { flex: none; width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #A8C3FF; border-radius: 999px; background: #F7F9FC; display: grid; place-items: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; object-fit: cover; }
@@ -839,7 +865,7 @@
   .dd-box { padding: 16px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 1px rgba(18,18,23,.05); overflow-x: auto; }
   .dd-table { min-width: 860px; border-radius: 6px; overflow: hidden; }
   .dd-tr { display: flex; align-items: stretch; padding: 0 16px; font-size: 14px; line-height: 20px; color: #454C63; }
-  .dd-tr > .c-order, .dd-tr > .c-type { flex: none; width: 120px; box-sizing: border-box; }
+  .dd-tr > .c-order, .dd-tr > .c-type { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-due { flex: none; width: 220px; box-sizing: border-box; }
   .dd-tr > .c-appr { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-tr { flex: 1 1 0; min-width: 0; display: flex; background: #F7F9FC; }
@@ -879,23 +905,25 @@
   .dd-due.soon { color: #AD7300; }
   .dd-due.late { color: #D62020; }
   .dd-due .day { color: inherit; }
-  /* Distribution day: calendar + date (Figma 1086:23348), with previous / next day buttons (not in Figma yet) */
-  .dd-day { display: flex; align-items: center; gap: 8px; }
-  .dd-day .bd-today { color: #6A7389; min-width: 212px; }
-  .dd-day .bd-today svg { width: 20px; height: 20px; }
-  .dd-day .rv-ibtn:disabled { opacity: .4; cursor: default; }
-  .dd-day .dd-todaybtn { height: 32px; padding: 0 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: var(--sh-xs); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; }
-  .dd-day .dd-todaybtn:hover { background: #F7F9FC; }
-  .dd-day .dd-todaybtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  /* Distribution day (Figma 1169:32622): one bordered box with chevrons, calendar and date */
+  .dd-day { height: 32px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 6px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: 0 1px .5px rgba(106,115,137,.1); }
+  .dd-chev { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
+  .dd-chev svg { width: 20px; height: 20px; display: block; }
+  .dd-chev:hover { background: #EEF2F8; }
+  .dd-date { display: flex; align-items: center; gap: 8px; min-width: 208px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; cursor: pointer; }
+  .dd-date.today { cursor: default; }
+  .dd-date:not(.today):hover span { color: #2557D4; }
+  .dd-date svg { width: 20px; height: 20px; flex: none; }
+  .dd-chev:focus-visible, .dd-date:focus-visible, .dd-add:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .dd-head h2 { color: #454C63; }
+  .dd-head { margin-bottom: 4px; }   /* 24px to the first card (Figma), bd-main gap is 20 */
+  .dd-add { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; cursor: pointer; }
+  .dd-add svg { width: 16px; height: 16px; flex: none; color: #3B74F5; }
+  .dd-add:hover span { text-decoration: underline; text-underline-position: from-font; }
+  .dd-dot { width: 3px; height: 3px; border-radius: 50%; background: #DDE4EE; margin: 0 .5px; }
   .dd-chip { box-sizing: border-box; height: 20px; min-width: 20px; padding: 2px; border: 1px solid #DDE4EE; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px .5px rgba(106,115,137,.1); font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; text-align: center; white-space: nowrap; }
   .dd-appr.ok { color: #0C7F49; }
   .dd-appr svg { width: 16px; height: 16px; flex: none; }
-  /* Designer without orders on the day (Figma 1149:28780): box-open icon, text, primary button */
-  .dd-box.none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 16px; overflow: visible; }
-  .dd-none { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; color: #454C63; }
-  .dd-none svg { width: 40px; height: 40px; display: block; }
-  .dd-box.none .bd-new { background: #2557D4; padding: 6px 12px; }   /* background/brand/default (Builder DS, new palette) */
-  .dd-box.none .bd-new:hover { background: #1C43A5; }
   .dd-empty { margin: 0; padding: 12px 0; font-size: 14px; line-height: 20px; color: #6A7389; }
 
   /* ===== Assign order dialog (Figma 1107:27508) ===== */
@@ -1138,10 +1166,25 @@
 
   <!-- Board -->
   <div id="boardView" class="bd" hidden>
-    <header class="bd-top">
-      <div class="bd-brand"><svg class="bd-logo" viewBox="0 0 88 88" fill="none" aria-hidden="true"><g clip-path="url(#rb-clip0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint0)"/><g filter="url(#rb-filter0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint1)"/></g><path d="M78.1028 40.7909L-2.54209 18.8863C-7.26592 17.6032 -12.1355 20.3925 -13.4186 25.1163L-25.3665 69.1045C-26.6496 73.8283 -23.8603 78.6978 -19.1365 79.9809L61.5084 101.886C66.2322 103.169 71.1018 100.379 72.3849 95.6555L84.3328 51.6674C85.6159 46.9435 82.8266 42.074 78.1028 40.7909Z" fill="white"/><path d="M33.4055 41.1147L0.414455 32.1537C-1.61004 31.6038 -3.69699 32.7992 -4.24688 34.8237C-4.79677 36.8482 -3.60137 38.9352 -1.57687 39.4851L31.4142 48.4461C33.4387 48.9959 35.5257 47.8005 36.0756 45.776C36.6254 43.7515 35.43 41.6646 33.4055 41.1147Z" fill="#B9CCFF"/><path d="M50.3874 59.5037L-3.9868 44.7347C-5.50517 44.3223 -7.07038 45.2188 -7.4828 46.7372C-7.89522 48.2556 -6.99866 49.8208 -5.48029 50.2332L48.8939 65.0022C50.4123 65.4146 51.9775 64.5181 52.3899 62.9997C52.8023 61.4813 51.9058 59.9161 50.3874 59.5037Z" fill="#DCE6FF"/><path d="M21.9066 62.9201L-6.80787 55.1208C-8.32624 54.7083 -9.89146 55.6049 -10.3039 57.1233C-10.7163 58.6416 -9.81974 60.2069 -8.30137 60.6193L20.4131 68.4186C21.9315 68.8311 23.4967 67.9345 23.9091 66.4161C24.3215 64.8978 23.425 63.3325 21.9066 62.9201Z" fill="#DCE6FF"/><path d="M21.9066 76.0128L-6.80787 68.2134C-8.32624 67.801 -9.89146 68.6975 -10.3039 70.2159C-10.7163 71.7343 -9.81974 73.2995 -8.30137 73.7119L20.4131 81.5113C21.9315 81.9237 23.4967 81.0271 23.9091 79.5088C24.3215 77.9904 23.425 76.4252 21.9066 76.0128Z" fill="#DCE6FF"/><path d="M62.2906 74.1794L33.5761 66.3801C32.0577 65.9677 30.4925 66.8642 30.0801 68.3826C29.6677 69.901 30.5642 71.4662 32.0826 71.8786L60.7971 79.678C62.3154 80.0904 63.8807 79.1938 64.2931 77.6754C64.7055 76.1571 63.8089 74.5919 62.2906 74.1794Z" fill="#DCE6FF"/><path d="M23.6675 9.36636C22.7033 20.5986 24.8286 24.3113 35.0026 29.1675C23.7704 28.2033 20.0577 30.3286 15.2015 40.5026C16.1656 29.2704 14.0403 25.5577 3.86637 20.7014C15.0986 21.6656 18.8113 19.5403 23.6675 9.36636Z" fill="url(#rb-paint2)"/><path d="M66.5 57C76.165 57 84 49.165 84 39.5C84 29.835 76.165 22 66.5 22C56.835 22 49 29.835 49 39.5C49 49.165 56.835 57 66.5 57Z" fill="#2BAF85"/><path d="M66.4288 52.5355C73.5386 52.5355 79.3021 46.7719 79.3021 39.6622C79.3021 32.5524 73.5386 26.7888 66.4288 26.7888C59.3191 26.7888 53.5555 32.5524 53.5555 39.6622C53.5555 46.7719 59.3191 52.5355 66.4288 52.5355Z" fill="#34D3A0"/><path d="M60.1998 40.0774L64.7677 44.6454L73.0731 35.0942" stroke="white" stroke-width="1.628" stroke-linecap="round" stroke-linejoin="round"/></g><defs><filter id="rb-filter0" x="0" y="0" width="88" height="88" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feTurbulence type="fractalNoise" baseFrequency="2.7272727489471436 2.7272727489471436" stitchTiles="stitch" numOctaves="3" result="noise" seed="6543"/><feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise"/><feComponentTransfer in="alphaNoise" result="coloredNoise1"><feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/></feComponentTransfer><feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped"/><feFlood flood-color="#00308D" result="color1Flood"/><feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1"/><feMerge result="rb-effect1"><feMergeNode in="shape"/><feMergeNode in="color1"/></feMerge></filter><linearGradient id="rb-paint0" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint1" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint2" x1="23.6675" y1="9.36636" x2="15.2015" y2="40.5026" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD028"/><stop offset="1" stop-color="#FFD749"/></linearGradient><clipPath id="rb-clip0"><rect width="88" height="88" rx="20.1667" fill="white"/></clipPath></defs></svg><span class="bd-word">Slideshot</span></div>
-      <div class="bd-user"><button id="me" class="bd-me" title="Change your name"></button><span class="bd-team" id="myTeam" hidden></span><span class="bd-dot" aria-hidden="true"></span><button id="signOutBtn" class="bd-signout">Sign out</button></div>
-    </header>
+    <!-- Side nav (Figma 1138:28398 / 1169:32641): logo, menu (Distribution, Assigned orders), account -->
+    <nav class="bd-side" aria-label="Dashboard">
+      <div class="bd-sidetop">
+        <span class="bd-sidelogo" title="Slideshot"><svg class="bd-logo" viewBox="0 0 88 88" fill="none" aria-hidden="true"><g clip-path="url(#rb-clip0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint0)"/><g filter="url(#rb-filter0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint1)"/></g><path d="M78.1028 40.7909L-2.54209 18.8863C-7.26592 17.6032 -12.1355 20.3925 -13.4186 25.1163L-25.3665 69.1045C-26.6496 73.8283 -23.8603 78.6978 -19.1365 79.9809L61.5084 101.886C66.2322 103.169 71.1018 100.379 72.3849 95.6555L84.3328 51.6674C85.6159 46.9435 82.8266 42.074 78.1028 40.7909Z" fill="white"/><path d="M33.4055 41.1147L0.414455 32.1537C-1.61004 31.6038 -3.69699 32.7992 -4.24688 34.8237C-4.79677 36.8482 -3.60137 38.9352 -1.57687 39.4851L31.4142 48.4461C33.4387 48.9959 35.5257 47.8005 36.0756 45.776C36.6254 43.7515 35.43 41.6646 33.4055 41.1147Z" fill="#B9CCFF"/><path d="M50.3874 59.5037L-3.9868 44.7347C-5.50517 44.3223 -7.07038 45.2188 -7.4828 46.7372C-7.89522 48.2556 -6.99866 49.8208 -5.48029 50.2332L48.8939 65.0022C50.4123 65.4146 51.9775 64.5181 52.3899 62.9997C52.8023 61.4813 51.9058 59.9161 50.3874 59.5037Z" fill="#DCE6FF"/><path d="M21.9066 62.9201L-6.80787 55.1208C-8.32624 54.7083 -9.89146 55.6049 -10.3039 57.1233C-10.7163 58.6416 -9.81974 60.2069 -8.30137 60.6193L20.4131 68.4186C21.9315 68.8311 23.4967 67.9345 23.9091 66.4161C24.3215 64.8978 23.425 63.3325 21.9066 62.9201Z" fill="#DCE6FF"/><path d="M21.9066 76.0128L-6.80787 68.2134C-8.32624 67.801 -9.89146 68.6975 -10.3039 70.2159C-10.7163 71.7343 -9.81974 73.2995 -8.30137 73.7119L20.4131 81.5113C21.9315 81.9237 23.4967 81.0271 23.9091 79.5088C24.3215 77.9904 23.425 76.4252 21.9066 76.0128Z" fill="#DCE6FF"/><path d="M62.2906 74.1794L33.5761 66.3801C32.0577 65.9677 30.4925 66.8642 30.0801 68.3826C29.6677 69.901 30.5642 71.4662 32.0826 71.8786L60.7971 79.678C62.3154 80.0904 63.8807 79.1938 64.2931 77.6754C64.7055 76.1571 63.8089 74.5919 62.2906 74.1794Z" fill="#DCE6FF"/><path d="M23.6675 9.36636C22.7033 20.5986 24.8286 24.3113 35.0026 29.1675C23.7704 28.2033 20.0577 30.3286 15.2015 40.5026C16.1656 29.2704 14.0403 25.5577 3.86637 20.7014C15.0986 21.6656 18.8113 19.5403 23.6675 9.36636Z" fill="url(#rb-paint2)"/><path d="M66.5 57C76.165 57 84 49.165 84 39.5C84 29.835 76.165 22 66.5 22C56.835 22 49 29.835 49 39.5C49 49.165 56.835 57 66.5 57Z" fill="#2BAF85"/><path d="M66.4288 52.5355C73.5386 52.5355 79.3021 46.7719 79.3021 39.6622C79.3021 32.5524 73.5386 26.7888 66.4288 26.7888C59.3191 26.7888 53.5555 32.5524 53.5555 39.6622C53.5555 46.7719 59.3191 52.5355 66.4288 52.5355Z" fill="#34D3A0"/><path d="M60.1998 40.0774L64.7677 44.6454L73.0731 35.0942" stroke="white" stroke-width="1.628" stroke-linecap="round" stroke-linejoin="round"/></g><defs><filter id="rb-filter0" x="0" y="0" width="88" height="88" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feTurbulence type="fractalNoise" baseFrequency="2.7272727489471436 2.7272727489471436" stitchTiles="stitch" numOctaves="3" result="noise" seed="6543"/><feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise"/><feComponentTransfer in="alphaNoise" result="coloredNoise1"><feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/></feComponentTransfer><feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped"/><feFlood flood-color="#00308D" result="color1Flood"/><feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1"/><feMerge result="rb-effect1"><feMergeNode in="shape"/><feMergeNode in="color1"/></feMerge></filter><linearGradient id="rb-paint0" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint1" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint2" x1="23.6675" y1="9.36636" x2="15.2015" y2="40.5026" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD028"/><stop offset="1" stop-color="#FFD749"/></linearGradient><clipPath id="rb-clip0"><rect width="88" height="88" rx="20.1667" fill="white"/></clipPath></defs></svg></span>
+        <span class="bd-sidedot" aria-hidden="true"></span>
+        <div class="bd-navs">
+          <span class="bd-nav" data-view="distribution"><button type="button" aria-label="Distribution" title="Distribution"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(3 3)" d="M2 1C1.4375 1 1 1.4375 1 2V4H13V2C13 1.4375 12.5625 1 12 1H2ZM0 2C0 0.90625 0.90625 0 2 0H12C13.0938 0 14 0.90625 14 2V12C14 13.0938 13.0938 14 12 14H2C0.90625 14 0 13.0938 0 12V2ZM13 5H7.5V8.5H13V5ZM6.5 5H1V8.5H6.5V5ZM6.5 9.5H1V12C1 12.5625 1.4375 13 2 13H6.5V9.5ZM7.5 13H12C12.5625 13 13 12.5625 13 12V9.5H7.5V13Z" fill="currentColor"/></svg></button></span>
+          <span class="bd-nav" data-view="orders"><button type="button" aria-label="Assigned orders" title="Assigned orders"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(2 2.444)" d="M6.83333 12.4444C6.91667 12.75 7.02778 13.0556 7.13889 13.3333H1.77778C0.805556 13.3333 0 12.5278 0 11.5556V7.55556C0 6.58333 0.805556 5.77778 1.77778 5.77778H12C10.9167 5.77778 9.88889 6.11111 9.05556 6.66667H1.77778C1.27778 6.66667 0.888889 7.05556 0.888889 7.55556V11.5556C0.888889 12.0556 1.27778 12.4444 1.77778 12.4444H6.83333ZM12.8889 3.33333C12.8889 3.58333 12.6944 3.77778 12.4444 3.77778H1.77778C1.52778 3.77778 1.33333 3.58333 1.33333 3.33333C1.33333 3.08333 1.52778 2.88889 1.77778 2.88889H12.4444C12.6944 2.88889 12.8889 3.08333 12.8889 3.33333ZM11.5556 0.444444C11.5556 0.694444 11.3611 0.888889 11.1111 0.888889H3.11111C2.86111 0.888889 2.66667 0.694444 2.66667 0.444444C2.66667 0.194444 2.86111 0 3.11111 0H11.1111C11.3611 0 11.5556 0.194444 11.5556 0.444444ZM13.6667 13.75C13.4444 13.5 13.1389 13.3333 12.7778 13.3333H11.2222C10.8611 13.3333 10.5556 13.5 10.3333 13.75C10.8056 14.0556 11.3889 14.2222 12 14.2222C12.6111 14.2222 13.1944 14.0556 13.6667 13.75ZM14.3333 13.1667C14.8333 12.6111 15.1111 11.8889 15.1111 11.1111C15.1111 9.38889 13.7222 8 12 8C10.2778 8 8.88889 9.38889 8.88889 11.1111C8.88889 11.8889 9.16667 12.6111 9.66667 13.1667C10.0556 12.7222 10.6111 12.4444 11.2222 12.4444H12.7778C13.3889 12.4444 13.9722 12.7222 14.3333 13.1667ZM16 11.1111C16 13.3333 14.2222 15.1111 12 15.1111C9.77778 15.1111 8 13.3333 8 11.1111C8 8.88889 9.77778 7.11111 12 7.11111C14.2222 7.11111 16 8.88889 16 11.1111ZM12 9.77778C11.6389 9.77778 11.3333 10.0833 11.3333 10.4444C11.3333 10.8056 11.6389 11.1111 12 11.1111C12.3611 11.1111 12.6667 10.8056 12.6667 10.4444C12.6667 10.0833 12.3611 9.77778 12 9.77778ZM12 12C11.1389 12 10.4444 11.3056 10.4444 10.4444C10.4444 9.58333 11.1389 8.88889 12 8.88889C12.8611 8.88889 13.5556 9.58333 13.5556 10.4444C13.5556 11.3056 12.8611 12 12 12Z" fill="currentColor"/></svg></button></span>
+        </div>
+      </div>
+      <div class="bd-sideme">
+        <button id="meBtn" class="bd-meav" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
+        <div id="meMenu" class="bd-memenu" role="menu" hidden>
+          <div class="bd-mehead"><strong id="meName"></strong><span class="bd-team" id="myTeam" hidden></span></div>
+          <button id="me" class="bd-menuitem" type="button" role="menuitem">Change your name</button>
+          <button id="signOutBtn" class="bd-menuitem" type="button" role="menuitem">Sign out</button>
+        </div>
+      </div>
+    </nav>
     <div class="bd-body">
       <main class="bd-main" id="content"></main>
       <aside class="bd-activity" aria-labelledby="actTitle"><h2 id="actTitle">Activity</h2><div id="activity"></div></aside>
@@ -1634,11 +1677,10 @@ function sortedProjects() {
 }
 async function renderBoard() {
   const me = displayName(S.user);
-  $("me").textContent = me;
+  $("meName").textContent = me; sideNav(me);
   $("myTeam").textContent = S.myTeam || ""; $("myTeam").hidden = !S.myTeam;
   const c = $("content"); c.innerHTML = "";
   const projects = sortedProjects();
-  c.append(boardTabs());
   if (BOARD.view === "distribution") { $("boardView").classList.add("solo"); renderDistribution(c); return; }
   $("boardView").classList.add("solo");   // Activity is hidden for now; a button to open it comes later (TBU)
   if (!projects.length) {
@@ -1664,6 +1706,28 @@ async function renderBoard() {
 }
 // ---- Activity feed, built from what's already loaded
 // Tabs (Figma: Tab): the order cards, or who works on what
+// Side nav: the active page, the account avatar (Slack photo, else initials) and its menu (name, team, sign out)
+function sideNav(me) {
+  document.querySelectorAll(".bd-nav").forEach((n) => {
+    const on = n.dataset.view === BOARD.view, b = n.querySelector("button");
+    n.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false");
+    b.onclick = () => { if (BOARD.view === n.dataset.view) return; BOARD.view = n.dataset.view; try { localStorage.setItem("qa.view.board", BOARD.view); } catch (e) {} hideNotePop(); renderBoard(); window.scrollTo(0, 0); };
+  });
+  const btn = $("meBtn"), prof = (S.profiles || []).find((x) => S.user && x.user_id === S.user.id) || {};
+  const ini = me.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+  if (btn.dataset.for !== me + "|" + (prof.avatar_url || "")) {
+    btn.dataset.for = me + "|" + (prof.avatar_url || ""); btn.innerHTML = "";
+    if (prof.avatar_url) { const i = new Image(); i.alt = ""; i.src = prof.avatar_url; i.referrerPolicy = "no-referrer"; i.onerror = () => { i.remove(); btn.append(el("span", "ini", ini)); }; btn.append(i); }
+    else btn.append(el("span", "ini", ini));
+  }
+  btn.title = me + (S.myTeam ? " \u00B7 " + S.myTeam : "");
+  const menu = $("meMenu");
+  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside); };
+  const outside = (e) => { if (!menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
+  btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); setTimeout(() => document.addEventListener("click", outside), 0); };
+  menu.onkeydown = (e) => { if (e.key === "Escape") { close(); btn.focus(); } };
+  if (!menu.dataset.wired) { menu.dataset.wired = "1"; menu.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); })); }
+}
 function boardTabs() {
   const t = el("div", "bd-tabs"); t.setAttribute("role", "tablist");
   [["orders", "Assigned orders"], ["distribution", "Distribution"]].forEach(([k, label]) => {
@@ -1709,15 +1773,18 @@ function viewDay() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.g
 function dayNav() {
   const w = el("div", "dd-day"), go = (n) => { BOARD.day = n; hideNotePop(); renderBoard(); };
   const label = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); };
-  if (BOARD.day !== 0) { const t = el("button", "dd-todaybtn", "Today"); t.type = "button"; t.onclick = () => go(0); w.append(t); }
-  const prev = el("button", "rv-ibtn"); prev.type = "button"; prev.innerHTML = CHEV_L; prev.setAttribute("aria-label", "Previous day: " + label(BOARD.day - 1)); prev.title = "Previous day"; prev.onclick = () => go(BOARD.day - 1);
-  const next = el("button", "rv-ibtn"); next.type = "button"; next.innerHTML = CHEV_R; next.setAttribute("aria-label", "Next day: " + label(BOARD.day + 1)); next.title = "Next day"; next.onclick = () => go(BOARD.day + 1);
-  const day = todayLine(viewDay()); day.setAttribute("aria-live", "polite");
+  const prev = el("button", "dd-chev"); prev.type = "button"; prev.innerHTML = CHEV_L; prev.setAttribute("aria-label", "Previous day: " + label(BOARD.day - 1)); prev.title = "Previous day"; prev.onclick = () => go(BOARD.day - 1);
+  const next = el("button", "dd-chev"); next.type = "button"; next.innerHTML = CHEV_R; next.setAttribute("aria-label", "Next day: " + label(BOARD.day + 1)); next.title = "Next day"; next.onclick = () => go(BOARD.day + 1);
+  // Calendar + date (Figma 1169:32623). No Today button in Figma: on another day the date itself goes back to today.
+  const day = el("button", "dd-date"); day.type = "button"; day.innerHTML = ICONS.calday;
+  day.append(el("span", "", viewDay().toLocaleDateString("en-GB", { weekday: "long" }) + ", " + viewDay().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })));
+  day.setAttribute("aria-live", "polite");
+  if (BOARD.day !== 0) { day.title = "Back to today"; day.onclick = () => go(0); } else { day.tabIndex = -1; day.classList.add("today"); }
   w.append(prev, day, next);
   return w;
 }
 function renderDistribution(c) {
-  const head = el("div", "bd-head"); const hl = el("div", "bd-headl"); hl.append(el("h2", "", "Order distributions"));
+  const head = el("div", "bd-head dd-head"); const hl = el("div", "bd-headl"); hl.append(el("h2", "", S.myTeam ? S.myTeam + " team" : "Order distributions"));
   const people = teamDesigners();
   const sel = document.createElement("select"); sel.className = "bd-dd"; sel.setAttribute("aria-label", "Show designers");
   sel.append(new Option("All designers", "all")); people.forEach((p) => sel.append(new Option(p.name, p.user_id)));
@@ -1779,8 +1846,6 @@ function fillStages(key, current) {
 const NOTE_ICON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M0 10.9714V1.82857C0 0.828571 0.828571 0 1.82857 0H10.9714C11.9714 0 12.8 0.828571 12.8 1.82857V7.91429C12.8 8.4 12.6 8.88571 12.2571 9.22857L9.22857 12.2571C8.88571 12.6 8.42857 12.8 7.94286 12.8H1.82857C0.828571 12.8 0 11.9714 0 10.9714ZM7.77143 11.1429L11.1429 7.77143H8.45714C8.08571 7.77143 7.77143 8.08571 7.77143 8.45714V11.1429ZM1.94286 10.0571C1.94286 10.4857 2.31429 10.8571 2.74286 10.8571C3.17143 10.8571 3.54286 10.4857 3.54286 10.0571C3.54286 9.62857 3.17143 9.25714 2.74286 9.25714C2.31429 9.25714 1.94286 9.62857 1.94286 10.0571ZM2.74286 3.54286C3.17143 3.54286 3.54286 3.17143 3.54286 2.74286C3.54286 2.31429 3.17143 1.94286 2.74286 1.94286C2.31429 1.94286 1.94286 2.31429 1.94286 2.74286C1.94286 3.17143 2.31429 3.54286 2.74286 3.54286ZM1.94286 6.4C1.94286 6.82857 2.31429 7.2 2.74286 7.2C3.17143 7.2 3.54286 6.82857 3.54286 6.4C3.54286 5.97143 3.17143 5.6 2.74286 5.6C2.31429 5.6 1.94286 5.97143 1.94286 6.4Z" fill="currentColor"/></g></svg>';
 const CLOCK20 = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><g transform="translate(2 2)"><path d="M15 8C15 4.125 11.875 1 8 1C4.125 1 1 4.125 1 8C1 11.875 4.125 15 8 15C11.875 15 15 11.875 15 8ZM0 8C0 3.59375 3.59375 0 8 0C12.4062 0 16 3.59375 16 8C16 12.4062 12.4062 16 8 16C3.59375 16 0 12.4062 0 8ZM7.5 3.5C7.5 3.21875 7.71875 3 8 3C8.28125 3 8.5 3.21875 8.5 3.5V7.71875L11.2812 9.59375C11.5 9.75 11.5625 10.0625 11.4062 10.2812C11.25 10.5 10.9688 10.5625 10.7188 10.4062L7.71875 8.40625C7.59375 8.3125 7.5 8.15625 7.5 8V3.5Z" fill="currentColor"/></g></svg>';
 const CHECK_SOLID = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14.4C4.465 14.4 1.6 11.535 1.6 8C1.6 4.465 4.465 1.6 8 1.6C11.535 1.6 14.4 4.465 14.4 8C14.4 11.535 11.535 14.4 8 14.4ZM10.95 5.2425C10.6825 5.0475 10.3075 5.1075 10.1125 5.375L7.1275 9.48L5.825 8.1775C5.59 7.9425 5.21 7.9425 4.9775 8.1775C4.745 8.4125 4.7425 8.7925 4.9775 9.025L6.7775 10.825C6.9025 10.95 7.0725 11.0125 7.2475 11C7.4225 10.9875 7.5825 10.8975 7.685 10.755L11.0825 6.08C11.2775 5.8125 11.2175 5.4375 10.95 5.2425Z" fill="#12A45F"/></svg>';
-// Builder DS Icon/regular/box-open (40px, icon/neutral), exported from Figma 1152:29517
-const BOX_OPEN = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path transform="translate(4 5.3)" d="M14.4174 20.4103C13.9695 21.3623 12.7936 21.8102 11.8976 21.2503L4.22627 16.8826V19.7944C4.22627 20.7463 4.73023 21.6422 5.57016 22.1462L14.5294 27.2418C14.6974 27.2978 14.8094 27.4098 14.9774 27.4658V19.0664L14.4174 20.4103ZM14.7534 15.0908L3.7783 8.81928L1.76247 13.4109L12.7376 19.6824L14.7534 15.0908ZM5.12219 7.53139L15.8733 13.6909L26.6244 7.53139L17.2172 2.15582C16.3773 1.70786 15.3694 1.70786 14.5294 2.15582L5.12219 7.53139ZM29.3122 10.7791V19.7944C29.3122 21.4183 28.4723 22.8741 27.0724 23.6581L18.1131 28.8096C16.7132 29.5936 15.0334 29.5936 13.6335 28.8096L4.67423 23.6581C3.33034 22.8741 2.43441 21.4183 2.43441 19.7944V15.8747L0.922537 14.9788C0.0826055 14.5308 -0.197372 13.5789 0.138601 12.739L2.15444 8.03534C2.43441 7.3074 2.99437 6.69145 3.66631 6.29949L13.6335 0.587952C15.0334 -0.195984 16.7132 -0.195984 18.1131 0.587952L28.2483 6.41148C28.8083 6.69145 29.2562 7.13942 29.5362 7.69937L31.888 11.5631C32.112 11.955 32 12.515 31.552 12.795C31.1601 13.0189 30.6001 12.9069 30.3201 12.459L29.3122 10.7791ZM16.7692 15.2028V27.4658C16.9372 27.4098 17.0492 27.2978 17.2172 27.2418L26.1765 22.1462C27.0164 21.6422 27.5204 20.7463 27.5204 19.7944V9.09926L16.7692 15.2028Z" fill="#5C6480"/></svg>';
 const shortDate = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ’" + String(d.getFullYear()).slice(2);
 // Note popover: one shared element, opens from the note icon's bottom-right corner
 function notePop(btn, a) {
@@ -1823,16 +1888,15 @@ function designerCard(d) {
   rows.splice(0, rows.length, ...rows.filter((r) => (r.t >= d0 && r.t < d1) || r.carry || (today && r.t === Infinity)));
   // Assigned points: slides × TREAT_POINTS over the orders of this day (finished ones too)
   const pts = rows.reduce((s, r) => s + pointsOf(r.a), 0);
-  const pw = el("div", "dd-pts"); pw.append(el("span", "", "Assigned points"), el("b", "", String(pts))); top.append(pw);
+  // Right side (Figma 1138:28414): + Assign an order · Assigned points N
+  const pw = el("div", "dd-pts"), add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order"));
+  add.onclick = () => openAssign(null, null, { assignee_id: d.user_id });
+  pw.append(add, el("span", "dd-dot"), el("span", "", "Assigned points"), el("b", "", String(pts))); top.append(pw);
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
   rows.sort((x, y) => (x.complete - y.complete) || (y.late - x.late) || (x.t - y.t));
-  if (!rows.length) {
-    const box = el("div", "dd-box none"), msg = el("div", "dd-none");
-    msg.innerHTML = BOX_OPEN; msg.append(el("span", "", "No order assigned yet"));
-    const b = el("button", "bd-new", "Assign an order"); b.type = "button"; b.onclick = () => openAssign(null, null, { assignee_id: d.user_id });
-    box.append(msg, b); card.append(box); return card;
-  }
+  // No orders that day (Figma 1138:28415): the header alone
+  if (!rows.length) { card.classList.add("none"); return card; }
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
   th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-due", "Deadline"));
