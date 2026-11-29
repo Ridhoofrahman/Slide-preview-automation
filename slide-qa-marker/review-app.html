@@ -890,6 +890,12 @@
   .dd-chip { box-sizing: border-box; height: 20px; min-width: 20px; padding: 2px; border: 1px solid #DDE4EE; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px .5px rgba(106,115,137,.1); font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; text-align: center; white-space: nowrap; }
   .dd-appr.ok { color: #0C7F49; }
   .dd-appr svg { width: 16px; height: 16px; flex: none; }
+  /* Designer without orders on the day (Figma 1149:28780): box-open icon, text, primary button */
+  .dd-box.none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 16px; overflow: visible; }
+  .dd-none { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; color: #454C63; }
+  .dd-none svg { width: 40px; height: 40px; display: block; }
+  .dd-box.none .bd-new { background: #2557D4; padding: 6px 12px; }   /* background/brand/default (Builder DS, new palette) */
+  .dd-box.none .bd-new:hover { background: #1C43A5; }
   .dd-empty { margin: 0; padding: 12px 0; font-size: 14px; line-height: 20px; color: #6A7389; }
 
   /* ===== Assign order dialog (Figma 1107:27508) ===== */
@@ -1773,6 +1779,8 @@ function fillStages(key, current) {
 const NOTE_ICON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M0 10.9714V1.82857C0 0.828571 0.828571 0 1.82857 0H10.9714C11.9714 0 12.8 0.828571 12.8 1.82857V7.91429C12.8 8.4 12.6 8.88571 12.2571 9.22857L9.22857 12.2571C8.88571 12.6 8.42857 12.8 7.94286 12.8H1.82857C0.828571 12.8 0 11.9714 0 10.9714ZM7.77143 11.1429L11.1429 7.77143H8.45714C8.08571 7.77143 7.77143 8.08571 7.77143 8.45714V11.1429ZM1.94286 10.0571C1.94286 10.4857 2.31429 10.8571 2.74286 10.8571C3.17143 10.8571 3.54286 10.4857 3.54286 10.0571C3.54286 9.62857 3.17143 9.25714 2.74286 9.25714C2.31429 9.25714 1.94286 9.62857 1.94286 10.0571ZM2.74286 3.54286C3.17143 3.54286 3.54286 3.17143 3.54286 2.74286C3.54286 2.31429 3.17143 1.94286 2.74286 1.94286C2.31429 1.94286 1.94286 2.31429 1.94286 2.74286C1.94286 3.17143 2.31429 3.54286 2.74286 3.54286ZM1.94286 6.4C1.94286 6.82857 2.31429 7.2 2.74286 7.2C3.17143 7.2 3.54286 6.82857 3.54286 6.4C3.54286 5.97143 3.17143 5.6 2.74286 5.6C2.31429 5.6 1.94286 5.97143 1.94286 6.4Z" fill="currentColor"/></g></svg>';
 const CLOCK20 = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><g transform="translate(2 2)"><path d="M15 8C15 4.125 11.875 1 8 1C4.125 1 1 4.125 1 8C1 11.875 4.125 15 8 15C11.875 15 15 11.875 15 8ZM0 8C0 3.59375 3.59375 0 8 0C12.4062 0 16 3.59375 16 8C16 12.4062 12.4062 16 8 16C3.59375 16 0 12.4062 0 8ZM7.5 3.5C7.5 3.21875 7.71875 3 8 3C8.28125 3 8.5 3.21875 8.5 3.5V7.71875L11.2812 9.59375C11.5 9.75 11.5625 10.0625 11.4062 10.2812C11.25 10.5 10.9688 10.5625 10.7188 10.4062L7.71875 8.40625C7.59375 8.3125 7.5 8.15625 7.5 8V3.5Z" fill="currentColor"/></g></svg>';
 const CHECK_SOLID = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14.4C4.465 14.4 1.6 11.535 1.6 8C1.6 4.465 4.465 1.6 8 1.6C11.535 1.6 14.4 4.465 14.4 8C14.4 11.535 11.535 14.4 8 14.4ZM10.95 5.2425C10.6825 5.0475 10.3075 5.1075 10.1125 5.375L7.1275 9.48L5.825 8.1775C5.59 7.9425 5.21 7.9425 4.9775 8.1775C4.745 8.4125 4.7425 8.7925 4.9775 9.025L6.7775 10.825C6.9025 10.95 7.0725 11.0125 7.2475 11C7.4225 10.9875 7.5825 10.8975 7.685 10.755L11.0825 6.08C11.2775 5.8125 11.2175 5.4375 10.95 5.2425Z" fill="#12A45F"/></svg>';
+// Builder DS Icon/regular/box-open (40px, icon/neutral), exported from Figma 1152:29517
+const BOX_OPEN = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path transform="translate(4 5.3)" d="M14.4174 20.4103C13.9695 21.3623 12.7936 21.8102 11.8976 21.2503L4.22627 16.8826V19.7944C4.22627 20.7463 4.73023 21.6422 5.57016 22.1462L14.5294 27.2418C14.6974 27.2978 14.8094 27.4098 14.9774 27.4658V19.0664L14.4174 20.4103ZM14.7534 15.0908L3.7783 8.81928L1.76247 13.4109L12.7376 19.6824L14.7534 15.0908ZM5.12219 7.53139L15.8733 13.6909L26.6244 7.53139L17.2172 2.15582C16.3773 1.70786 15.3694 1.70786 14.5294 2.15582L5.12219 7.53139ZM29.3122 10.7791V19.7944C29.3122 21.4183 28.4723 22.8741 27.0724 23.6581L18.1131 28.8096C16.7132 29.5936 15.0334 29.5936 13.6335 28.8096L4.67423 23.6581C3.33034 22.8741 2.43441 21.4183 2.43441 19.7944V15.8747L0.922537 14.9788C0.0826055 14.5308 -0.197372 13.5789 0.138601 12.739L2.15444 8.03534C2.43441 7.3074 2.99437 6.69145 3.66631 6.29949L13.6335 0.587952C15.0334 -0.195984 16.7132 -0.195984 18.1131 0.587952L28.2483 6.41148C28.8083 6.69145 29.2562 7.13942 29.5362 7.69937L31.888 11.5631C32.112 11.955 32 12.515 31.552 12.795C31.1601 13.0189 30.6001 12.9069 30.3201 12.459L29.3122 10.7791ZM16.7692 15.2028V27.4658C16.9372 27.4098 17.0492 27.2978 17.2172 27.2418L26.1765 22.1462C27.0164 21.6422 27.5204 20.7463 27.5204 19.7944V9.09926L16.7692 15.2028Z" fill="#5C6480"/></svg>';
 const shortDate = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ’" + String(d.getFullYear()).slice(2);
 // Note popover: one shared element, opens from the note icon's bottom-right corner
 function notePop(btn, a) {
@@ -1819,13 +1827,18 @@ function designerCard(d) {
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
   rows.sort((x, y) => (x.complete - y.complete) || (y.late - x.late) || (x.t - y.t));
+  if (!rows.length) {
+    const box = el("div", "dd-box none"), msg = el("div", "dd-none");
+    msg.innerHTML = BOX_OPEN; msg.append(el("span", "", "No order assigned yet"));
+    const b = el("button", "bd-new", "Assign an order"); b.type = "button"; b.onclick = () => openAssign(null, null, { assignee_id: d.user_id });
+    box.append(msg, b); card.append(box); return card;
+  }
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
   th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-due", "Deadline"));
   const thr = el("span", "c-tr"); TREATS.forEach(([, , label]) => thr.append(el("span", "", label))); th.append(thr, el("span", "c-appr", "Approved slides"));
   table.append(th);
   const body = el("div", "dd-rows");
-  if (!rows.length) body.append(el("p", "dd-empty", today ? "No orders for today." : "No orders on this day."));
   rows.forEach((r) => {
     const row = el("div", "dd-tr go"); row.tabIndex = 0; row.setAttribute("role", "link");
     const p = S.projects[r.key]; const name = p ? p.name : r.a.order_name;
@@ -1973,7 +1986,8 @@ function assignRow(a) {
   who.addEventListener("change", syncWho); syncWho();
   cols.append(who, trs, note); r.append(cols, x); return r;
 }
-function openAssign(key, title) {
+// preset (new order only): { assignee_id } fills the first designer row (empty Distribution card)
+function openAssign(key, title, preset) {
   $("asTitle").textContent = title || "Assign order";
   $("asSave").textContent = key ? "Save" : "Assign order";
   const rows = key ? (S.assignments || {})[key] || [] : [];
@@ -1990,7 +2004,7 @@ function openAssign(key, title) {
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
     if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } } };
   const box = $("asRows"); box.innerHTML = "";
-  (rows.length ? rows : [null]).forEach((a) => box.append(assignRow(a)));
+  (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
   updateRemoveButtons();
   $("asErr").textContent = "";
   $("assignDialog").showModal();
