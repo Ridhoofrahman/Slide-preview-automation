@@ -1045,7 +1045,8 @@
   /* strip (Figma 177:10882): sunken panel, 161 x 78 slides 8px apart, number column + image, hover and selected fills;
      the delete button sits under the number on hover */
   .review .rv-work { padding: 0 24px 24px; }
-  .rv-stripwrap { padding-top: 20px; margin: 0 -4px; background: linear-gradient(#F7F9FC 20px, transparent 20px); }
+  /* Solid behind the designer chips too (tag team): the main slide scrolled under them showed through (2026-11-29) */
+  .rv-stripwrap { padding-top: 20px; margin: 0 -4px; background: #F7F9FC; }
   .review .rv-strip { background: #EEF2F8; border: 0; border-radius: 12px; padding: 0 4px; box-shadow: var(--sh-xs); }   /* elevation/sunken */
   .review .rv-scroll { flex: none; width: 24px; padding: 0; border: 0; background: none; color: #5C6480; display: grid; place-items: center; cursor: pointer; }
   .review .rv-scroll svg { width: 24px; height: 24px; }
