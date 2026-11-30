@@ -1196,7 +1196,7 @@
   .bd { gap: 28px; }
   .bd-sidetop, .bd-sideme { box-shadow: 0 2px 2px rgba(24,39,75,.05); }
   .bd-sidetop { padding: 12px 8px; }
-  .bd-sideme { padding: 8px; }
+  .bd-sideme { width: 58px; height: 58px; padding: 0; justify-content: center; }   /* square card, 32px photo centred (Figma 1273:49286) */
   /* Menu (Figma Side nav): no halo; the active button is accent/soft/brand with outline/strong/brand and a solid brand icon */
   .bd-nav { padding: 0; }
   .bd-nav.on { background: none; }
@@ -1208,21 +1208,51 @@
   .bd-new { background: #2557D4; }
   .bd-new:hover { background: #1C43A5; }
   .bd-title h3 { color: #1B212C; }   /* text/title */
+  /* Order card (Figma 1009:16406): labels text/subtle, values text/body; progress radius 4 (radii/s); hover shadow as in Figma */
+  .bd-row { color: #6A7389; }
+  .bd-row .v { color: #454C63; }
+  .bd-bar { border-radius: 4px; }
+  .bd-card:hover, .bd-card:focus-within { box-shadow: 0 6px 7px rgba(163,173,194,.12), 0 10px 16px rgba(163,173,194,.1); }
   /* Review page */
   .rv-titlewrap .rv-name { font-size: 20px; line-height: 32px; font-weight: 500; color: #1B212C; }   /* text-m/Medium, text/title */
-  .rv-head .rv-titlewrap { gap: 10px; }
   .rv-right { gap: 16px; }
-  .review .rv-strip { background: #FFFFFF; padding: 8px; box-shadow: 0 2px 2px rgba(24,39,75,.05); }   /* Slide list panel: elevation/default, radius 12 */
-  .review .rv-rail { padding: 0; }
   .review .rv-scroll { width: 20px; }
   .review .rv-scroll svg { width: 20px; height: 20px; }
   .review .rv-details h4 { color: #1B212C; }
   .review .rv-details section + section h4 { color: #6A7389; }   /* Speaker notes: text/subtle */
   .rv-ptitle-l b { color: #1B212C; }
-  .rv-facts { padding: 0 20px; background: #F7F9FC; border-top: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; }   /* elevation/secondary band with outline lines */
-  .rv-facts > div { padding: 12px 0; }
-  .rv-facts > div + div { padding: 12px 10px; }
-  .rv-facts > div:first-child { padding-right: 4px; }
+  /* Sender (Figma 1273:51557): 98px band on elevation/secondary, level with the slide strip; name + team on the left, a line, clock + time on the right */
+  .rv-sender { flex: none; box-sizing: border-box; height: 98px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; background: #F7F9FC; border-top: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; }
+  .rv-sender .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }   /* the line and the time stay together on the right, whatever the name's length */
+  .rv-sender .l { font-size: 12px; line-height: 16px; color: #6A7389; }
+  .rv-sender b { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-sender .team { font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-sender .rule { flex: none; align-self: stretch; width: 1px; background: #DDE4EE; }
+  .rv-sender .when { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; }
+  .rv-sender .when svg { width: 20px; height: 20px; display: block; color: #5C6480; }
+  /* Slide strip (Figma 518:29441): a full-width sunken band under the header, not a floating card */
+  .rv-stripwrap { margin: 0 -24px; padding: 9px 8px; background: #EEF2F8; border-bottom: 1px solid #DDE4EE; }
+  /* Designer filter (Figma 1273:53381): Builder DS Dropdown next to the order name; open = outline/strong/brand, chevron up */
+  .rv-head .rv-titlewrap { gap: 20px; }
+  .rv-titlewrap .rv-name { font-size: 16px; line-height: 24px; }   /* text-base/Medium */
+  .rv-dsel { position: relative; flex: none; }
+  .rv-dsel:empty { display: none; }
+  .rv-dbtn { display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box; padding: 4px 8px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); font: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; cursor: pointer; white-space: nowrap; }
+  .rv-dbtn span { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+  .rv-dbtn svg { width: 20px; height: 20px; flex: none; transition: transform .15s ease; }
+  .rv-dbtn:hover { background: #F7F9FC; }
+  .rv-dbtn[aria-expanded="true"] { border-color: #3B74F5; }
+  .rv-dbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .rv-dbtn:focus-visible, .rv-ditem:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .rv-dmenu { position: absolute; left: 0; top: 36px; z-index: 40; display: flex; flex-direction: column; min-width: 100%; padding: 4px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: var(--sh-m); }
+  .rv-dmenu[hidden] { display: none; }
+  .rv-ditem { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 38px; padding: 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 20px; color: #454C63; text-align: left; white-space: nowrap; cursor: pointer; }
+  .rv-ditem .m { color: #6A7389; }
+  .rv-ditem:hover { background: #F7F9FC; }
+  .rv-ditem[aria-selected="true"] { background: #EEF4FF; }
+  .review .rv-strip { background: none; padding: 0; border-radius: 0; box-shadow: none; }
+  .rv-stripwrap.stuck .rv-strip { box-shadow: none; }
+  .review .rv-rail { gap: 0; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -1292,7 +1322,7 @@
   <div id="reviewView" class="review" hidden role="dialog" aria-modal="true" aria-labelledby="rvProject">
     <header class="rv-head">
       <button id="backBtn" class="rv-back" aria-label="Back to slides"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.91793 10.2848C6.73032 10.124 6.73032 9.85595 6.91793 9.69514L12.4925 4.1206C12.6533 3.9598 12.9213 3.9598 13.0821 4.1206C13.2697 4.28141 13.2697 4.54941 13.0821 4.71022L7.82915 9.98995L13.0821 15.2697C13.2697 15.4305 13.2697 15.6985 13.0821 15.8593C12.9213 16.0469 12.6533 16.0469 12.4925 15.8593L6.91793 10.2848Z" fill="currentColor"/></svg></button>
-      <div class="rv-titlewrap"><h2 id="rvProject" class="rv-name"></h2></div>
+      <div class="rv-titlewrap"><h2 id="rvProject" class="rv-name"></h2><div class="rv-dsel" id="rvFilter"></div></div>
       <div class="rv-right"><span class="rv-progress" id="rvProgress"></span>
         <div class="rv-cgroup" id="rvCompileGroup" hidden><button id="rvCompile" class="rv-cbtn" type="button">Compile slides</button><button id="rvFinal" class="rv-clink" type="button" aria-label="Copy final link" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.4722 5.47211C12.1944 4.80545 13.1111 4.44434 14.0833 4.44434C16.25 4.44434 18 6.19434 18 8.361C18 9.38878 17.5833 10.3888 16.8611 11.111L14.6667 13.3054C13.9167 14.0277 12.9444 14.4443 11.8889 14.4443C9.75 14.4443 8 12.6943 8 10.5554C8 9.97211 8.11111 9.44434 8.36111 8.94434C8.44444 8.72211 8.72222 8.611 8.94444 8.72211C9.16667 8.80545 9.25 9.08323 9.16667 9.30545C8.97222 9.69434 8.88889 10.111 8.88889 10.5554C8.88889 12.2221 10.25 13.5554 11.8889 13.5554C12.6944 13.5554 13.4722 13.2499 14.0278 12.6666L16.2222 10.4721C16.8056 9.91656 17.1111 9.13878 17.1111 8.361C17.1111 6.69434 15.75 5.33322 14.1111 5.33322C13.3611 5.33322 12.6667 5.611 12.1111 6.08323C11.9167 5.861 11.6944 5.63878 11.4722 5.47211ZM8.11111 6.44434C7.30556 6.44434 6.52778 6.74989 5.97222 7.33323L3.77778 9.52767C3.19444 10.0832 2.88889 10.861 2.88889 11.6388C2.88889 13.3054 4.25 14.6666 5.91667 14.6666C6.63889 14.6666 7.36111 14.3888 7.88889 13.9166C8.08333 14.1388 8.30556 14.361 8.52778 14.5554C7.80556 15.1943 6.88889 15.5554 5.91667 15.5554C3.75 15.5554 2 13.8054 2 11.6666C2 10.611 2.41667 9.63878 3.13889 8.88878L5.33333 6.69434C6.08333 5.97211 7.05556 5.55545 8.11111 5.55545C10.25 5.55545 12 7.30545 12 9.47211C12 10.0277 11.8889 10.5832 11.6389 11.0832C11.5556 11.3054 11.2778 11.3888 11.0556 11.3054C10.8333 11.1943 10.75 10.9166 10.8333 10.6943C11.0278 10.3054 11.1111 9.88878 11.1111 9.47211C11.1111 7.80545 9.75 6.44434 8.11111 6.44434Z" fill="currentColor"/></svg></button></div>
       <div class="rv-tools" role="group" aria-label="View">
@@ -1312,7 +1342,7 @@
     </header>
     <div class="rv-main">
       <div class="rv-work" id="rvWork">
-        <div class="rv-stripwrap" id="rvStripWrap"><div class="rv-filter" id="rvFilter" role="toolbar" aria-label="Show slides for"></div><div class="rv-strip">
+        <div class="rv-stripwrap" id="rvStripWrap"><div class="rv-strip">
           <button class="rv-scroll" id="railPrev" aria-label="Scroll slides left"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.8757 6L9.3 11.5757C9.06569 11.8101 9.06569 12.1899 9.3 12.4243L14.8757 18" stroke="currentColor" stroke-linecap="round"/></svg></button>
           <nav class="rv-rail" id="rvRail" aria-label="Slides in this order"></nav>
           <button class="rv-scroll" id="railNext" aria-label="Scroll slides right"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.12427 6L14.7 11.5757C14.9343 11.8101 14.9343 12.1899 14.7 12.4243L9.12427 18" stroke="currentColor" stroke-linecap="round"/></svg></button>
@@ -1331,11 +1361,11 @@
           <div class="rv-ptitle-l"><span>Order ID</span><b id="rvOrderId"></b></div>
           <div class="rv-ptitle-r"><span id="rvSlideNo"></span><span id="rvStatus" class="rv-tag"></span></div>
         </div>
-        <dl class="rv-facts" id="rvFacts">
-          <div><dt>Sent by</dt><dd id="rvBy"></dd></div>
-          <div><dt>Team</dt><dd id="rvTeam"></dd></div>
-          <div><dt>Time</dt><dd id="rvTime"></dd></div>
-        </dl>
+        <div class="rv-sender" id="rvFacts">
+          <div class="who"><span class="l">Sent by</span><b id="rvBy"></b><span class="team" id="rvTeam"></span></div>
+          <span class="rule" aria-hidden="true"></span>
+          <div class="when"><span id="rvClock" aria-hidden="true"></span><span id="rvTime"></span></div>
+        </div>
         <div class="rv-decision" id="decisionBox">
           <div class="rv-dmnote" id="rvNoteBox" hidden><span>Note for DM:</span><p id="rvNote"></p></div>
           <div class="rv-actions" id="decisionBtns">
@@ -2457,7 +2487,7 @@ async function renderReview() {
   $("rvNoteBox").hidden = !shot.note; $("rvNote").textContent = shot.note ? "\u201C" + shot.note + "\u201D" : "";
   $("rvBy").textContent = shot.designer || "\u2014"; $("rvBy").title = shot.designer || "";
   $("rvTeam").textContent = shot.team || "\u2014"; $("rvTeam").title = shot.team || "";
-  $("rvTime").textContent = sentTime(shot.created_at);
+  $("rvTime").textContent = sentTime(shot.created_at); if (!$("rvClock").firstChild) $("rvClock").innerHTML = CLOCK20;
   $("rvTime").title = new Date(shot.created_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   // Decision: two buttons until the DM decides, then a banner with Cancel
@@ -2494,19 +2524,30 @@ function renderFilter(all) {
   S.railFilter = S.railFilter || {};
   let f = S.railFilter[S.project] || "all";
   if (f !== "all" && !rows.some((a) => a.assignee_id === f)) f = S.railFilter[S.project] = "all";
-  const chip = (id, label, extra) => {
-    const b = el("button", "rv-chip"); b.type = "button"; b.setAttribute("aria-pressed", String(f === id));
-    b.append(el("span", "", label)); if (extra) b.append(el("span", "rv-chipmeta", extra));
-    b.onclick = () => { S.railFilter[S.project] = id; renderRail(); applyView(); };
-    box.append(b);
-  };
-  const p = S.projects[S.project];
-  if (rows.length >= 2) {   // designer chips once two or more people work on the order
-    chip("all", "All slides");
+  // Dropdown next to the order name (Figma 1273:53381), once two or more people work on the order:
+  // All designers, then each designer with their number of slides
+  if (rows.length >= 2) {
+    const cur = rows.find((a) => a.assignee_id === f);
+    const btn = el("button", "rv-dbtn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    btn.append(el("span", "", cur ? cur.assignee_name : "All designers")); btn.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const menu = el("div", "rv-dmenu"); menu.setAttribute("role", "listbox"); menu.setAttribute("aria-label", "Show slides for"); menu.hidden = true;
+    const item = (id, label, meta) => {
+      const o = el("button", "rv-ditem"); o.type = "button"; o.setAttribute("role", "option"); o.setAttribute("aria-selected", String(f === id));
+      o.append(el("span", "", label)); if (meta) o.append(el("span", "m", meta));
+      o.onclick = () => { close(); S.railFilter[S.project] = id; renderRail(); applyView(); };
+      menu.append(o);
+    };
+    const outside = (e) => { if (!box.contains(e.target)) close(); };
+    const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside); };
+    btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); setTimeout(() => document.addEventListener("click", outside), 0); };
+    box.onkeydown = (e) => { if (e.key === "Escape" && !menu.hidden) { close(); btn.focus(); } };
+    item("all", "All designers");
     rows.forEach((a) => {
       const sent = a.slides.filter((n) => all.some((x) => x.slide_number === n)).length;
-      chip(a.assignee_id, a.assignee_name + (a.assignee_team ? "_" + a.assignee_team : ""), sent + "/" + a.slides.length + " sent");
+      item(a.assignee_id, a.assignee_name, a.slides.length + (a.slides.length === 1 ? " slide" : " slides"));
+      menu.lastChild.title = (a.assignee_team ? a.assignee_name + "_" + a.assignee_team + " \u00B7 " : "") + sent + "/" + a.slides.length + " sent";
     });
+    box.append(btn, menu);
   }
   return f === "all" ? null : rows.find((a) => a.assignee_id === f);
 }
