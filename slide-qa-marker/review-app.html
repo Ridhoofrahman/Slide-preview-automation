@@ -1920,6 +1920,9 @@ function designerCard(d) {
     const tc = el("span", "c-type"), stage = r.meta.stage || (p ? orderStage(p) : "First Draft");
     tc.append(stageChip(stage));
     if (r.meta.internal) tc.append(el("span", "bd-stat int", "INTERNAL"));
+    // Tag team, as on the order card: slides or distribution from more than one team
+    const teams = p && p.teams ? p.teams : new Set(((S.assignments || {})[r.key] || []).map((a) => a.assignee_team).filter(Boolean));
+    if (teams.size > 1) { const t = el("span", "bd-stat tt", "TAG TEAM"); t.title = [...teams].join(" + "); tc.append(t); }
     row.append(tc);
     const due = el("span", "c-due dd-due");
     if (r.t === Infinity) { due.append(document.createTextNode("–")); due.title = "No deadline"; }
