@@ -862,7 +862,7 @@
   @media (max-width: 720px) { .bd { padding: 16px; gap: 12px; } .bd-side { top: 16px; height: calc(100vh - 32px); } }
   /* ===== Distribution (Figma 465:14440 / 1086:23318, component "Load distribution" 483:16733) ===== */
   .dd-grid { display: flex; flex-direction: column; gap: 20px; }
-  .dd-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: #FFFFFF; min-width: 0; }   /* white card, padding 16, gap 12 (Figma 1221:41727) */
+  .dd-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: #F7F9FC; min-width: 0; }   /* elevation/secondary card, padding 16, gap 12 (Figma 483:16733) */
   .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
   .dd-free { flex-wrap: wrap; gap: 8px 12px; }   /* designers without orders, one card */
   .dd-whoone { display: inline-flex; align-items: center; gap: 8px; }
@@ -875,29 +875,39 @@
   .dd-card.none .dd-pts b { color: #6A7389; }   /* no orders that day: the 0 is subtle (Figma 1221:41750) */
   .dd-box { padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); overflow: auto hidden; }   /* the table itself carries the border */
   .dd-table { min-width: 860px; }
-  .dd-tr { display: flex; align-items: stretch; padding: 0 16px; font-size: 14px; line-height: 20px; color: #454C63; }
-  /* Columns (Figma 1221:41727): order 160, type 200, deadline 160, slides to work (flex), approved 148 */
-  .dd-tr > .c-order { flex: none; width: 160px; box-sizing: border-box; }
+  .dd-tr { display: flex; align-items: stretch; font-size: 14px; line-height: 20px; color: #454C63; }
+  /* Columns (Figma 483:16733, 2026-11-30): order 240, type 300, slides to work (flex), deadline 160, approved 148; each column after the first has a 1px outline/soft/neutral line on its left, full row height */
+  .dd-tr > span { box-sizing: border-box; display: flex; align-items: center; }
+  .dd-tr > span + span { border-left: 1px solid #DDE4EE; }
+  .dd-tr > .c-order { flex: none; width: 240px; box-sizing: border-box; }
   .dd-tr > .c-type { flex: none; width: 300px; box-sizing: border-box; }
   .dd-tr > .c-due { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-appr { flex: none; width: 148px; box-sizing: border-box; }
   .dd-tr > .c-sl { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
-  .dd-th { background: #EEF2F8; font-weight: 500; color: #6A7389; padding: 0 20px; }   /* elevation/sunken header, text/subtle */
-  .dd-th > span { display: flex; align-items: center; padding: 4px 0; }
-  .dd-th > .c-type, .dd-th > .c-due { padding-left: 16px; }
-  .dd-th > .c-appr { justify-content: flex-end; padding-left: 12px; }
-  .dd-th > .c-sl { padding: 12px; }
-  .dd-rows .dd-tr { padding: 8px 20px; border-bottom: 1px solid #EEF2F8; }   /* 8px around each row, divider/soft between rows (Figma 1221:41751) */
+  .dd-th { background: #F7F9FC; font-weight: 500; color: #6A7389; }   /* elevation/secondary header, text/caption (Figma 483:16733) */
+  .dd-th > span { padding: 4px 16px; }
+  .dd-th > .c-order { justify-content: space-between; padding: 4px 16px 4px 20px; }
+  .dd-th > .c-appr { justify-content: flex-end; padding: 4px 20px 4px 16px; }
+  .dd-th > .c-sl { padding: 12px 16px; }
+  .dd-thl { display: flex; align-items: center; gap: 8px; }
+  /* Number of orders (Builder DS Tag Blue / Number) */
+  .dd-count { box-sizing: border-box; min-width: 20px; height: 20px; padding: 2px 5px; border: 1px solid #A8C3FF; border-radius: 20px; background: #EEF4FF; box-shadow: 0 1px .5px rgba(106,115,137,.1); font-size: 12px; line-height: 16px; font-weight: 400; color: #2557D4; text-align: center; }
+  /* + assigns an order to this designer (Builder DS Button Icon, 16px plus) */
+  .dd-add { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 6px; background: none; color: #5C6480; display: grid; place-items: center; cursor: pointer; position: relative; }
+  .dd-add svg { width: 16px; height: 16px; display: block; }
+  .dd-add:hover { color: #2557D4; }
+  .dd-add:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .dd-rows .dd-tr { border-bottom: 1px solid #EEF2F8; }   /* divider/soft between rows */
   .dd-rows .dd-tr:last-child { border-bottom: 0; }   /* none under the last row (Uda, 2026-11-30) */
-  .dd-rows .dd-tr > .c-order, .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due, .dd-rows .dd-tr > .c-appr { padding-top: 8px; padding-bottom: 8px; display: flex; align-items: center; }
-  .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due { padding-left: 16px; padding-right: 16px; }
-  .dd-rows .dd-tr > .c-type { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding-right: 8px; }
+  .dd-rows .dd-tr > span { padding: 8px 16px; }
+  .dd-rows .dd-tr > .c-order { padding: 8px 8px 8px 20px; }
+  .dd-rows .dd-tr > .c-type { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; }
   .dd-typeline { display: flex; gap: 8px; }
-  /* Type chips in the table are 14px (Figma 1221:41751): 12px square, REVISION's number at 12px */
-  .dd-rows .c-type .bd-stat { height: 26px; box-sizing: border-box; padding: 2px 6px; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: #6A7389; }
-  .dd-rows .c-type .bd-stat::before { width: 12px; height: 12px; }
-  .dd-rows .c-type .bd-stat .n { font-size: 12px; line-height: 16px; }
-  .dd-rows .dd-tr > .c-appr { justify-content: flex-end; gap: 4px; padding-left: 12px; }
+  /* Type chips (Figma 1009:16321, Design statuses): 12px Medium, 10px square */
+  .dd-rows .c-type .bd-stat { height: 20px; box-sizing: border-box; padding: 2px 4px 2px 5px; gap: 7px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0; color: #6A7389; }
+  .dd-rows .c-type .bd-stat::before { width: 10px; height: 10px; }
+  .dd-rows .c-type .bd-stat .n { font-size: inherit; line-height: inherit; }
+  .dd-rows .dd-tr > .c-appr { justify-content: flex-end; gap: 8px; padding: 8px 20px 8px 16px; }
   .dd-rows .dd-tr.go { cursor: pointer; }
   .dd-rows .dd-tr.go:hover { background: #F7F9FC; }   /* row hover (Figma 1221:41727, Order #153468) */
   .dd-rows .dd-tr.go:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
@@ -913,7 +923,7 @@
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
   .dd-pop p { margin: 0; padding: 1px 0; font-size: 14px; line-height: 20px; color: #454C63; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Slides to work: one line per treatment that has slides: tag (FU/RD/RW on accent/strong/neutral, weights on accent/soft/warning) + chips */
-  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 12px; }   /* one line per treatment, 12px apart, no rule (Uda, 2026-11-30) */
+  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 12px 16px; }   /* one line per treatment, 12px apart, no rule (Uda, 2026-11-30) */
   .dd-sl { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
   .dd-sltag { flex: none; min-width: 24px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
   .dd-sltag.fb { background: #FFEFBD; }   /* background/accent/strong/warning */
@@ -1977,7 +1987,7 @@ function designerCard(d) {
   rows.splice(0, rows.length, ...rows.filter((r) => (r.t >= d0 && r.t < d1) || r.carry || (today && r.t === Infinity)));
   // Assigned points: slides × TREAT_POINTS over the orders of this day (finished ones too)
   const pts = rows.reduce((s, r) => s + pointsOf(r.a), 0);
-    // Assigning is done from the header button only (Uda, 2026-11-30)
+    // Assign from the page header or the + in this card's table header (Figma 483:16733)
   const pw = el("div", "dd-pts"); pw.append(el("span", "", "Assigned points"), el("b", "", fmtPts(pts))); top.append(pw);
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
@@ -1987,7 +1997,15 @@ function designerCard(d) {
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
   // Column order (Uda, 2026-11-30): what is worked on (order, type, slides), then its status (deadline, approved)
-  th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-sl", "Slides to work"), el("span", "c-due", "Deadline"), el("span", "c-appr", "Approved slides"));
+  // Assigned orders + the number of orders that day + "+" to assign an order to this designer (Figma 483:16733)
+  const ho = el("span", "c-order"), hl = el("span", "dd-thl"), cnt = el("span", "dd-count", String(rows.length));
+  cnt.title = rows.length + (rows.length === 1 ? " order" : " orders");
+  hl.append(el("span", "", "Assigned orders"), cnt);
+  const add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus;
+  add.setAttribute("aria-label", "Assign an order to " + d.name); add.title = "Assign an order to " + d.name;
+  add.onclick = () => openAssign(null, null, { assignee_id: d.user_id, name: d.name });
+  ho.append(hl, add);
+  th.append(ho, el("span", "c-type", "Type"), el("span", "c-sl", "Slides to work"), el("span", "c-due", "Deadline"), el("span", "c-appr", "Approved slides"));
   table.append(th);
   const body = el("div", "dd-rows");
   rows.forEach((r) => {
@@ -2109,13 +2127,15 @@ function parseSlides(txt) {
 const rangesOf = (nums) => { const out = []; let i = 0; while (i < nums.length) { let j = i; while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++; out.push(i === j ? String(nums[i]) : nums[i] + "-" + nums[j]); i = j + 1; } return out.join(", "); };
 const orderId = (name) => { const t = String(name || "").trim(); const m = t.match(/^(?:order\s*)?#?\s*(\d+)\s*$/i) || t.match(/^(?:order\s*)?#?\s*(\d{5,7})(?!\d)/i); return m ? m[1] : t.toLowerCase(); };
 function orderNameFrom(v) { const t = String(v || "").trim(); const m = t.match(/^(?:order\s*)?#?\s*(\d{5,7})$/i); return m ? "Order #" + m[1] : t; }
-function designerSelect(value) {
+function designerSelect(value, label) {
   const sel = document.createElement("select"); sel.className = "as-who"; sel.setAttribute("aria-label", "Designer");
   sel.append(new Option("Select designer", ""));
   const people = (S.profiles || []).slice().sort((a, b) => a.name.localeCompare(b.name));
   const mine = people.filter((p) => S.myTeam && p.team === S.myTeam), others = people.filter((p) => !(S.myTeam && p.team === S.myTeam));
   const group = (label, list) => { if (!list.length) return; const g = document.createElement("optgroup"); g.label = label; list.forEach((p) => g.append(new Option(p.name + (p.team ? "_" + p.team : ""), p.user_id))); sel.append(g); };
   group(S.myTeam ? "Your team (" + S.myTeam + ")" : "People", mine); group("Other teams", others);
+  // Someone who isn't in profiles (e.g. a sender from outside the team) still shows by name
+  if (value && ![...sel.options].some((o) => o.value === value)) sel.append(new Option(label || "Unknown designer", value));
   sel.value = value || "";
   return sel;
 }
@@ -2136,7 +2156,7 @@ function dueField(iso, ph) {
 function updateRemoveButtons() { const rows = [...$("asRows").children]; rows.forEach((r) => r.querySelector(".as-remove").classList.toggle("off", rows.length < 2)); $("asAssign").classList.toggle("single", rows.length < 2); }
 function assignRow(a) {
   const r = el("div", "as-row as-line"); const cols = el("div", "as-cols");
-  const who = designerSelect(a ? a.assignee_id : "");
+  const who = designerSelect(a ? a.assignee_id : "", a && a.assignee_name);
   const syncWho = () => { who.classList.toggle("ph", !who.value); who.title = who.value ? who.selectedOptions[0].textContent : ""; };
   const trs = el("div", "as-trs"), t = treatmentsOf(a), vals = {};
   ALL_TREATS.forEach(([k]) => { vals[k] = a ? rangesOf(t[k]) : ""; });
@@ -2185,7 +2205,7 @@ function openAssign(key, title, preset) {
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
     if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } syncStageMode(); } };
   const box = $("asRows"); box.innerHTML = "";
-  (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
+  (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
   updateRemoveButtons(); syncStageMode();
   $("asErr").textContent = "";
   $("assignDialog").showModal();
@@ -2208,7 +2228,8 @@ async function saveAssign() {
     const TR = treatsFor(stage);
     if (!id && !note && TR.every(([k]) => !txt[k])) continue;
     if (!id) { err("Choose a designer for every row.", r); return; }
-    const prof = (S.profiles || []).find((x) => x.user_id === id) || {};
+    // Not in profiles: keep the name the select shows (from the existing distribution or the card)
+    const prof = (S.profiles || []).find((x) => x.user_id === id) || { name: (r.querySelector(".as-who").selectedOptions[0] || {}).textContent };
     const tr = {}, mine = {};
     for (const [k, tag, name] of TR) {
       const label = TR === FEEDBACK ? "\u00D7" + tag : name;
