@@ -867,15 +867,16 @@
   .dd-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .dd-avatar { flex: none; width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #A8C3FF; border-radius: 999px; background: #F7F9FC; display: grid; place-items: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; object-fit: cover; }
   img.dd-avatar { border-color: #DDE4EE; }
-  .dd-name { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-name { font-size: 14px; line-height: 20px; font-weight: 600; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd-pts { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }
   .dd-pts b { font-size: 20px; line-height: 32px; font-weight: 500; color: #454C63; }
+  .dd-card.none .dd-pts b { color: #6A7389; }   /* no orders that day: the 0 is subtle (Figma 1221:41750) */
   .dd-box { padding: 16px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 1px rgba(18,18,23,.05); overflow-x: auto; }
   .dd-table { min-width: 860px; border-radius: 6px; overflow: hidden; }
   .dd-tr { display: flex; align-items: stretch; padding: 0 16px; font-size: 14px; line-height: 20px; color: #454C63; }
   /* Columns (Figma 1221:41727): order 160, type 200, deadline 160, slides to work (flex), approved 148 */
   .dd-tr > .c-order { flex: none; width: 160px; box-sizing: border-box; }
-  .dd-tr > .c-type { flex: none; width: 200px; box-sizing: border-box; }
+  .dd-tr > .c-type { flex: none; width: 300px; box-sizing: border-box; }
   .dd-tr > .c-due { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-appr { flex: none; width: 148px; box-sizing: border-box; }
   .dd-tr > .c-sl { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
@@ -883,11 +884,12 @@
   .dd-th > span { display: flex; align-items: center; padding: 4px 0; }
   .dd-th > .c-type, .dd-th > .c-due { padding-left: 16px; }
   .dd-th > .c-appr { justify-content: flex-end; padding-left: 12px; }
-  .dd-th > .c-sl { padding: 12px; }
-  .dd-rows .dd-tr { border-bottom: 1px solid #EEF2F8; }   /* divider/soft, last row too (Figma) */
+  .dd-th > .c-sl { padding: 12px 16px; }
+  .dd-rows .dd-tr { padding: 8px 16px; border-bottom: 1px solid #EEF2F8; }   /* 8px around each row, divider/soft between rows (Figma 1221:41751) */
+  .dd-rows .dd-tr:last-child { border-bottom: 0; }   /* none under the last row (Uda, 2026-11-30) */
   .dd-rows .dd-tr > .c-order, .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due, .dd-rows .dd-tr > .c-appr { padding-top: 8px; padding-bottom: 8px; display: flex; align-items: center; }
   .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due { padding-left: 16px; padding-right: 16px; }
-  .dd-rows .dd-tr > .c-type { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+  .dd-rows .dd-tr > .c-type { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px; padding-right: 8px; }
   .dd-rows .dd-tr > .c-appr { justify-content: flex-end; gap: 4px; padding-left: 12px; }
   .dd-rows .dd-tr.go { cursor: pointer; }
   .dd-rows .dd-tr.go:hover .dd-order, .dd-rows .dd-tr.go:focus-visible .dd-order { color: #1C43A5; text-decoration: underline; text-underline-position: from-font; }
@@ -904,17 +906,18 @@
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
   .dd-pop p { margin: 0; padding: 1px 0; font-size: 14px; line-height: 20px; color: #454C63; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Slides to work: one line per treatment that has slides: tag (FU/RD/RW on accent/strong/neutral, weights on accent/soft/warning) + chips */
-  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 12px; }
-  .dd-sl { display: flex; align-items: flex-start; gap: 8px; }
-  .dd-sltag { flex: none; height: 20px; box-sizing: border-box; display: flex; align-items: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
-  .dd-sltag.fb { background: #FFF9E6; }
-  .dd-slchips { width: 214px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
+  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 12px 16px; }   /* one line per treatment, 8px apart, no rule between */
+  .dd-sl { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+  .dd-sltag { flex: none; min-width: 24px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
+  .dd-sltag.fb { background: #FFEFBD; }   /* background/accent/strong/warning */
+  .dd-slchips { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
   /* Deadline pill (Figma 465:13333): accent/soft/neutral, red when overdue */
   .dd-due { gap: 4px; white-space: nowrap; }
   .dd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 2px 6px 2px 4px; border-radius: 4px; background: #F7F9FC; color: inherit; }
-  .dd-due.late .dd-pill { background: #FFF1F1; }
+  .dd-due.late .dd-pill { background: #FFF1F1; color: #D62020; }
+  .dd-due.done .dd-pill { background: #E6F7EE; color: #0C7F49; }
   .dd-due.late .dd-pill svg { color: #F23B3B; }
-  .dd-due.soon .dd-pill { background: #FFF9E6; }
+  .dd-due.soon .dd-pill { background: #FFF9E6; color: #E09600; }   /* text/color/warning as in Figma */
   .dd-due.soon .dd-pill svg { color: #E09600; }
   .dd-due .p { display: inline-flex; align-items: center; gap: 4px; }
   .dd-due svg { width: 20px; height: 20px; flex: none; color: #5C6480; }
@@ -924,14 +927,15 @@
   .dd-due.late { color: #D62020; }
   .dd-due .day { color: inherit; }
   /* Distribution day (Figma 1169:32622): one bordered box with chevrons, calendar and date */
-  .dd-day { height: 32px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 6px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: 0 1px .5px rgba(106,115,137,.1); }
-  .dd-chev { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
+  /* Date (Figma 1248:45923): previous button · date box · next button, joined (borders overlap 1px), outer radius 8 */
+  .dd-day { display: flex; align-items: stretch; height: 32px; box-shadow: 0 1px .5px rgba(106,115,137,.1); border-radius: 8px; }
+  .dd-chev { width: 32px; height: 32px; box-sizing: border-box; padding: 0; border: 1px solid #DDE4EE; background: #FFFFFF; display: grid; place-items: center; cursor: pointer; position: relative; }
+  .dd-chev:first-child { border-radius: 8px 0 0 8px; } .dd-chev:last-child { border-radius: 0 8px 8px 0; }
   .dd-chev svg { width: 20px; height: 20px; display: block; }
-  .dd-chev:hover { background: #EEF2F8; }
-  .dd-date { display: flex; align-items: center; gap: 8px; min-width: 180px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; cursor: pointer; }
-  .dd-date { cursor: default; }
+  .dd-chev:hover { background: #F7F9FC; z-index: 1; }
+  .dd-date { display: flex; align-items: center; gap: 8px; min-width: 200px; box-sizing: border-box; margin: 0 -1px; padding: 6px; border: 1px solid #DDE4EE; background: #FFFFFF; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; cursor: default; }
   .dd-date svg { width: 20px; height: 20px; flex: none; }
-  .dd-chev:focus-visible, .dd-date:focus-visible, .dd-add:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .dd-chev:focus-visible, .dd-date:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .dd-head h2 { color: #454C63; }
   .dd-today { height: 32px; box-sizing: border-box; padding: 6px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; }
   .dd-today:hover { background: #F7F9FC; }
@@ -940,10 +944,6 @@
   .dd-head .bd-new { background: #2557D4; padding: 6px 8px; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); }
   .dd-head .bd-new:hover { background: #1C43A5; }
   .dd-head { margin-bottom: 4px; }   /* 24px to the first card (Figma), bd-main gap is 20 */
-  .dd-add { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; cursor: pointer; }
-  .dd-add svg { width: 16px; height: 16px; flex: none; color: #3B74F5; }
-  .dd-add:hover span { text-decoration: underline; text-underline-position: from-font; }
-  .dd-dot { width: 3px; height: 3px; border-radius: 50%; background: #DDE4EE; margin: 0 .5px; }
   .dd-chip { box-sizing: border-box; height: 20px; min-width: 20px; padding: 2px; border: 1px solid #DDE4EE; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px .5px rgba(106,115,137,.1); font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; text-align: center; white-space: nowrap; }
   .dd-appr.ok { color: #0C7F49; }
   .dd-appr svg { width: 16px; height: 16px; flex: none; }
@@ -1832,8 +1832,9 @@ function renderDistribution(c) {
   sel.value = BOARD.designer;
   sel.onchange = () => { BOARD.designer = sel.value; renderBoard(); };
   // Header tools (Figma 1221:41727): designers, Today, date box, Assign an order
-  const today = el("button", "dd-today", "Today"); today.type = "button"; today.setAttribute("aria-pressed", String(BOARD.day === 0));
-  today.onclick = () => { if (BOARD.day === 0) return; BOARD.day = 0; hideNotePop(); renderBoard(); };
+  // Today shows only when another day is open
+  const today = el("button", "dd-today", "Today"); today.type = "button"; today.hidden = BOARD.day === 0;
+  today.onclick = () => { BOARD.day = 0; hideNotePop(); renderBoard(); };
   const add = el("button", "bd-new"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order")); add.onclick = () => openAssign(null);
   const right = el("div", "bd-headtools"); right.append(sel, today, dayNav(), add); head.append(hl, right); c.append(head);
   const grid = el("div", "dd-grid");
@@ -1904,6 +1905,8 @@ function fillStages(key, current) {
 }
 const NOTE_ICON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M0 10.9714V1.82857C0 0.828571 0.828571 0 1.82857 0H10.9714C11.9714 0 12.8 0.828571 12.8 1.82857V7.91429C12.8 8.4 12.6 8.88571 12.2571 9.22857L9.22857 12.2571C8.88571 12.6 8.42857 12.8 7.94286 12.8H1.82857C0.828571 12.8 0 11.9714 0 10.9714ZM7.77143 11.1429L11.1429 7.77143H8.45714C8.08571 7.77143 7.77143 8.08571 7.77143 8.45714V11.1429ZM1.94286 10.0571C1.94286 10.4857 2.31429 10.8571 2.74286 10.8571C3.17143 10.8571 3.54286 10.4857 3.54286 10.0571C3.54286 9.62857 3.17143 9.25714 2.74286 9.25714C2.31429 9.25714 1.94286 9.62857 1.94286 10.0571ZM2.74286 3.54286C3.17143 3.54286 3.54286 3.17143 3.54286 2.74286C3.54286 2.31429 3.17143 1.94286 2.74286 1.94286C2.31429 1.94286 1.94286 2.31429 1.94286 2.74286C1.94286 3.17143 2.31429 3.54286 2.74286 3.54286ZM1.94286 6.4C1.94286 6.82857 2.31429 7.2 2.74286 7.2C3.17143 7.2 3.54286 6.82857 3.54286 6.4C3.54286 5.97143 3.17143 5.6 2.74286 5.6C2.31429 5.6 1.94286 5.97143 1.94286 6.4Z" fill="currentColor"/></g></svg>';
 const CLOCK20 = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><g transform="translate(2 2)"><path d="M15 8C15 4.125 11.875 1 8 1C4.125 1 1 4.125 1 8C1 11.875 4.125 15 8 15C11.875 15 15 11.875 15 8ZM0 8C0 3.59375 3.59375 0 8 0C12.4062 0 16 3.59375 16 8C16 12.4062 12.4062 16 8 16C3.59375 16 0 12.4062 0 8ZM7.5 3.5C7.5 3.21875 7.71875 3 8 3C8.28125 3 8.5 3.21875 8.5 3.5V7.71875L11.2812 9.59375C11.5 9.75 11.5625 10.0625 11.4062 10.2812C11.25 10.5 10.9688 10.5625 10.7188 10.4062L7.71875 8.40625C7.59375 8.3125 7.5 8.15625 7.5 8V3.5Z" fill="currentColor"/></g></svg>';
+// Builder DS Icon/regular/check-circle (20px, icon/success), from Figma 1221:41750
+const CHECK_CIRCLE20 = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18C5.58125 18 2 14.4187 2 10C2 5.58125 5.58125 2 10 2C14.4187 2 18 5.58125 18 10C18 14.4187 14.4187 18 10 18ZM10 3C6.13438 3 3 6.13438 3 10C3 13.8656 6.13438 17 10 17C13.8656 17 17 13.8656 17 10C17 6.13438 13.8656 3 10 3ZM12.5969 7.20625C12.7594 6.98438 13.0719 6.93438 13.2937 7.09688C13.5156 7.25938 13.5656 7.57187 13.4031 7.79375L9.40312 13.2937C9.31562 13.4125 9.18438 13.4875 9.0375 13.4969C8.89063 13.5062 8.74688 13.4562 8.64375 13.3531L6.64375 11.3531C6.45 11.1594 6.45 10.8406 6.64375 10.6469C6.8375 10.4531 7.15625 10.4531 7.35 10.6469L8.93437 12.2312L12.5906 7.20625H12.5969Z" fill="#12A45F"/></svg>';
 const CHECK_SOLID = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14.4C4.465 14.4 1.6 11.535 1.6 8C1.6 4.465 4.465 1.6 8 1.6C11.535 1.6 14.4 4.465 14.4 8C14.4 11.535 11.535 14.4 8 14.4ZM10.95 5.2425C10.6825 5.0475 10.3075 5.1075 10.1125 5.375L7.1275 9.48L5.825 8.1775C5.59 7.9425 5.21 7.9425 4.9775 8.1775C4.745 8.4125 4.7425 8.7925 4.9775 9.025L6.7775 10.825C6.9025 10.95 7.0725 11.0125 7.2475 11C7.4225 10.9875 7.5825 10.8975 7.685 10.755L11.0825 6.08C11.2775 5.8125 11.2175 5.4375 10.95 5.2425Z" fill="#12A45F"/></svg>';
 const shortDate = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ’" + String(d.getFullYear()).slice(2);
 // Note popover: one shared element, opens from the note icon's bottom-right corner
@@ -1950,10 +1953,8 @@ function designerCard(d) {
   rows.splice(0, rows.length, ...rows.filter((r) => (r.t >= d0 && r.t < d1) || r.carry || (today && r.t === Infinity)));
   // Assigned points: slides × TREAT_POINTS over the orders of this day (finished ones too)
   const pts = rows.reduce((s, r) => s + pointsOf(r.a), 0);
-  // Right side (Figma 1138:28414): + Assign an order · Assigned points N
-  const pw = el("div", "dd-pts"), add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order"));
-  add.onclick = () => openAssign(null, null, { assignee_id: d.user_id });
-  pw.append(add, el("span", "dd-dot"), el("span", "", "Assigned points"), el("b", "", fmtPts(pts))); top.append(pw);
+    // Assigning is done from the header button only (Uda, 2026-11-30)
+  const pw = el("div", "dd-pts"); pw.append(el("span", "", "Assigned points"), el("b", "", fmtPts(pts))); top.append(pw);
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
   rows.sort((x, y) => (x.complete - y.complete) || (y.late - x.late) || (x.t - y.t));
@@ -1961,8 +1962,8 @@ function designerCard(d) {
   if (!rows.length) { card.classList.add("none"); return card; }
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
-  th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-due", "Deadline"));
-  th.append(el("span", "c-sl", "Slides to work"), el("span", "c-appr", "Approved slides"));
+  // Column order (Uda, 2026-11-30): what is worked on (order, type, slides), then its status (deadline, approved)
+  th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-sl", "Slides to work"), el("span", "c-due", "Deadline"), el("span", "c-appr", "Approved slides"));
   table.append(th);
   const body = el("div", "dd-rows");
   rows.forEach((r) => {
@@ -1985,17 +1986,19 @@ function designerCard(d) {
     const teams = p && p.teams ? p.teams : new Set(((S.assignments || {})[r.key] || []).map((a) => a.assignee_team).filter(Boolean));
     if (teams.size > 1) { const t = el("span", "bd-stat tt", "TAG TEAM"); t.title = [...teams].join(" + "); tc.append(t); }
     row.append(tc);
-    const due = el("span", "c-due dd-due");
-    if (r.t === Infinity) { due.append(document.createTextNode("–")); due.title = "No deadline"; }
+    // Deadline pill (Figma 1221:41751): the time; yellow < 2 h; "Overdue" in red once passed; "Completed" in green when every slide is approved
+    const due = el("span", "c-due dd-due"), whenTxt = (dt) => dt.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    if (r.complete) {
+      due.classList.add("done"); const a1 = el("span", "dd-pill"); a1.innerHTML = CHECK_CIRCLE20; a1.append(document.createTextNode("Completed")); due.append(a1);
+      if (r.t !== Infinity) due.title = "Deadline " + whenTxt(new Date(r.t));
+    } else if (r.t === Infinity) { due.append(document.createTextNode("\u2013")); due.title = "No deadline"; }
     else {
-      const dt = new Date(r.t), left = r.t - now;
-      if (!r.complete && !r.past) { due.classList.toggle("late", left < 0); due.classList.toggle("soon", left >= 0 && left < 2 * 36e5); }
-      // Time only (Figma 1086:23318): the page is the day. Overdue orders carried over from an earlier day add their date.
-      const a1 = el("span", "dd-pill"); a1.innerHTML = CLOCK20; a1.append(document.createTextNode(hhmm(dt) + (r.carry ? " \u00B7 " + dt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "")));
+      const dt = new Date(r.t), left = r.t - now, late = !r.past && left < 0;
+      if (!r.past) { due.classList.toggle("late", late); due.classList.toggle("soon", left >= 0 && left < 2 * 36e5); }
+      const a1 = el("span", "dd-pill"); a1.innerHTML = CLOCK20; a1.append(document.createTextNode(late ? "Overdue" : hhmm(dt)));
       due.append(a1);
-      due.title = (r.complete ? "Deadline " : left < 0 ? "Overdue: " : "Due ") + dt.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      due.title = (late ? "Overdue since " : "Due ") + whenTxt(dt);
     }
-    row.append(due);
     // Slides to work: only the treatments that have slides, one line each (Figma 1221:41727)
     const tr = el("span", "c-sl"), t = treatmentsOf(r.a);
     ALL_TREATS.forEach(([k, tag, label]) => {
@@ -2005,7 +2008,7 @@ function designerCard(d) {
       const chips = el("span", "dd-slchips"); rangesOf(t[k]).split(", ").forEach((x) => chips.append(el("span", "dd-chip", x)));
       line.append(tg, chips); tr.append(line);
     });
-    row.append(tr);
+    row.append(tr, due);
     const ap = el("span", "c-appr dd-appr" + (r.complete ? " ok" : ""));
     if (r.complete) ap.innerHTML = CHECK_SOLID;
     ap.append(document.createTextNode(r.done + "/" + r.a.slides.length));
