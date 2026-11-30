@@ -954,8 +954,20 @@
   .dd-date svg { width: 20px; height: 20px; flex: none; }
   .dd-chev:focus-visible, .dd-date:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .dd-head h2 { color: #454C63; }
-  .dd-today { height: 32px; box-sizing: border-box; padding: 6px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; }
+  /* Title row (Figma 1221:41736): team name 24/36 Medium, then the team's avatars (24px, overlapping 4px) */
+  .dd-head .bd-headl { flex-direction: row; align-items: center; gap: 16px; }
+  .dd-head h2 { font-size: 24px; line-height: 36px; font-weight: 500; }
+  .dd-team { display: flex; align-items: center; }
+  .dd-team > * { flex: none; width: 24px; height: 24px; box-sizing: border-box; margin-right: -4px; border: 1px solid #DDE4EE; border-radius: 999px; background: #F7F9FC; object-fit: cover; display: grid; place-items: center; font-size: 10px; line-height: 12px; font-weight: 500; color: #2557D4; }
+  .dd-team > :last-child { margin-right: 0; }
+  .dd-team > .more { color: #454C63; background: #EEF2F8; }
+  /* Today (Builder DS Toggle button, Figma 1221:41741): after the date; green dot while today is shown, grey on other days */
+  .dd-today { display: inline-flex; align-items: center; gap: 0; height: 32px; box-sizing: border-box; padding: 6px 8px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; }
   .dd-today:hover { background: #F7F9FC; }
+  .dd-today .dot { width: 16px; height: 16px; display: grid; place-items: center; }
+  .dd-today .dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #C2CCDB; }
+  .dd-today[aria-pressed="true"] .dot::before { background: #12A45F; }   /* icon/success */
+  .dd-today .lbl { padding: 0 4px; }
   .dd-today[aria-pressed="true"] { cursor: default; }
   .dd-today:focus-visible, .dd-head .bd-new:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .dd-head .bd-new { background: #2557D4; padding: 6px 8px; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); }
@@ -1848,12 +1860,21 @@ function renderDistribution(c) {
   if (BOARD.designer !== "all" && !people.some((p) => p.user_id === BOARD.designer)) BOARD.designer = "all";
   sel.value = BOARD.designer;
   sel.onchange = () => { BOARD.designer = sel.value; renderBoard(); };
-  // Header tools (Figma 1221:41727): designers, Today, date box, Assign an order
-  // Today shows only when another day is open
-  const today = el("button", "dd-today", "Today"); today.type = "button"; today.hidden = BOARD.day === 0;
-  today.onclick = () => { BOARD.day = 0; hideNotePop(); renderBoard(); };
+  // The team's avatars next to the title (Figma 1221:41736): up to 5, then +N; names in the tooltip
+  if (people.length) {
+    const st = el("div", "dd-team"); st.title = people.map((p) => p.name).join(", "); st.setAttribute("aria-label", "Team: " + st.title);
+    people.slice(0, 5).forEach((p) => st.append(designerAvatar(p)));
+    if (people.length > 5) st.append(el("span", "more", "+" + (people.length - 5)));
+    hl.append(st);
+  }
+  // Header tools (Figma 1221:41727): designers, date box, Today, Assign an order
+  // Today is always there: green dot while today is shown, grey dot (and clickable) on another day
+  const today = el("button", "dd-today"); today.type = "button";
+  today.append(el("span", "dot"), el("span", "lbl", "Today"));
+  today.setAttribute("aria-pressed", String(BOARD.day === 0)); today.title = BOARD.day === 0 ? "Showing today" : "Back to today";
+  today.onclick = () => { if (BOARD.day === 0) return; BOARD.day = 0; hideNotePop(); renderBoard(); };
   const add = el("button", "bd-new"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order")); add.onclick = () => openAssign(null);
-  const right = el("div", "bd-headtools"); right.append(sel, today, dayNav(), add); head.append(hl, right); c.append(head);
+  const right = el("div", "bd-headtools"); right.append(sel, dayNav(), today, add); head.append(hl, right); c.append(head);
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
   if (!list.length) { c.append(el("p", "dd-empty", S.myTeam ? "No designers in " + S.myTeam + " yet." : "Choose your team to see its designers.")); return; }
