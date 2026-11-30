@@ -862,17 +862,19 @@
   @media (max-width: 720px) { .bd { padding: 16px; gap: 12px; } .bd-side { top: 16px; height: calc(100vh - 32px); } }
   /* ===== Distribution (Figma 465:14440 / 1086:23318, component "Load distribution" 483:16733) ===== */
   .dd-grid { display: flex; flex-direction: column; gap: 20px; }
-  .dd-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; background: #F7F9FC; min-width: 0; }   /* elevation/secondary (Figma 1138:28414) */
-  .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; }
+  .dd-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: #FFFFFF; min-width: 0; }   /* white card, padding 16, gap 12 (Figma 1221:41727) */
+  .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+  .dd-free { flex-wrap: wrap; gap: 8px 12px; }   /* designers without orders, one card */
+  .dd-whoone { display: inline-flex; align-items: center; gap: 8px; }
   .dd-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .dd-avatar { flex: none; width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #A8C3FF; border-radius: 999px; background: #F7F9FC; display: grid; place-items: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; object-fit: cover; }
   img.dd-avatar { border-color: #DDE4EE; }
   .dd-name { font-size: 14px; line-height: 20px; font-weight: 600; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd-pts { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }
-  .dd-pts b { font-size: 20px; line-height: 32px; font-weight: 500; color: #454C63; }
+  .dd-pts b { font-size: 16px; line-height: 24px; font-weight: 500; color: #454C63; }
   .dd-card.none .dd-pts b { color: #6A7389; }   /* no orders that day: the 0 is subtle (Figma 1221:41750) */
-  .dd-box { padding: 16px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 1px rgba(18,18,23,.05); overflow-x: auto; }
-  .dd-table { min-width: 860px; border-radius: 6px; overflow: hidden; }
+  .dd-box { padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); overflow: auto hidden; }   /* the table itself carries the border */
+  .dd-table { min-width: 860px; }
   .dd-tr { display: flex; align-items: stretch; padding: 0 16px; font-size: 14px; line-height: 20px; color: #454C63; }
   /* Columns (Figma 1221:41727): order 160, type 200, deadline 160, slides to work (flex), approved 148 */
   .dd-tr > .c-order { flex: none; width: 160px; box-sizing: border-box; }
@@ -880,19 +882,24 @@
   .dd-tr > .c-due { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-appr { flex: none; width: 148px; box-sizing: border-box; }
   .dd-tr > .c-sl { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
-  .dd-th { background: #F7F9FC; font-weight: 500; }
+  .dd-th { background: #EEF2F8; font-weight: 500; color: #6A7389; padding: 0 20px; }   /* elevation/sunken header, text/subtle */
   .dd-th > span { display: flex; align-items: center; padding: 4px 0; }
   .dd-th > .c-type, .dd-th > .c-due { padding-left: 16px; }
   .dd-th > .c-appr { justify-content: flex-end; padding-left: 12px; }
-  .dd-th > .c-sl { padding: 12px 16px; }
-  .dd-rows .dd-tr { padding: 8px 16px; border-bottom: 1px solid #EEF2F8; }   /* 8px around each row, divider/soft between rows (Figma 1221:41751) */
+  .dd-th > .c-sl { padding: 12px; }
+  .dd-rows .dd-tr { padding: 8px 20px; border-bottom: 1px solid #EEF2F8; }   /* 8px around each row, divider/soft between rows (Figma 1221:41751) */
   .dd-rows .dd-tr:last-child { border-bottom: 0; }   /* none under the last row (Uda, 2026-11-30) */
   .dd-rows .dd-tr > .c-order, .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due, .dd-rows .dd-tr > .c-appr { padding-top: 8px; padding-bottom: 8px; display: flex; align-items: center; }
   .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due { padding-left: 16px; padding-right: 16px; }
-  .dd-rows .dd-tr > .c-type { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px; padding-right: 8px; }
+  .dd-rows .dd-tr > .c-type { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding-right: 8px; }
+  .dd-typeline { display: flex; gap: 8px; }
+  /* Type chips in the table are 14px (Figma 1221:41751): 12px square, REVISION's number at 12px */
+  .dd-rows .c-type .bd-stat { height: 26px; box-sizing: border-box; padding: 2px 6px; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: #6A7389; }
+  .dd-rows .c-type .bd-stat::before { width: 12px; height: 12px; }
+  .dd-rows .c-type .bd-stat .n { font-size: 12px; line-height: 16px; }
   .dd-rows .dd-tr > .c-appr { justify-content: flex-end; gap: 4px; padding-left: 12px; }
   .dd-rows .dd-tr.go { cursor: pointer; }
-  .dd-rows .dd-tr.go:hover .dd-order, .dd-rows .dd-tr.go:focus-visible .dd-order { color: #1C43A5; text-decoration: underline; text-underline-position: from-font; }
+  .dd-rows .dd-tr.go:hover { background: #F7F9FC; }   /* row hover (Figma 1221:41727, Order #153468) */
   .dd-rows .dd-tr.go:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
   .c-order { gap: 8px; }
   .dd-order { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -906,7 +913,7 @@
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
   .dd-pop p { margin: 0; padding: 1px 0; font-size: 14px; line-height: 20px; color: #454C63; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Slides to work: one line per treatment that has slides: tag (FU/RD/RW on accent/strong/neutral, weights on accent/soft/warning) + chips */
-  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 12px 16px; }   /* one line per treatment, 8px apart, no rule between */
+  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 12px; }   /* one line per treatment, 12px apart, no rule (Uda, 2026-11-30) */
   .dd-sl { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
   .dd-sltag { flex: none; min-width: 24px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
   .dd-sltag.fb { background: #FFEFBD; }   /* background/accent/strong/warning */
@@ -1840,7 +1847,10 @@ function renderDistribution(c) {
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
   if (!list.length) { c.append(el("p", "dd-empty", S.myTeam ? "No designers in " + S.myTeam + " yet." : "Choose your team to see its designers.")); return; }
-  list.forEach((d) => grid.append(designerCard(d)));
+  // Designers with orders get their own card; everyone without orders that day shares one card at the end (Figma 1221:41727)
+  const free = [];
+  list.forEach((d) => { const card = designerCard(d); if (card.classList.contains("none")) free.push(d); else grid.append(card); });
+  if (free.length) grid.append(freeCard(free));
   c.append(grid);
 }
 // Slide treatments (Assign order dialog, Distribution table) and their points per slide (Uda, 2026-11-27)
@@ -1926,6 +1936,20 @@ function notePop(btn, a) {
   pop.style.left = x + "px"; pop.style.top = y + "px";
 }
 function hideNotePop() { const p = $("ddPop"); if (p) p.hidden = true; }
+// One card for the designers with no orders on the day shown: avatars and names, Assigned points 0
+function freeCard(list) {
+  const card = el("article", "dd-card none"), top = el("div", "dd-top"), who = el("div", "dd-who dd-free");
+  list.forEach((d, i) => { const w = el("span", "dd-whoone"); w.append(designerAvatar(d), el("span", "dd-name", d.name + (i < list.length - 1 ? "," : ""))); who.append(w); });
+  const pw = el("div", "dd-pts"); pw.append(el("span", "", "Assigned points"), el("b", "", "0"));
+  top.append(who, pw); card.append(top); card.setAttribute("aria-label", "No orders on this day: " + list.map((d) => d.name).join(", "));
+  return card;
+}
+function designerAvatar(d) {
+  const prof = (S.profiles || []).find((x) => x.user_id === d.user_id) || d;
+  const initials = d.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  if (!prof.avatar_url) return el("span", "dd-avatar", initials);
+  const i = new Image(); i.className = "dd-avatar"; i.alt = ""; i.src = prof.avatar_url; i.referrerPolicy = "no-referrer"; i.onerror = () => i.replaceWith(el("span", "dd-avatar", initials)); return i;
+}
 function designerCard(d) {
   const card = el("article", "dd-card");
   const top = el("div", "dd-top"); const who = el("div", "dd-who");
@@ -1970,7 +1994,7 @@ function designerCard(d) {
     const row = el("div", "dd-tr go"); row.tabIndex = 0; row.setAttribute("role", "link");
     const p = S.projects[r.key]; const name = p ? p.name : r.a.order_name;
     const oid = orderId(name); row.setAttribute("aria-label", "Open " + name);
-    const oc = el("span", "c-order"); oc.append(el("span", "dd-order", /^\d+$/.test(oid) ? "#" + oid : name));
+    const oc = el("span", "c-order"); oc.append(el("span", "dd-order", /^\d+$/.test(oid) ? "Order #" + oid : name));
     if (r.a.note) {
       const nb = el("button", "dd-note"); nb.type = "button"; nb.innerHTML = NOTE_ICON; nb.setAttribute("aria-label", "Note for " + d.name + ": " + r.a.note);
       nb.onmouseenter = nb.onfocus = () => notePop(nb, r.a); nb.onmouseleave = nb.onblur = hideNotePop;
@@ -1980,11 +2004,16 @@ function designerCard(d) {
     }
     row.append(oc);
     const tc = el("span", "c-type"), stage = r.a.stage || r.meta.stage || (p ? orderStage(p) : "First Draft");
-    tc.append(stageChip(stage));
-    if (r.meta.internal) tc.append(el("span", "bd-stat int", "INTERNAL"));
+    // REVISION with its number in 12px (Figma 1221:41751)
+    const sc = stageChip(stage), rn = String(stage).match(/^revision\s+(\d+)$/i);
+    if (rn) { sc.textContent = "REVISION "; sc.append(el("span", "n", rn[1])); }
+    const chipsT = [sc];
     // Tag team, as on the order card: slides or distribution from more than one team
     const teams = p && p.teams ? p.teams : new Set(((S.assignments || {})[r.key] || []).map((a) => a.assignee_team).filter(Boolean));
-    if (teams.size > 1) { const t = el("span", "bd-stat tt", "TAG TEAM"); t.title = [...teams].join(" + "); tc.append(t); }
+    if (teams.size > 1) { const t = el("span", "bd-stat tt", "TAG TEAM"); t.title = [...teams].join(" + "); chipsT.push(t); }
+    if (r.meta.internal) chipsT.push(el("span", "bd-stat int", "INTERNAL"));
+    // At most two chips per line (Figma 1221:41727): stage, TAG TEAM, INTERNAL
+    for (let i = 0; i < chipsT.length; i += 2) { const ln = el("span", "dd-typeline"); chipsT.slice(i, i + 2).forEach((x) => ln.append(x)); tc.append(ln); }
     row.append(tc);
     // Deadline pill (Figma 1221:41751): the time; yellow < 2 h; "Overdue" in red once passed; "Completed" in green when every slide is approved
     const due = el("span", "c-due dd-due"), whenTxt = (dt) => dt.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
