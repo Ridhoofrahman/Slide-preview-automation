@@ -806,7 +806,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.70";
+const APP_VERSION = "2.71";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -935,10 +935,20 @@ async function selectSlide(id) {
 // Orders are matched by their number: "351164", "Order #351164" and "#351164" are the same order
 const orderId = (name) => { const t = String(name || "").trim(); const m = t.match(/^(?:order\s*)?#?\s*(\d+)\s*$/i) || t.match(/^(?:order\s*)?#?\s*(\d{5,7})(?!\d)/i); return m ? m[1] : t.toLowerCase(); };
 const orderKey = () => orderId(projectName());
+// One set of distribution rows per stage (2026-11-30): only the order's latest stage counts here; older stages are history
+// on the dashboard. Rows saved without a stage count only when no row has one.
+function stageIndex(st) { return /sample/i.test(st || "") ? 0 : /first/i.test(st || "") ? 1 : (parseInt(String(st || "").replace(/\D/g, ""), 10) + 1) || -1; }
+function currentStageRows(rows) {
+  rows = rows || []; const staged = rows.filter((a) => a.stage);
+  if (!staged.length) return rows;
+  const top = Math.max(...staged.map((a) => stageIndex(a.stage)));
+  return staged.filter((a) => stageIndex(a.stage) === top);
+}
 async function loadAssignments() {
   const id = orderKey(), keys = [...new Set([id, "order #" + id, (projectName() || "").trim().toLowerCase()])];
-  const { data, error } = await S.sb.from("slide_assignments").select("*").in("order_key", keys);
+  const res = await S.sb.from("slide_assignments").select("*").in("order_key", keys), error = res.error;
   if (error) { S.assignLoaded = false; return; }
+  const data = currentStageRows(res.data || []);
   // Slides already sent under this order number, to spot a different deck using the same number
   const names = [...new Set([projectName(), "Order #" + id, "#" + id, id, ...data.map((a) => a.order_name)])];
   const sent = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,alternative_of,created_at").in("project", names).limit(1000);
@@ -2249,7 +2259,7 @@ async function compilePlan(order) {
   const [sh, fi, as] = await Promise.all([
     S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,project").ilike("project", "%" + order + "%").limit(3000),
     S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
-    S.sb.from("slide_assignments").select("order_key,slides,assignee_name").ilike("order_key", "%" + order + "%")]);
+    S.sb.from("slide_assignments").select("order_key,slides,assignee_name,stage").ilike("order_key", "%" + order + "%")]);
   if (sh.error) throw sh.error;
   const shots = (sh.data || []).filter((r) => orderId(r.project) === order);
   const latest = {}, first = {};
@@ -2267,7 +2277,7 @@ async function compilePlan(order) {
   const seen = {}; normal.forEach((r) => { (seen[r.slide_number] = seen[r.slide_number] || []).push(r.designer); });
   Object.entries(seen).forEach(([n, who]) => { if (who.length > 1) problems.push("Slide " + n + " was sent twice (" + who.join(", ") + "). Delete one on the dashboard."); });
   const sent = new Set(normal.map((r) => r.slide_number));
-  ((as.error ? [] : as.data) || []).filter((a) => orderId(a.order_key) === order).forEach((a) => (a.slides || []).forEach((n) => { if (!sent.has(n)) problems.push("Slide " + n + " (" + a.assignee_name + ") isn't sent yet."); }));
+  currentStageRows(((as.error ? [] : as.data) || []).filter((a) => orderId(a.order_key) === order)).forEach((a) => (a.slides || []).forEach((n) => { if (!sent.has(n)) problems.push("Slide " + n + " (" + a.assignee_name + ") isn't sent yet."); }));
   const items = normal.concat(alts);
   items.forEach((r) => {
     if (r.status !== "approved") problems.push("Slide " + r.label + " (" + r.designer + ") " + (STATUS_TEXT[r.status] || "is " + r.status) + ".");
@@ -2360,7 +2370,7 @@ async function enterDelivery(order) {
   STAGES.forEach((st) => { const o = document.createElement("option"); o.value = st; o.textContent = st + (dvUploaded(st) ? " · uploaded" : ""); sel.append(o); });
   // The DM's stage for the order (Assign order dialog), when it isn't uploaded yet
   let dm = "";
-  try { const r = await S.sb.from("slide_assignments").select("stage").in("order_key", [order, "order #" + order]).not("stage", "is", null).limit(1); if (!r.error && r.data && r.data[0]) dm = r.data[0].stage || ""; } catch (e) {}
+  try { const r = await S.sb.from("slide_assignments").select("stage").in("order_key", [order, "order #" + order]); if (!r.error && r.data) dm = (currentStageRows(r.data)[0] || {}).stage || ""; } catch (e) {}
   // This file's stage, else the DM's stage, else the next one after the order's latest upload (First Draft for a new order)
   sel.value = saved.stage || (STAGES.indexOf(dm) > top ? dm : top < 0 ? "First Draft" : STAGES[Math.min(STAGES.length - 1, top + 1)]);
   $("dvName").value = saved.name || (list[0] && list[0].name) || "";

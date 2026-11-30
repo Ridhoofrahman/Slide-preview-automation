@@ -32,18 +32,20 @@ if(new URLSearchParams(location.search).get('dist')){const h=(x)=>new Date(Date.
  db.slide_shots.push(shot('Order #351164',2,'b2','e','changes',40,'Cascade','Budi'),shot('Order #351164',3,'b3','a','approved',50,'Cascade','Budi'));
  const PH=(c)=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="'+c+'"/><circle cx="24" cy="19" r="9" fill="#fff" opacity=".85"/><ellipse cx="24" cy="44" rx="16" ry="12" fill="#fff" opacity=".85"/></svg>');
  db.profiles.push(...['Thomas','Budi','Rama','Lina','Dewi'].map(n=>({user_id:'u'+n,name:n,team:'Cascade',avatar_url:n==='Thomas'?PH('#8AA4D6'):n==='Lina'?PH('#C99A7A'):null})),{user_id:'uSyarif',name:'Syarif',team:'Trident'});
- const A=(order,id,name,team,slides,dl)=>({order_key:order.replace(/\D/g,''),order_name:order,assignee_id:id,assignee_name:name,assignee_team:team,slides,deadline:dl,created_by:'Ridho',created_team:'Cascade',created_at:new Date().toISOString()});
+ const A=(order,id,name,team,slides,dl)=>({id:'a'+Math.random().toString(36).slice(2),order_key:order.replace(/\D/g,''),order_name:order,assignee_id:id,assignee_name:name,assignee_team:team,slides,deadline:dl,created_by:'Ridho',created_team:'Cascade',created_at:new Date().toISOString()});
  db.slide_assignments.push(A('Order #351265','uThomas','Thomas','Cascade',[1,2],h(-1)),A('Order #351265','uSyarif','Syarif','Trident',[3],h(3)),A('Order #351164','uBudi','Budi','Cascade',[1,2,3,4,5,7,9],h(1)),
   A('Order #45236','uRama','Rama','Cascade',[1,2],h(-2)),A('Order #999000','uLina','Lina','Cascade',[1,2,3],h(30)),A('Order #351164','uThomas','Thomas','Cascade',[6,8],h(26)),A('Order #351164','dm1','Ridho','Cascade',[10],h(5)));
  // order-level stage/internal and per-designer treatments + notes (sql/assignment-details.sql)
  const X=(o,f)=>db.slide_assignments.filter(a=>a.order_name===o).forEach(a=>Object.assign(a,f(a)));
  const dl=h(26);
- X('Order #351164',a=>({stage:'Revision 1',deadline:dl,treatments:a.assignee_id==='uBudi'?{fu:[1,2,3,4],rd:[5,7],rw:[9]}:{fu:a.slides,rd:[],rw:[]},note:a.assignee_id==='uBudi'?'Please make sure you use typeface no more than 10px and use the correct company background as seen on the CVI':null,note_by:'dm1'}));
+ X('Order #351164',a=>({stage:'Revision 1',deadline:dl,treatments:a.assignee_id==='uBudi'?{f025:[1,2,3],f05:[4],f1:[5,7],f4:[9]}:{f1:a.slides},note:a.assignee_id==='uBudi'?'Please make sure you use typeface no more than 10px and use the correct company background as seen on the CVI':null,note_by:'dm1'}));
  X('Order #351265',a=>({stage:'First Draft',internal:true,treatments:{fu:[],rd:a.slides,rw:[]}}));
  X('Order #999000',a=>({stage:'First Draft',treatments:{fu:[1],rd:[2],rw:[3]},note:'Redraw the map on slide 3 as vector.',note_by:'dm1'}));
  // a sample order two days ahead, and Thomas's order from yesterday (still waiting: shows on today with its date)
  db.slide_assignments.push(Object.assign(A('Order #777001','uBudi','Budi','Cascade',[1,2,3],h(50)),{stage:'Sample Draft',treatments:{fu:[1,2],rd:[3],rw:[]}}));
- X('Order #351265',a=>({deadline:h(-26)}));}
+ X('Order #351265',a=>({deadline:h(-26)}));
+ // the First Draft of #351164, three days ago: history kept under the Revision 1 rows above
+ db.slide_assignments.push(Object.assign(A('Order #351164','uBudi','Budi','Cascade',[1,2,3,4,5,7,9],h(-72)),{stage:'First Draft',treatments:{fu:[1,2,3,4],rd:[5,7],rw:[9]}}));}
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
 window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session:OUT?null:{user}}}),signInWithOAuth:async()=>({data:{},error:null}),signOut:async()=>{},updateUser:async()=>({data:{user},error:null}),signInWithPassword:async()=>({data:{user},error:null})},from:q,
  storage:{from(){return{createSignedUrls:async(p)=>({data:p.map(x=>({path:x,signedUrl:IM[x]})),error:null}),createSignedUrl:async(x)=>({data:{signedUrl:IM[x]},error:null}),upload:async()=>({data:{},error:null}),remove:async()=>({data:{},error:null})}}},

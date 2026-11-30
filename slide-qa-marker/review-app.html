@@ -840,6 +840,14 @@
   .bd-nav.on { background: #D9E6FF; }   /* background/accent/strong/brand */
   .bd-nav button { width: 32px; height: 32px; box-sizing: border-box; padding: 0; display: grid; place-items: center; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; color: #5C6480; box-shadow: 0 2px 2px rgba(24,39,75,.05); cursor: pointer; }
   .bd-nav.on button { border-color: #A8C3FF; }
+  /* Tooltip on hover / keyboard focus (Builder DS Tooltip 972:77684: tooltip/default #1B212C, 8px padding, radius 8, 12×7 pointer;
+     the DS has Below / Top Left / Top Right / Right, this is Right mirrored: the bubble sits right of the button, pointer on its left) */
+  .bd-nav { position: relative; }
+  .bd-navtip { position: absolute; left: calc(100% + 11px); top: 50%; transform: translate(-4px, -50%); padding: 8px; border-radius: 8px; background: #1B212C; color: #FFFFFF; font-size: 14px; line-height: 20px; font-weight: 400; white-space: nowrap; pointer-events: none; z-index: 8;
+    box-shadow: 0 10px 32px -4px rgba(163,173,194,.10), 0 6px 14px -6px rgba(163,173,194,.12); opacity: 0; visibility: hidden; transition: opacity .12s ease-out, transform .12s ease-out, visibility .12s; }
+  .bd-navtip::before { content: ""; position: absolute; right: calc(100% - 1px); top: 50%; width: 7px; height: 12px; transform: translateY(-50%); background: #1B212C; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+  .bd-nav:hover .bd-navtip, .bd-nav:has(button:focus-visible) .bd-navtip { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: .25s; }
+  @media (prefers-reduced-motion: reduce) { .bd-navtip { transition: none; transform: translate(0, -50%); } }
   .bd-nav button:hover { background: #F7F9FC; }
   .bd-nav button:focus-visible, .bd-meav:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .bd-nav svg { width: 20px; height: 20px; display: block; }
@@ -865,20 +873,18 @@
   .dd-box { padding: 16px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 1px rgba(18,18,23,.05); overflow-x: auto; }
   .dd-table { min-width: 860px; border-radius: 6px; overflow: hidden; }
   .dd-tr { display: flex; align-items: stretch; padding: 0 16px; font-size: 14px; line-height: 20px; color: #454C63; }
-  .dd-tr > .c-order, .dd-tr > .c-type { flex: none; width: 160px; box-sizing: border-box; }
-  .dd-tr > .c-due { flex: none; width: 220px; box-sizing: border-box; }
-  .dd-tr > .c-appr { flex: none; width: 160px; box-sizing: border-box; }
-  .dd-tr > .c-tr { flex: 1 1 0; min-width: 0; display: flex; background: #F7F9FC; }
-  .dd-tr > .c-tr > span { flex: 1 1 0; min-width: 0; padding: 12px; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px; }
-  .dd-tr > .c-tr > span + span { border-left: 1px solid #DDE4EE; }
+  /* Columns (Figma 1221:41727): order 160, type 200, deadline 160, slides to work (flex), approved 148 */
+  .dd-tr > .c-order { flex: none; width: 160px; box-sizing: border-box; }
+  .dd-tr > .c-type { flex: none; width: 200px; box-sizing: border-box; }
+  .dd-tr > .c-due { flex: none; width: 160px; box-sizing: border-box; }
+  .dd-tr > .c-appr { flex: none; width: 148px; box-sizing: border-box; }
+  .dd-tr > .c-sl { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
   .dd-th { background: #F7F9FC; font-weight: 500; }
   .dd-th > span { display: flex; align-items: center; padding: 4px 0; }
   .dd-th > .c-type, .dd-th > .c-due { padding-left: 16px; }
   .dd-th > .c-appr { justify-content: flex-end; padding-left: 12px; }
-  .dd-th > .c-tr { background: #EEF2F8; padding: 0; }
-  .dd-th > .c-tr > span { padding: 12px 0 12px 8px; }
-  .dd-rows .dd-tr { border-bottom: 1px solid #DDE4EE; }
-  .dd-rows .dd-tr:last-child { border-bottom: 0; }
+  .dd-th > .c-sl { padding: 12px; }
+  .dd-rows .dd-tr { border-bottom: 1px solid #EEF2F8; }   /* divider/soft, last row too (Figma) */
   .dd-rows .dd-tr > .c-order, .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due, .dd-rows .dd-tr > .c-appr { padding-top: 8px; padding-bottom: 8px; display: flex; align-items: center; }
   .dd-rows .dd-tr > .c-type, .dd-rows .dd-tr > .c-due { padding-left: 16px; padding-right: 16px; }
   .dd-rows .dd-tr > .c-type { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
@@ -897,7 +903,19 @@
   .dd-pop .h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #1A1F2E; }
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
   .dd-pop p { margin: 0; padding: 1px 0; font-size: 14px; line-height: 20px; color: #454C63; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Slides to work: one line per treatment that has slides: tag (FU/RD/RW on accent/strong/neutral, weights on accent/soft/warning) + chips */
+  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 12px; }
+  .dd-sl { display: flex; align-items: flex-start; gap: 8px; }
+  .dd-sltag { flex: none; height: 20px; box-sizing: border-box; display: flex; align-items: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
+  .dd-sltag.fb { background: #FFF9E6; }
+  .dd-slchips { width: 214px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
+  /* Deadline pill (Figma 465:13333): accent/soft/neutral, red when overdue */
   .dd-due { gap: 4px; white-space: nowrap; }
+  .dd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 2px 6px 2px 4px; border-radius: 4px; background: #F7F9FC; color: inherit; }
+  .dd-due.late .dd-pill { background: #FFF1F1; }
+  .dd-due.late .dd-pill svg { color: #F23B3B; }
+  .dd-due.soon .dd-pill { background: #FFF9E6; }
+  .dd-due.soon .dd-pill svg { color: #E09600; }
   .dd-due .p { display: inline-flex; align-items: center; gap: 4px; }
   .dd-due svg { width: 20px; height: 20px; flex: none; color: #5C6480; }
   .dd-due .dot { width: 4px; height: 4px; flex: none; display: grid; place-items: center; }
@@ -910,12 +928,17 @@
   .dd-chev { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
   .dd-chev svg { width: 20px; height: 20px; display: block; }
   .dd-chev:hover { background: #EEF2F8; }
-  .dd-date { display: flex; align-items: center; gap: 8px; min-width: 208px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; cursor: pointer; }
-  .dd-date.today { cursor: default; }
-  .dd-date:not(.today):hover span { color: #2557D4; }
+  .dd-date { display: flex; align-items: center; gap: 8px; min-width: 180px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; cursor: pointer; }
+  .dd-date { cursor: default; }
   .dd-date svg { width: 20px; height: 20px; flex: none; }
   .dd-chev:focus-visible, .dd-date:focus-visible, .dd-add:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .dd-head h2 { color: #454C63; }
+  .dd-today { height: 32px; box-sizing: border-box; padding: 6px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; }
+  .dd-today:hover { background: #F7F9FC; }
+  .dd-today[aria-pressed="true"] { cursor: default; }
+  .dd-today:focus-visible, .dd-head .bd-new:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .dd-head .bd-new { background: #2557D4; padding: 6px 8px; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); }
+  .dd-head .bd-new:hover { background: #1C43A5; }
   .dd-head { margin-bottom: 4px; }   /* 24px to the first card (Figma), bd-main gap is 20 */
   .dd-add { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; cursor: pointer; }
   .dd-add svg { width: 16px; height: 16px; flex: none; color: #3B74F5; }
@@ -954,6 +977,18 @@
   /* Slide fields with a treatment tag (FU / RD / RW) on the left */
   .as-tr { display: flex; align-items: stretch; height: 40px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; overflow: hidden; min-width: 0; }
   .as-tr .tag { flex: none; display: flex; align-items: center; padding: 8px; background: #EEF2F8; font: 14px/20px "Geist Mono", ui-monospace, Menlo, monospace; color: #5C6480; cursor: help; }
+  /* Revision feedback (Figma 1221:42000): dialog 1002 wide, slides column 504 = four 120px fields; tag 40×40, Geist Mono 13, -0.06em */
+  .as-dialog.fb { width: min(1002px, calc(100vw - 32px)); }
+  .as-dialog.fb .as-cols { grid-template-columns: minmax(0, 205fr) minmax(0, 504fr) minmax(0, 205fr); }
+  .as-trs { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .as-tr.fb .tag { width: 40px; box-sizing: border-box; padding: 0; justify-content: center; font-size: 13px; letter-spacing: -.06em; }
+  .as-stage { position: relative; display: block; }
+  .as-stage.has select { background-image: none; padding-right: 36px; }
+  .as-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; display: grid; place-items: center; cursor: pointer; }
+  .as-clear svg { width: 16px; height: 16px; }
+  .as-clear:hover { background: #EEF2F8; }
+  .as-clear:focus-visible { outline: 2px solid #3D66F5; outline-offset: 0; }
+  /* Distribution: a revision row's feedback weights in one cell over the three treatment columns */
   .as-dialog .as-tr input { height: auto; border: 0; border-radius: 0; padding: 8px; background: transparent; box-shadow: none; }
   .as-due { position: relative; display: flex; align-items: center; height: 40px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; cursor: pointer; min-width: 0; }
   .as-due svg { flex: none; width: 20px; height: 20px; margin: 0 8px; color: #454C63; }
@@ -1173,8 +1208,8 @@
         <span class="bd-sidelogo" title="Slideshot"><svg class="bd-logo" viewBox="0 0 88 88" fill="none" aria-hidden="true"><g clip-path="url(#rb-clip0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint0)"/><g filter="url(#rb-filter0)"><rect width="88" height="88" rx="20.1667" fill="url(#rb-paint1)"/></g><path d="M78.1028 40.7909L-2.54209 18.8863C-7.26592 17.6032 -12.1355 20.3925 -13.4186 25.1163L-25.3665 69.1045C-26.6496 73.8283 -23.8603 78.6978 -19.1365 79.9809L61.5084 101.886C66.2322 103.169 71.1018 100.379 72.3849 95.6555L84.3328 51.6674C85.6159 46.9435 82.8266 42.074 78.1028 40.7909Z" fill="white"/><path d="M33.4055 41.1147L0.414455 32.1537C-1.61004 31.6038 -3.69699 32.7992 -4.24688 34.8237C-4.79677 36.8482 -3.60137 38.9352 -1.57687 39.4851L31.4142 48.4461C33.4387 48.9959 35.5257 47.8005 36.0756 45.776C36.6254 43.7515 35.43 41.6646 33.4055 41.1147Z" fill="#B9CCFF"/><path d="M50.3874 59.5037L-3.9868 44.7347C-5.50517 44.3223 -7.07038 45.2188 -7.4828 46.7372C-7.89522 48.2556 -6.99866 49.8208 -5.48029 50.2332L48.8939 65.0022C50.4123 65.4146 51.9775 64.5181 52.3899 62.9997C52.8023 61.4813 51.9058 59.9161 50.3874 59.5037Z" fill="#DCE6FF"/><path d="M21.9066 62.9201L-6.80787 55.1208C-8.32624 54.7083 -9.89146 55.6049 -10.3039 57.1233C-10.7163 58.6416 -9.81974 60.2069 -8.30137 60.6193L20.4131 68.4186C21.9315 68.8311 23.4967 67.9345 23.9091 66.4161C24.3215 64.8978 23.425 63.3325 21.9066 62.9201Z" fill="#DCE6FF"/><path d="M21.9066 76.0128L-6.80787 68.2134C-8.32624 67.801 -9.89146 68.6975 -10.3039 70.2159C-10.7163 71.7343 -9.81974 73.2995 -8.30137 73.7119L20.4131 81.5113C21.9315 81.9237 23.4967 81.0271 23.9091 79.5088C24.3215 77.9904 23.425 76.4252 21.9066 76.0128Z" fill="#DCE6FF"/><path d="M62.2906 74.1794L33.5761 66.3801C32.0577 65.9677 30.4925 66.8642 30.0801 68.3826C29.6677 69.901 30.5642 71.4662 32.0826 71.8786L60.7971 79.678C62.3154 80.0904 63.8807 79.1938 64.2931 77.6754C64.7055 76.1571 63.8089 74.5919 62.2906 74.1794Z" fill="#DCE6FF"/><path d="M23.6675 9.36636C22.7033 20.5986 24.8286 24.3113 35.0026 29.1675C23.7704 28.2033 20.0577 30.3286 15.2015 40.5026C16.1656 29.2704 14.0403 25.5577 3.86637 20.7014C15.0986 21.6656 18.8113 19.5403 23.6675 9.36636Z" fill="url(#rb-paint2)"/><path d="M66.5 57C76.165 57 84 49.165 84 39.5C84 29.835 76.165 22 66.5 22C56.835 22 49 29.835 49 39.5C49 49.165 56.835 57 66.5 57Z" fill="#2BAF85"/><path d="M66.4288 52.5355C73.5386 52.5355 79.3021 46.7719 79.3021 39.6622C79.3021 32.5524 73.5386 26.7888 66.4288 26.7888C59.3191 26.7888 53.5555 32.5524 53.5555 39.6622C53.5555 46.7719 59.3191 52.5355 66.4288 52.5355Z" fill="#34D3A0"/><path d="M60.1998 40.0774L64.7677 44.6454L73.0731 35.0942" stroke="white" stroke-width="1.628" stroke-linecap="round" stroke-linejoin="round"/></g><defs><filter id="rb-filter0" x="0" y="0" width="88" height="88" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feTurbulence type="fractalNoise" baseFrequency="2.7272727489471436 2.7272727489471436" stitchTiles="stitch" numOctaves="3" result="noise" seed="6543"/><feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise"/><feComponentTransfer in="alphaNoise" result="coloredNoise1"><feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/></feComponentTransfer><feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped"/><feFlood flood-color="#00308D" result="color1Flood"/><feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1"/><feMerge result="rb-effect1"><feMergeNode in="shape"/><feMergeNode in="color1"/></feMerge></filter><linearGradient id="rb-paint0" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint1" x1="65.45" y1="21.2667" x2="12.65" y2="73.5167" gradientUnits="userSpaceOnUse"><stop stop-color="#1C43A5"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient><linearGradient id="rb-paint2" x1="23.6675" y1="9.36636" x2="15.2015" y2="40.5026" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD028"/><stop offset="1" stop-color="#FFD749"/></linearGradient><clipPath id="rb-clip0"><rect width="88" height="88" rx="20.1667" fill="white"/></clipPath></defs></svg></span>
         <span class="bd-sidedot" aria-hidden="true"></span>
         <div class="bd-navs">
-          <span class="bd-nav" data-view="distribution"><button type="button" aria-label="Distribution" title="Distribution"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(3 3)" d="M2 1C1.4375 1 1 1.4375 1 2V4H13V2C13 1.4375 12.5625 1 12 1H2ZM0 2C0 0.90625 0.90625 0 2 0H12C13.0938 0 14 0.90625 14 2V12C14 13.0938 13.0938 14 12 14H2C0.90625 14 0 13.0938 0 12V2ZM13 5H7.5V8.5H13V5ZM6.5 5H1V8.5H6.5V5ZM6.5 9.5H1V12C1 12.5625 1.4375 13 2 13H6.5V9.5ZM7.5 13H12C12.5625 13 13 12.5625 13 12V9.5H7.5V13Z" fill="currentColor"/></svg></button></span>
-          <span class="bd-nav" data-view="orders"><button type="button" aria-label="Assigned orders" title="Assigned orders"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(2 2.444)" d="M6.83333 12.4444C6.91667 12.75 7.02778 13.0556 7.13889 13.3333H1.77778C0.805556 13.3333 0 12.5278 0 11.5556V7.55556C0 6.58333 0.805556 5.77778 1.77778 5.77778H12C10.9167 5.77778 9.88889 6.11111 9.05556 6.66667H1.77778C1.27778 6.66667 0.888889 7.05556 0.888889 7.55556V11.5556C0.888889 12.0556 1.27778 12.4444 1.77778 12.4444H6.83333ZM12.8889 3.33333C12.8889 3.58333 12.6944 3.77778 12.4444 3.77778H1.77778C1.52778 3.77778 1.33333 3.58333 1.33333 3.33333C1.33333 3.08333 1.52778 2.88889 1.77778 2.88889H12.4444C12.6944 2.88889 12.8889 3.08333 12.8889 3.33333ZM11.5556 0.444444C11.5556 0.694444 11.3611 0.888889 11.1111 0.888889H3.11111C2.86111 0.888889 2.66667 0.694444 2.66667 0.444444C2.66667 0.194444 2.86111 0 3.11111 0H11.1111C11.3611 0 11.5556 0.194444 11.5556 0.444444ZM13.6667 13.75C13.4444 13.5 13.1389 13.3333 12.7778 13.3333H11.2222C10.8611 13.3333 10.5556 13.5 10.3333 13.75C10.8056 14.0556 11.3889 14.2222 12 14.2222C12.6111 14.2222 13.1944 14.0556 13.6667 13.75ZM14.3333 13.1667C14.8333 12.6111 15.1111 11.8889 15.1111 11.1111C15.1111 9.38889 13.7222 8 12 8C10.2778 8 8.88889 9.38889 8.88889 11.1111C8.88889 11.8889 9.16667 12.6111 9.66667 13.1667C10.0556 12.7222 10.6111 12.4444 11.2222 12.4444H12.7778C13.3889 12.4444 13.9722 12.7222 14.3333 13.1667ZM16 11.1111C16 13.3333 14.2222 15.1111 12 15.1111C9.77778 15.1111 8 13.3333 8 11.1111C8 8.88889 9.77778 7.11111 12 7.11111C14.2222 7.11111 16 8.88889 16 11.1111ZM12 9.77778C11.6389 9.77778 11.3333 10.0833 11.3333 10.4444C11.3333 10.8056 11.6389 11.1111 12 11.1111C12.3611 11.1111 12.6667 10.8056 12.6667 10.4444C12.6667 10.0833 12.3611 9.77778 12 9.77778ZM12 12C11.1389 12 10.4444 11.3056 10.4444 10.4444C10.4444 9.58333 11.1389 8.88889 12 8.88889C12.8611 8.88889 13.5556 9.58333 13.5556 10.4444C13.5556 11.3056 12.8611 12 12 12Z" fill="currentColor"/></svg></button></span>
+          <span class="bd-nav" data-view="distribution"><button type="button" aria-label="Distribution"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(3 3)" d="M2 1C1.4375 1 1 1.4375 1 2V4H13V2C13 1.4375 12.5625 1 12 1H2ZM0 2C0 0.90625 0.90625 0 2 0H12C13.0938 0 14 0.90625 14 2V12C14 13.0938 13.0938 14 12 14H2C0.90625 14 0 13.0938 0 12V2ZM13 5H7.5V8.5H13V5ZM6.5 5H1V8.5H6.5V5ZM6.5 9.5H1V12C1 12.5625 1.4375 13 2 13H6.5V9.5ZM7.5 13H12C12.5625 13 13 12.5625 13 12V9.5H7.5V13Z" fill="currentColor"/></svg></button><span class="bd-navtip" aria-hidden="true">Distribution</span></span>
+          <span class="bd-nav" data-view="orders"><button type="button" aria-label="Assigned orders"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(2 2.444)" d="M6.83333 12.4444C6.91667 12.75 7.02778 13.0556 7.13889 13.3333H1.77778C0.805556 13.3333 0 12.5278 0 11.5556V7.55556C0 6.58333 0.805556 5.77778 1.77778 5.77778H12C10.9167 5.77778 9.88889 6.11111 9.05556 6.66667H1.77778C1.27778 6.66667 0.888889 7.05556 0.888889 7.55556V11.5556C0.888889 12.0556 1.27778 12.4444 1.77778 12.4444H6.83333ZM12.8889 3.33333C12.8889 3.58333 12.6944 3.77778 12.4444 3.77778H1.77778C1.52778 3.77778 1.33333 3.58333 1.33333 3.33333C1.33333 3.08333 1.52778 2.88889 1.77778 2.88889H12.4444C12.6944 2.88889 12.8889 3.08333 12.8889 3.33333ZM11.5556 0.444444C11.5556 0.694444 11.3611 0.888889 11.1111 0.888889H3.11111C2.86111 0.888889 2.66667 0.694444 2.66667 0.444444C2.66667 0.194444 2.86111 0 3.11111 0H11.1111C11.3611 0 11.5556 0.194444 11.5556 0.444444ZM13.6667 13.75C13.4444 13.5 13.1389 13.3333 12.7778 13.3333H11.2222C10.8611 13.3333 10.5556 13.5 10.3333 13.75C10.8056 14.0556 11.3889 14.2222 12 14.2222C12.6111 14.2222 13.1944 14.0556 13.6667 13.75ZM14.3333 13.1667C14.8333 12.6111 15.1111 11.8889 15.1111 11.1111C15.1111 9.38889 13.7222 8 12 8C10.2778 8 8.88889 9.38889 8.88889 11.1111C8.88889 11.8889 9.16667 12.6111 9.66667 13.1667C10.0556 12.7222 10.6111 12.4444 11.2222 12.4444H12.7778C13.3889 12.4444 13.9722 12.7222 14.3333 13.1667ZM16 11.1111C16 13.3333 14.2222 15.1111 12 15.1111C9.77778 15.1111 8 13.3333 8 11.1111C8 8.88889 9.77778 7.11111 12 7.11111C14.2222 7.11111 16 8.88889 16 11.1111ZM12 9.77778C11.6389 9.77778 11.3333 10.0833 11.3333 10.4444C11.3333 10.8056 11.6389 11.1111 12 11.1111C12.3611 11.1111 12.6667 10.8056 12.6667 10.4444C12.6667 10.0833 12.3611 9.77778 12 9.77778ZM12 12C11.1389 12 10.4444 11.3056 10.4444 10.4444C10.4444 9.58333 11.1389 8.88889 12 8.88889C12.8611 8.88889 13.5556 9.58333 13.5556 10.4444C13.5556 11.3056 12.8611 12 12 12Z" fill="currentColor"/></svg></button><span class="bd-navtip" aria-hidden="true">Assigned orders</span></span>
         </div>
       </div>
       <div class="bd-sideme">
@@ -1281,7 +1316,7 @@
       <div class="as-details">
         <label class="as-field"><span class="as-label">Order number</span><input id="asOrder" placeholder="e.g. 456654" autocomplete="off"></label>
         <div class="as-field"><span class="as-label" id="asDueLbl">Deadline</span><div id="asDueSlot"></div></div>
-        <label class="as-field"><span class="as-label">Stage</span><select id="asStage" required></select></label>
+        <label class="as-field"><span class="as-label">Stage</span><span class="as-stage"><select id="asStage" required></select><button type="button" class="as-clear" id="asStageClear" aria-label="Clear stage" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.2 3.8 3.8 12.2M3.8 3.8l8.4 8.4" stroke="#5C6480" stroke-width="1.1" stroke-linecap="round"/></svg></button></span></label>
       </div>
       <p class="as-sec">ASSIGN TO</p>
       <div class="as-assign" id="asAssign">
@@ -1466,6 +1501,10 @@ function buildIndex() {
     });
     S.assignments = merged;
   }
+  // One set of distribution rows per stage (2026-11-30): a revision adds rows, the First Draft rows stay as history.
+  // S.assignAll = every row (Distribution, history); S.assignments = the order's current stage only (everything else).
+  S.assignAll = S.assignments;
+  S.assignments = {}; Object.entries(S.assignAll).forEach(([k, rows]) => { S.assignments[k] = currentStageRows(rows); });
   // Teams: keep orders my team works on (tag team = several teams on one order); slides from before teams existed show for everyone
   Object.keys(S.projects).forEach((k) => {
     const p = S.projects[k], split = (S.assignments || {})[k] || [];
@@ -1780,7 +1819,7 @@ function dayNav() {
   const day = el("button", "dd-date"); day.type = "button"; day.innerHTML = ICONS.calday;
   day.append(el("span", "", viewDay().toLocaleDateString("en-GB", { weekday: "long" }) + ", " + viewDay().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })));
   day.setAttribute("aria-live", "polite");
-  if (BOARD.day !== 0) { day.title = "Back to today"; day.onclick = () => go(0); } else { day.tabIndex = -1; day.classList.add("today"); }
+  day.tabIndex = -1;
   w.append(prev, day, next);
   return w;
 }
@@ -1792,7 +1831,11 @@ function renderDistribution(c) {
   if (BOARD.designer !== "all" && !people.some((p) => p.user_id === BOARD.designer)) BOARD.designer = "all";
   sel.value = BOARD.designer;
   sel.onchange = () => { BOARD.designer = sel.value; renderBoard(); };
-  const right = el("div", "bd-headtools"); right.append(sel, dayNav()); head.append(hl, right); c.append(head);
+  // Header tools (Figma 1221:41727): designers, Today, date box, Assign an order
+  const today = el("button", "dd-today", "Today"); today.type = "button"; today.setAttribute("aria-pressed", String(BOARD.day === 0));
+  today.onclick = () => { if (BOARD.day === 0) return; BOARD.day = 0; hideNotePop(); renderBoard(); };
+  const add = el("button", "bd-new"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order")); add.onclick = () => openAssign(null);
+  const right = el("div", "bd-headtools"); right.append(sel, today, dayNav(), add); head.append(hl, right); c.append(head);
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
   if (!list.length) { c.append(el("p", "dd-empty", S.myTeam ? "No designers in " + S.myTeam + " yet." : "Choose your team to see its designers.")); return; }
@@ -1801,7 +1844,14 @@ function renderDistribution(c) {
 }
 // Slide treatments (Assign order dialog, Distribution table) and their points per slide (Uda, 2026-11-27)
 const TREATS = [["fu", "FU", "Fix-up"], ["rd", "RD", "Redesign"], ["rw", "RW", "Redraw"]];
-const TREAT_POINTS = { fu: 1, rd: 4, rw: 8 };
+// Revision feedback (Uda, 2026-11-30, Figma 1221:42000): the tag is the weight itself; new slides made in a revision count as 4
+const FEEDBACK = [["f025", "0.25", "0.25 points per slide"], ["f05", "0.5", "0.5 points per slide"], ["f1", "1", "1 point per slide"], ["f4", "4", "4 points per slide (new slides too)"]];
+const ALL_TREATS = TREATS.concat(FEEDBACK);
+const TREAT_POINTS = { fu: 1, rd: 4, rw: 8, f025: 0.25, f05: 0.5, f1: 1, f4: 4 };
+// Revisions use the feedback weights; Sample Draft and First Draft use Fix-up / Redesign / Redraw
+const isFeedbackStage = (st) => /revision/i.test(st || "");
+const treatsFor = (st) => (isFeedbackStage(st) ? FEEDBACK : TREATS);
+const fmtPts = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
 // Sample Draft (Uda, 2026-11-28): the customer asks for a few sample slides before the full order; then First Draft
 const STAGES = ["Sample Draft", "First Draft"].concat(Array.from({ length: 10 }, (_, i) => "Revision " + (i + 1)));
 // Stage chip: Sample Draft grey, First Draft green, revisions yellow
@@ -1809,12 +1859,20 @@ const stageChip = (st) => el("span", "bd-stat" + (/sample/i.test(st) ? " smp" : 
 // Slides per treatment; distributions saved before the treatments existed count as Fix-up
 function treatmentsOf(a) {
   const t = a && a.treatments && typeof a.treatments === "object" ? a.treatments : null;
-  const out = {}; TREATS.forEach(([k]) => { out[k] = []; });
-  if (t && TREATS.some(([k]) => Array.isArray(t[k]))) TREATS.forEach(([k]) => { out[k] = (t[k] || []).map(Number).filter(Boolean).sort((x, y) => x - y); });
+  const out = {}; ALL_TREATS.forEach(([k]) => { out[k] = []; });
+  if (t && ALL_TREATS.some(([k]) => Array.isArray(t[k]))) ALL_TREATS.forEach(([k]) => { out[k] = (t[k] || []).map(Number).filter(Boolean).sort((x, y) => x - y); });
   else out.fu = ((a && a.slides) || []).slice().sort((x, y) => x - y);
   return out;
 }
-const pointsOf = (a) => { const t = treatmentsOf(a); return TREATS.reduce((s, [k]) => s + t[k].length * TREAT_POINTS[k], 0); };
+const pointsOf = (a) => { const t = treatmentsOf(a); return ALL_TREATS.reduce((s, [k]) => s + t[k].length * TREAT_POINTS[k], 0); };
+// Rows of the order's latest stage. Rows saved without a stage (before 27 Nov) count only when no row has one.
+function currentStageRows(rows) {
+  rows = rows || [];
+  const staged = rows.filter((a) => a.stage);
+  if (!staged.length) return rows;
+  const top = Math.max(...staged.map((a) => stageNum(a.stage)));
+  return staged.filter((a) => stageNum(a.stage) === top);
+}
 // Order-level fields live on every row of the order: the first one set wins
 function orderMeta(rows) {
   rows = rows || [];
@@ -1874,14 +1932,17 @@ function designerCard(d) {
   if (prof.avatar_url) { const i = new Image(); i.className = "dd-avatar"; i.alt = ""; i.src = prof.avatar_url; i.referrerPolicy = "no-referrer"; i.onerror = () => i.replaceWith(el("span", "dd-avatar", initials)); av = i; }
   who.append(av, el("span", "dd-name", d.name)); top.append(who);
   const rows = [];
-  Object.entries(S.assignments || {}).forEach(([key, list]) => list.forEach((a) => { if (a.assignee_id === d.user_id) rows.push({ key, a, meta: orderMeta(list) }); }));
+  // Every stage: an order's First Draft rows stay on their day after a revision is assigned
+  Object.entries(S.assignAll || S.assignments || {}).forEach(([key, list]) => list.forEach((a) => { if (a.assignee_id === d.user_id) rows.push({ key, a, meta: orderMeta(list.filter((x) => (x.stage || "") === (a.stage || ""))) }); }));
   const now = Date.now(), d0 = viewDay().getTime(), d1 = d0 + 864e5, today = BOARD.day === 0, t0 = new Date().setHours(0, 0, 0, 0);
   rows.forEach((r) => {
     const st = statusByNum(S.projects[r.key]); r.done = r.a.slides.filter((n) => st[n] === "approved").length;
     r.complete = r.a.slides.length > 0 && r.done >= r.a.slides.length;
     const dl = r.a.deadline || r.meta.deadline;
     r.t = dl ? new Date(dl).getTime() : Infinity;
-    r.late = !r.complete && r.t < now;
+    // A stage that was followed by a later one is history: never overdue, never carried to today
+    r.past = !((S.assignments || {})[r.key] || []).includes(r.a);
+    r.late = !r.complete && !r.past && r.t < now;
     // Older days still waiting show on today's page with their date
     r.carry = today && r.late && r.t < t0;
   });
@@ -1892,7 +1953,7 @@ function designerCard(d) {
   // Right side (Figma 1138:28414): + Assign an order · Assigned points N
   const pw = el("div", "dd-pts"), add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order"));
   add.onclick = () => openAssign(null, null, { assignee_id: d.user_id });
-  pw.append(add, el("span", "dd-dot"), el("span", "", "Assigned points"), el("b", "", String(pts))); top.append(pw);
+  pw.append(add, el("span", "dd-dot"), el("span", "", "Assigned points"), el("b", "", fmtPts(pts))); top.append(pw);
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
   rows.sort((x, y) => (x.complete - y.complete) || (y.late - x.late) || (x.t - y.t));
@@ -1901,7 +1962,7 @@ function designerCard(d) {
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
   th.append(el("span", "c-order", "Assigned orders"), el("span", "c-type", "Type"), el("span", "c-due", "Deadline"));
-  const thr = el("span", "c-tr"); TREATS.forEach(([, , label]) => thr.append(el("span", "", label))); th.append(thr, el("span", "c-appr", "Approved slides"));
+  th.append(el("span", "c-sl", "Slides to work"), el("span", "c-appr", "Approved slides"));
   table.append(th);
   const body = el("div", "dd-rows");
   rows.forEach((r) => {
@@ -1917,7 +1978,7 @@ function designerCard(d) {
       oc.append(nb);
     }
     row.append(oc);
-    const tc = el("span", "c-type"), stage = r.meta.stage || (p ? orderStage(p) : "First Draft");
+    const tc = el("span", "c-type"), stage = r.a.stage || r.meta.stage || (p ? orderStage(p) : "First Draft");
     tc.append(stageChip(stage));
     if (r.meta.internal) tc.append(el("span", "bd-stat int", "INTERNAL"));
     // Tag team, as on the order card: slides or distribution from more than one team
@@ -1928,16 +1989,22 @@ function designerCard(d) {
     if (r.t === Infinity) { due.append(document.createTextNode("–")); due.title = "No deadline"; }
     else {
       const dt = new Date(r.t), left = r.t - now;
-      if (!r.complete) { due.classList.toggle("late", left < 0); due.classList.toggle("soon", left >= 0 && left < 2 * 36e5); }
+      if (!r.complete && !r.past) { due.classList.toggle("late", left < 0); due.classList.toggle("soon", left >= 0 && left < 2 * 36e5); }
       // Time only (Figma 1086:23318): the page is the day. Overdue orders carried over from an earlier day add their date.
-      const a1 = el("span", "p"); a1.innerHTML = CLOCK20; a1.append(document.createTextNode(hhmm(dt)));
+      const a1 = el("span", "dd-pill"); a1.innerHTML = CLOCK20; a1.append(document.createTextNode(hhmm(dt) + (r.carry ? " \u00B7 " + dt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "")));
       due.append(a1);
-      if (r.carry) due.append(el("span", "dot"), el("span", "day", shortDate(dt)));
       due.title = (r.complete ? "Deadline " : left < 0 ? "Overdue: " : "Due ") + dt.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     }
     row.append(due);
-    const tr = el("span", "c-tr"), t = treatmentsOf(r.a);
-    TREATS.forEach(([k]) => { const cell = el("span", ""); if (t[k].length) rangesOf(t[k]).split(", ").forEach((x) => cell.append(el("span", "dd-chip", x))); tr.append(cell); });
+    // Slides to work: only the treatments that have slides, one line each (Figma 1221:41727)
+    const tr = el("span", "c-sl"), t = treatmentsOf(r.a);
+    ALL_TREATS.forEach(([k, tag, label]) => {
+      if (!t[k].length) return;
+      const fb = FEEDBACK.some(([f]) => f === k), line = el("span", "dd-sl"), tg = el("span", "dd-sltag" + (fb ? " fb" : ""), tag);
+      tg.title = fb ? label : label + " \u00B7 " + TREAT_POINTS[k] + (TREAT_POINTS[k] === 1 ? " point" : " points") + " per slide";
+      const chips = el("span", "dd-slchips"); rangesOf(t[k]).split(", ").forEach((x) => chips.append(el("span", "dd-chip", x)));
+      line.append(tg, chips); tr.append(line);
+    });
     row.append(tr);
     const ap = el("span", "c-appr dd-appr" + (r.complete ? " ok" : ""));
     if (r.complete) ap.innerHTML = CHECK_SOLID;
@@ -2039,13 +2106,20 @@ function assignRow(a) {
   const r = el("div", "as-row as-line"); const cols = el("div", "as-cols");
   const who = designerSelect(a ? a.assignee_id : "");
   const syncWho = () => { who.classList.toggle("ph", !who.value); who.title = who.value ? who.selectedOptions[0].textContent : ""; };
-  const trs = el("div", "as-trs"), t = treatmentsOf(a);
-  TREATS.forEach(([k, tag, label]) => {
-    const f = el("label", "as-tr"); const tg = el("span", "tag", tag); tg.title = label;
-    const inp = document.createElement("input"); inp.className = "as-sl"; inp.dataset.t = k; inp.placeholder = "e.g 1-10"; inp.autocomplete = "off";
-    inp.setAttribute("aria-label", label + " slides"); inp.value = a ? rangesOf(t[k]) : "";
-    f.append(tg, inp); trs.append(f);
-  });
+  const trs = el("div", "as-trs"), t = treatmentsOf(a), vals = {};
+  ALL_TREATS.forEach(([k]) => { vals[k] = a ? rangesOf(t[k]) : ""; });
+  // Fix-up / Redesign / Redraw, or the feedback weights on a revision; switching keeps what was typed for each
+  r.setMode = (list) => {
+    trs.querySelectorAll(".as-sl").forEach((i) => { vals[i.dataset.t] = i.value; });
+    trs.innerHTML = ""; trs.style.setProperty("--n", list.length);
+    list.forEach(([k, tag, label]) => {
+      const f = el("label", "as-tr" + (list === FEEDBACK ? " fb" : "")); const tg = el("span", "tag", tag); tg.title = label;
+      const inp = document.createElement("input"); inp.className = "as-sl"; inp.dataset.t = k; inp.placeholder = "e.g 1-10"; inp.autocomplete = "off";
+      inp.setAttribute("aria-label", (list === FEEDBACK ? "Feedback " + tag + " (" + label + ")" : label) + " slides"); inp.value = vals[k] || "";
+      f.append(tg, inp); trs.append(f);
+    });
+  };
+  r.setMode(treatsFor($("asStage").value));
   const note = document.createElement("input"); note.className = "as-note"; note.placeholder = "Add note..."; note.setAttribute("aria-label", "Note for designer"); note.maxLength = 500; note.value = (a && a.note) || "";
   const x = el("button", "as-remove"); x.type = "button"; x.setAttribute("aria-label", "Remove designer"); x.innerHTML = ICONS.xmark;
   x.onclick = () => { r.remove(); if (!$("asRows").children.length) $("asRows").append(assignRow()); updateRemoveButtons(); };
@@ -2055,6 +2129,12 @@ function assignRow(a) {
   cols.append(who, trs, note); r.append(cols, x); return r;
 }
 // preset (new order only): { assignee_id } fills the first designer row (empty Distribution card)
+// Revision stages switch every row to the feedback weights (dialog 1002 wide, Figma 1221:42000); × clears the stage
+function syncStageMode() {
+  const st = $("asStage").value, fb = isFeedbackStage(st);
+  $("asStageClear").hidden = !st; $("asStage").parentElement.classList.toggle("has", !!st);
+  const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
+}
 function openAssign(key, title, preset) {
   $("asTitle").textContent = title || "Assign order";
   $("asSave").textContent = key ? "Save" : "Assign order";
@@ -2064,16 +2144,17 @@ function openAssign(key, title, preset) {
   $("asOrder").readOnly = !!key;
   const slot = $("asDueSlot"); slot.innerHTML = ""; slot.append(dueField(meta.deadline));
   const st = $("asStage"); fillStages(key, meta.stage);
-  st.dataset.picked = "";
-  st.onchange = () => { st.dataset.picked = st.value ? "1" : ""; st.classList.toggle("ph", !st.value); st.classList.remove("bad-f"); $("asErr").textContent = ""; };
+  st.dataset.picked = ""; $("assignDialog").dataset.origStage = key ? meta.stage || "" : "";
+  st.onchange = () => { st.dataset.picked = st.value ? "1" : ""; st.classList.toggle("ph", !st.value); st.classList.remove("bad-f"); $("asErr").textContent = ""; syncStageMode(); };
+  $("asStageClear").onclick = () => { st.value = ""; st.onchange(); st.focus(); };
   $("asInternal").checked = meta.internal;
   // A new distribution for an order that already exists: its completed stages can't be chosen again
   $("asOrder").classList.remove("bad-f");
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
-    if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } } };
+    if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } syncStageMode(); } };
   const box = $("asRows"); box.innerHTML = "";
   (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
-  updateRemoveButtons();
+  updateRemoveButtons(); syncStageMode();
   $("asErr").textContent = "";
   $("assignDialog").showModal();
   (key ? box.querySelector("select") : $("asOrder")).focus();
@@ -2092,11 +2173,13 @@ async function saveAssign() {
   for (const r of $("asRows").children) {
     const id = r.querySelector(".as-who").value, note = r.querySelector(".as-note").value.trim();
     const txt = {}; r.querySelectorAll(".as-sl").forEach((i) => { txt[i.dataset.t] = i.value.trim(); });
-    if (!id && !note && TREATS.every(([k]) => !txt[k])) continue;
+    const TR = treatsFor(stage);
+    if (!id && !note && TR.every(([k]) => !txt[k])) continue;
     if (!id) { err("Choose a designer for every row.", r); return; }
     const prof = (S.profiles || []).find((x) => x.user_id === id) || {};
     const tr = {}, mine = {};
-    for (const [k, , label] of TREATS) {
+    for (const [k, tag, name] of TR) {
+      const label = TR === FEEDBACK ? "\u00D7" + tag : name;
       tr[k] = [];
       if (!txt[k]) continue;
       const nums = parseSlides(txt[k]); if (!nums) { err("Write slides as numbers or ranges, like 1-5 or 1-3, 7.", r); return; }
@@ -2110,7 +2193,7 @@ async function saveAssign() {
     if (same) {
       for (const n of nums) { if (same.slides.includes(n)) { err("Slide " + n + " is given to " + prof.name + " twice.", r); return; } }
       same.slides = same.slides.concat(nums).sort((a, b) => a - b);
-      TREATS.forEach(([k]) => { same.treatments[k] = same.treatments[k].concat(tr[k]).sort((a, b) => a - b); });
+      TR.forEach(([k]) => { same.treatments[k] = same.treatments[k].concat(tr[k]).sort((a, b) => a - b); });
       if (note) same.note = same.note ? same.note + "\n" + note : note;
       continue;
     }
@@ -2119,8 +2202,12 @@ async function saveAssign() {
   if (!rows.length) { err("Add at least one designer and their slides."); return; }
   $("asSave").disabled = true;
   try {
+    // Replace only this stage's rows (and, when adjusting, the stage being edited); other stages stay as history
     const keys = [...new Set([key, "order #" + key, name.toLowerCase(), S.project || ""].filter(Boolean))];
-    const del = await S.sb.from("slide_assignments").delete().in("order_key", keys); if (del.error) throw del.error;
+    const orig = $("assignDialog").dataset.origStage || "", editing = $("asOrder").readOnly;
+    const found = await S.sb.from("slide_assignments").select("id,stage").in("order_key", keys); if (found.error) throw found.error;
+    const ids = (found.data || []).filter((x) => (x.stage || "") === stage || (editing && (x.stage || "") === orig) || (!x.stage && !(found.data || []).some((y) => y.stage))).map((x) => x.id).filter(Boolean);
+    if (ids.length) { const del = await S.sb.from("slide_assignments").delete().in("id", ids); if (del.error) throw del.error; }
     let ins = await S.sb.from("slide_assignments").insert(rows), lite = false;
     if (ins.error && /column|schema cache/i.test(ins.error.message || "") && ASSIGN_EXTRA.some((c) => (ins.error.message || "").includes(c))) {
       lite = true; ins = await S.sb.from("slide_assignments").insert(rows.map((x) => { const y = Object.assign({}, x); ASSIGN_EXTRA.forEach((c) => delete y[c]); return y; }));
