@@ -1222,14 +1222,16 @@
   .review .rv-details section + section h4 { color: #6A7389; }   /* Speaker notes: text/subtle */
   .rv-ptitle-l b { color: #1B212C; }
   /* Sender (Figma 1273:51557): 98px band on elevation/secondary, level with the slide strip; name + team on the left, a line, clock + time on the right */
-  .rv-sender { flex: none; box-sizing: border-box; height: 98px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; background: #F7F9FC; border-top: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; }
-  .rv-sender .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }   /* the line and the time stay together on the right, whatever the name's length */
+  .rv-sender { flex: none; box-sizing: border-box; height: 98px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); padding: 0 20px; background: #F7F9FC; border-top: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; }   /* Sent by | Sent at (Figma 1273:52663) */
+  .rv-sender .who, .rv-sender .when { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .rv-sender .who { padding-right: 20px; }
+  .rv-sender .when { padding-left: 20px; border-left: 1px solid #DDE4EE; }
+  .rv-sender .t { display: flex; align-items: center; gap: 4px; }
+  .rv-sender .d { font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }
   .rv-sender .l { font-size: 12px; line-height: 16px; color: #6A7389; }
   .rv-sender b { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rv-sender .team { font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rv-sender .rule { flex: none; align-self: stretch; width: 1px; background: #DDE4EE; }
-  .rv-sender .when { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; }
-  .rv-sender .when svg { width: 20px; height: 20px; display: block; color: #5C6480; }
+  .rv-sender .when svg { width: 16px; height: 16px; display: block; color: #5C6480; }
   /* Slide strip (Figma 518:29441): a full-width sunken band under the header, not a floating card */
   .rv-stripwrap { margin: 0 -24px; padding: 9px 8px; background: #EEF2F8; border-bottom: 1px solid #DDE4EE; }
   /* Designer filter (Figma 1273:53381): Builder DS Dropdown next to the order name; open = outline/strong/brand, chevron up */
@@ -1350,7 +1352,7 @@
         <div class="rv-scrollarea" id="rvScroll">
           <div class="rv-empty" id="rvEmpty" hidden>
             <div class="rv-emptyslide" aria-hidden="true"><div class="s" style="left:14px;top:14px;width:70px;height:10px;border-radius:5px;background:var(--lavender);--x:-60px;--y:-40px;--r:-25deg;animation-delay:0s"></div><div class="s" style="left:14px;top:32px;width:56px;height:6px;border-radius:3px;background:var(--blue);--x:-70px;--y:20px;--r:20deg;animation-delay:.12s"></div><div class="s" style="left:14px;top:44px;width:64px;height:6px;border-radius:3px;background:var(--blue);--x:-50px;--y:55px;--r:-15deg;animation-delay:.22s"></div><div class="s" style="left:14px;top:56px;width:40px;height:6px;border-radius:3px;background:var(--blue);--x:-30px;--y:70px;--r:30deg;animation-delay:.32s"></div><div class="s" style="left:98px;top:14px;width:64px;height:50px;border-radius:6px;background:var(--mint);--x:70px;--y:-45px;--r:18deg;animation-delay:.08s"></div><div class="s" style="left:136px;top:24px;width:16px;height:16px;border-radius:50%;background:var(--peach);--x:80px;--y:-10px;--r:0deg;animation-delay:.42s"></div><div class="s" style="left:14px;top:76px;width:22px;height:12px;border-radius:6px;background:var(--pink);--x:-40px;--y:60px;--r:-30deg;animation-delay:.5s"></div><div class="s" style="left:98px;top:72px;width:64px;height:16px;border-radius:4px;background:var(--butter);--x:60px;--y:60px;--r:22deg;animation-delay:.18s"></div></div>
-            <p>The designers are busy putting together slides right now…</p>
+            <p id="rvEmptyMsg">The designers are busy putting together slides right now…</p>
           </div>
           <figure class="slide" id="figure"><img id="rvImg" alt=""><div id="pins"></div></figure>
           <div id="rvDetails" class="rv-details" aria-label="Slide details"></div>
@@ -1363,8 +1365,7 @@
         </div>
         <div class="rv-sender" id="rvFacts">
           <div class="who"><span class="l">Sent by</span><b id="rvBy"></b><span class="team" id="rvTeam"></span></div>
-          <span class="rule" aria-hidden="true"></span>
-          <div class="when"><span id="rvClock" aria-hidden="true"></span><span id="rvTime"></span></div>
+          <div class="when"><span class="l">Sent at</span><span class="t"><span id="rvClock" aria-hidden="true"></span><b id="rvTime"></b></span><span class="d" id="rvDate"></span></div>
         </div>
         <div class="rv-decision" id="decisionBox">
           <div class="rv-dmnote" id="rvNoteBox" hidden><span>Note for DM:</span><p id="rvNote"></p></div>
@@ -1690,6 +1691,7 @@ function openDeepLink() {
 function openProject(p) {
   S.project = p.key;
   if (!p.slides.length) { openEmptyOrder(); return; }
+  if (designerFilter() !== "all") { pickDesigner(designerFilter()); return; }   // the designer picked last time in this order
   const first = p.slides.find((x) => x.status === "ready") || p.slides.find((x) => x.status === "changes") || p.slides[0];
   if (first) openReview(keyOf(first));
 }
@@ -2446,10 +2448,33 @@ function renderHeaderState(proj) {
     pr.append(document.createTextNode(r.prog.approvedNums + "/" + r.total + " slides approved"));
   }
 }
+// Sent slides of one designer in the open order (their assigned numbers, plus alternatives they sent); "all" = every slide
+function designerSlides(id) {
+  const every = projectSlides(); if (!id || id === "all") return every;
+  const a = ((S.assignments || {})[S.project] || []).find((x) => x.assignee_id === id); if (!a) return every;
+  return every.filter((x) => (x.alternative_of ? x.designer_id === id : a.slides.includes(x.slide_number)));
+}
+const designerFilter = () => (S.railFilter && S.railFilter[S.project]) || "all";
+// Designer dropdown: keep the open slide when it is theirs, else open their first slide; nothing sent yet = the "busy" state
+function pickDesigner(id) {
+  S.railFilter = S.railFilter || {}; S.railFilter[S.project] = id;
+  const mine = designerSlides(id);
+  if (!mine.length) { S.slideKey = null; S.shotId = null; $("reviewView").classList.add("empty"); renderEmptyOrder(); return; }
+  if (S.slideKey && mine.some((x) => keyOf(x) === S.slideKey)) { renderRail(); applyView(); return; }
+  openReview(keyOf(mine[0]));
+}
 function renderEmptyOrder() {
   const p = S.projects[S.project]; if (!p) { closeReview(); return; }
-  if (p.slides.length) { openProject(p); return; }   // the first slide arrived
+  const f = designerFilter(), mine = designerSlides(f);
+  if (mine.length) { if (f === "all") openProject(p); else openReview(keyOf(mine[0])); return; }   // the first slide arrived
+  const who = f !== "all" && ((S.assignments || {})[S.project] || []).find((x) => x.assignee_id === f);
+  $("rvEmptyMsg").textContent = who ? firstName(who.assignee_name) + " is busy putting together slides right now\u2026" : "The designers are busy putting together slides right now\u2026";
   $("rvProject").textContent = p.name;
+  if (p.slides.length) {   // another designer has sent slides: the header keeps the order's real progress
+    renderHeaderState(p); $("versionWrap").hidden = true;
+    ["olderBanner", "decidedBanner"].forEach((id) => { $(id).hidden = true; });
+    $("rvEmpty").hidden = false; renderRail(); return;
+  }
   const r = projectRingState(p); const pr = $("rvProgress");
   pr.innerHTML = '<span class="ic">' + ringSvg(0) + "</span>"; pr.append(document.createTextNode("0/" + ((S.assignments[S.project] || []).reduce((n, a) => n + a.slides.length, 0)) + " slides approved"));
   $("rvCompileGroup").hidden = true; $("rvProgress").hidden = false; $("versionWrap").hidden = true;
@@ -2487,7 +2512,9 @@ async function renderReview() {
   $("rvNoteBox").hidden = !shot.note; $("rvNote").textContent = shot.note ? "\u201C" + shot.note + "\u201D" : "";
   $("rvBy").textContent = shot.designer || "\u2014"; $("rvBy").title = shot.designer || "";
   $("rvTeam").textContent = shot.team || "\u2014"; $("rvTeam").title = shot.team || "";
-  $("rvTime").textContent = sentTime(shot.created_at); if (!$("rvClock").firstChild) $("rvClock").innerHTML = CLOCK20;
+  // Sent at (Figma 1273:52668): clock + 24-hour time, the date under it
+  { const d = new Date(shot.created_at); $("rvTime").textContent = hhmm(d); $("rvDate").textContent = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+  if (!$("rvClock").firstChild) $("rvClock").innerHTML = CLOCK20;
   $("rvTime").title = new Date(shot.created_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   // Decision: two buttons until the DM decides, then a banner with Cancel
@@ -2534,7 +2561,7 @@ function renderFilter(all) {
     const item = (id, label, meta) => {
       const o = el("button", "rv-ditem"); o.type = "button"; o.setAttribute("role", "option"); o.setAttribute("aria-selected", String(f === id));
       o.append(el("span", "", label)); if (meta) o.append(el("span", "m", meta));
-      o.onclick = () => { close(); S.railFilter[S.project] = id; renderRail(); applyView(); };
+      o.onclick = () => { close(); pickDesigner(id); };
       menu.append(o);
     };
     const outside = (e) => { if (!box.contains(e.target)) close(); };
