@@ -102,7 +102,14 @@ Deno.serve(async (req) => {
   const { data: u, error: ue } = await admin.auth.getUser(jwt);
   if (ue || !u?.user) return reply({ error: "Sign in to Slideshot first." }, 401);
   const dm = await admin.from("design_managers").select("user_id").eq("user_id", u.user.id).maybeSingle();
-  if (!dm.data) return reply({ error: "Only a DM can upload final files." }, 403);
+  // A temporary DM (sql/temp-dms.sql) may upload during their window; if the table doesn't exist yet, the query just finds nothing
+  let ok = !!dm.data;
+  if (!ok) {
+    const now = new Date().toISOString();
+    const t = await admin.from("temp_dms").select("id").eq("user_id", u.user.id).is("revoked_at", null).lte("starts_at", now).gt("ends_at", now).limit(1);
+    ok = !!(t.data && t.data.length);
+  }
+  if (!ok) return reply({ error: "Only a DM can upload final files." }, 403);
   if (!DRIVE_ID) return reply({ error: "DRIVE_ID is not set" }, 500);
 
   let b: Record<string, unknown>;

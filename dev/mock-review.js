@@ -49,9 +49,14 @@ if(new URLSearchParams(location.search).get('dist')){const h=(x)=>new Date(Date.
  X('Order #351265',a=>({deadline:h(-26)}));
  // the First Draft of #351164, three days ago: history kept under the Revision 1 rows above
  db.slide_assignments.push(Object.assign(A('Order #351164','uBudi','Budi','Cascade',[1,2,3,4,5,7,9],h(-72)),{stage:'First Draft',treatments:{fu:[1,2,3,4],rd:[5,7],rw:[9]}}));}
+// ?tdm=1: an active temporary DM (Budi, with a note) and a scheduled one (Rama, tomorrow); ?viewer=temp: signed in as Budi, temporary DM now
+db.temp_dms=[];
+if(new URLSearchParams(location.search).get('tdm')||VIEWER==='temp'){const at=(d,hh)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(hh,0,0,0);return x.toISOString()};const hr=new Date().getHours();
+ db.temp_dms.push({id:'t1',user_id:'uBudi',name:'Budi',team:'Cascade',starts_at:at(0,Math.max(0,hr-1)),ends_at:at(0,Math.min(23,hr+3)),note:'Approve the Northwind slides first, the customer is waiting.',created_by:'dm1'},
+  {id:'t2',user_id:'uRama',name:'Rama',team:'Cascade',starts_at:at(1,13),ends_at:at(1,17),note:null,created_by:'dm1'});}
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
 window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session:OUT?null:{user}}}),signInWithOAuth:async()=>({data:{},error:null}),signOut:async()=>{},updateUser:async()=>({data:{user},error:null}),signInWithPassword:async()=>({data:{user},error:null})},from:q,
- rpc:async(name)=>({data:name==='is_member'?VIEWER!=='out':null,error:null}),
+ rpc:async(name)=>({data:name==='is_member'?VIEWER!=='out':name==='is_temp_dm'?VIEWER==='temp':null,error:null}),
  storage:{from(){return{createSignedUrls:async(p)=>({data:p.map(x=>({path:x,signedUrl:IM[x]})),error:null}),createSignedUrl:async(x)=>({data:{signedUrl:IM[x]},error:null}),upload:async()=>({data:{},error:null}),remove:async()=>({data:{},error:null})}}},
  channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){}}}};
 })();

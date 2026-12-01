@@ -1259,6 +1259,54 @@
   /* Designer view (read-only Distribution): assign buttons disabled (Builder DS disabled colours) */
   .bd-new:disabled, .dd-head .bd-new:disabled, .dd-head .bd-new:disabled:hover { background: #DDE4EE; color: #A3ADC2; cursor: not-allowed; box-shadow: none; }   /* background/disabled/default, text/disabled (Figma 1351:55834) */
   .dd-add:disabled, .dd-add:disabled:hover { color: #5C6480; cursor: not-allowed; }   /* the table's + keeps its colour in Figma 1351:54828; it just does nothing */
+
+  /* ---- Temporary DM (Figma 1365:55851) ---- */
+  /* Account menu (Figma 1365:57437): padding 8, gap 8, radius 12; head name 14 Medium, team 12 caption; items 36 high, 14 Medium */
+  .bd-memenu { min-width: 210px; box-sizing: border-box; padding: 8px; gap: 8px; border-radius: 12px; box-shadow: var(--sh-xxs); }
+  .bd-memenu .bd-mehead { gap: 1px; padding: 8px; margin: 0; border: 0; }
+  .bd-memenu .bd-mehead strong { font-weight: 500; color: #1B212C; }
+  .bd-memenu .bd-mehead .bd-team { padding: 0; margin: 0; border-radius: 0; background: none; color: #6A7389; font-size: 12px; line-height: 16px; font-weight: 400; }
+  .bd-memenu .bd-medivider { height: 1px; background: #DDE4EE; flex: none; }
+  .bd-memenu .bd-meitems { display: flex; flex-direction: column; }
+  .bd-memenu .bd-menuitem { height: 36px; box-sizing: border-box; padding: 8px; border-radius: 8px; font-weight: 500; color: #454C63; }
+  body.tempdm #rvAdjust { display: none; }
+  /* Header toggle (Builder DS Toggle button, icon only): open = Active (brand outline, icon/brand) */
+  .dd-tdm { width: 32px; height: 32px; box-sizing: border-box; display: grid; place-items: center; padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); color: #5C6480; cursor: pointer; }
+  .dd-tdm:hover { background: #F7F9FC; }
+  .dd-tdm[aria-expanded="true"] { background: #F7F9FC; border-color: #3B74F5; color: #3B74F5; }
+  .dd-tdm svg { width: 16px; height: 16px; }
+  .dd-tdm:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  /* Popover (Figma 1365:59646): padding 16, gap 20, rows 12 apart with a line between */
+  .td-pop { position: fixed; z-index: 50; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: 0 2px 2px rgba(24,39,75,.05); }
+  .td-pop[hidden] { display: none; }
+  .td-pop h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
+  .td-list { display: flex; flex-direction: column; gap: 12px; }
+  .td-line { height: 1px; background: #DDE4EE; }
+  .td-row { display: flex; align-items: center; gap: 20px; }
+  .td-who { width: 220px; flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .td-who .dd-avatar { width: 32px; height: 32px; flex: none; box-sizing: border-box; border: 1px solid #A8C3FF; }
+  .td-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 20px; white-space: nowrap; }
+  .td-txt b { font-weight: 600; color: #454C63; overflow: hidden; text-overflow: ellipsis; }
+  .td-txt span { color: #6A7389; overflow: hidden; text-overflow: ellipsis; }
+  .td-st { width: 80px; flex: none; display: flex; }
+  .td-tag { padding: 4px 8px; border: 1px solid #DDE4EE; border-radius: 999px; background: #F7F9FC; color: #454C63; font-size: 12px; line-height: 16px; box-shadow: 0 2px 2px rgba(24,39,75,.05); }
+  .td-tag.on { border-color: #7ED9A8; background: #E6F7EE; color: #0C7F49; }
+  .td-note { width: 16px; height: 16px; flex: none; padding: 0; border: 0; background: none; color: #E09600; cursor: pointer; display: grid; place-items: center; }
+  .td-note svg { width: 16px; height: 16px; }
+  .td-note.none { visibility: hidden; }
+  .td-revoke { height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #D62020; cursor: pointer; }
+  .td-revoke:hover { text-decoration: underline; }
+  .td-revoke:disabled { opacity: .5; cursor: progress; text-decoration: none; }
+  .td-note:focus-visible, .td-revoke:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
+  /* Dialog (Figma 1365:58575): 600 wide, padding 20, gap 16 */
+  .as-dialog.td-dialog { width: min(600px, calc(100vw - 32px)); }
+  .td-dialog .td-desc { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; }
+  .td-dialog .td-body { display: flex; flex-direction: column; gap: 16px; }
+  .td-dialog .td-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .td-dialog .as-due { padding-right: 36px; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 9.4l5.4 5.4 5.4-5.4' fill='none' stroke='%23454C63' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 24px; }
+  .td-dialog .td-banner { margin: 0; padding: 10px 12px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; color: #6035C4; font-size: 14px; line-height: 20px; }
+  .td-dialog .td-banner[hidden] { display: none; }
+  .td-dialog .as-err:empty { display: none; }
 </style>
 </head>
 <body>
@@ -1313,8 +1361,12 @@
         <button id="meBtn" class="bd-meav" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
         <div id="meMenu" class="bd-memenu" role="menu" hidden>
           <div class="bd-mehead"><strong id="meName"></strong><span class="bd-team" id="myTeam" hidden></span></div>
-          <button id="me" class="bd-menuitem" type="button" role="menuitem">Change your name</button>
-          <button id="signOutBtn" class="bd-menuitem" type="button" role="menuitem">Sign out</button>
+          <div class="bd-medivider" aria-hidden="true"></div>
+          <div class="bd-meitems">
+            <button id="tdOpen" class="bd-menuitem" type="button" role="menuitem" hidden>Assign temporary DM</button>
+            <button id="me" class="bd-menuitem" type="button" role="menuitem">Change your name</button>
+            <button id="signOutBtn" class="bd-menuitem" type="button" role="menuitem">Sign out</button>
+          </div>
         </div>
       </div>
     </nav>
@@ -1429,6 +1481,23 @@
     </div>
   </form>
 </dialog>
+<dialog id="tdDialog" class="as-dialog td-dialog" aria-labelledby="tdTitle">
+  <form id="tdForm" novalidate>
+    <h2 id="tdTitle">Assign temporary DM</h2>
+    <p class="td-desc" id="tdDesc"></p>
+    <div class="td-body">
+      <label class="as-field"><span class="as-label">Temporary DM</span><select id="tdWho"></select></label>
+      <div class="td-two">
+        <div class="as-field"><span class="as-label" id="tdFromLbl">From</span><div id="tdFromSlot"></div></div>
+        <div class="as-field"><span class="as-label" id="tdUntilLbl">Until</span><div id="tdUntilSlot"></div></div>
+      </div>
+      <label class="as-field"><span class="as-label">Note</span><input id="tdNote" placeholder="Leave a note..." maxlength="500" autocomplete="off"></label>
+      <p class="td-banner" id="tdBanner" role="status" hidden></p>
+    </div>
+    <p class="as-err" id="tdErr" role="alert"></p>
+    <div class="as-actions"><span class="sp"></span><button type="button" class="as-cancel" id="tdCancel">Cancel</button><button type="submit" class="as-save" id="tdSave">Set as temporary DM</button></div>
+  </form>
+</dialog>
 <dialog id="deleteDialog" class="confirm" aria-labelledby="delTitle">
   <h2 id="delTitle"></h2>
   <p id="delBody"></p>
@@ -1443,6 +1512,8 @@ const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", change
 const S = { projectStatus: {}, sb: null, user: null, shots: [], comments: {}, urls: {}, versions: {}, projects: {}, filter: "waiting", project: null, slideKey: null, shotId: null, draft: null, hot: null };
 const $ = (id) => document.getElementById(id);
 const keyOf = (s) => s.file_key + "|" + s.slide_id;
+// Assigning, adjusting and deleting: real DMs only (designers view; a temporary DM reviews, approves and compiles)
+const canManage = () => !S.viewer && !S.tempDM;
 const canReview = (shot) => !shot || !shot.team || !S.myTeam || shot.team === S.myTeam;
 const displayName = (u) => (u && u.user_metadata && u.user_metadata.name) || (u && u.email ? u.email.split("@")[0] : "");
 function debounce(fn, ms) { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; }
@@ -1479,6 +1550,9 @@ async function loadAll() {
   const [pr, as, dms] = await Promise.all([S.sb.from("profiles").select("*"), S.sb.from("slide_assignments").select("*"), S.sb.from("design_managers").select("user_id")]);
   S.dmIds = new Set(dms && !dms.error ? dms.data.map((d) => d.user_id) : []);
   S.profiles = pr && !pr.error ? pr.data : [];
+  // Temporary DMs who are active now or scheduled (sql/temp-dms.sql); quietly empty if the table isn't there yet
+  const td = await S.sb.from("temp_dms").select("*").is("revoked_at", null).gt("ends_at", new Date().toISOString()).order("starts_at");
+  S.tempDms = td && !td.error ? td.data || [] : [];
   S.assignments = {};
   if (as && !as.error) as.data.forEach((a) => { (S.assignments[a.order_key] = S.assignments[a.order_key] || []).push(a); });
   buildIndex();
@@ -1707,8 +1781,7 @@ function cardMenu(p, anchor) {
   const fin = finalFile(p);
   if (fin) item("Copy final file link (" + fin.stage + ")", () => copyText(fin.link, () => toast("Link to " + (fin.stage === "First Draft" ? "the First Draft" : fin.stage) + " copied")), { title: fin.file_name });
   item("Compile order", () => downloadCompileStarter(p), { disabled: !allSlidesApproved(p), title: allSlidesApproved(p) ? "Download a file that compiles this order in PowerPoint" : "Available when every slide is approved" });
-  item("Assign order", () => openAssign(p.key));
-  item("Delete order", () => askDeleteProject(p.key), { danger: true });
+  if (canManage()) { item("Assign order", () => openAssign(p.key)); item("Delete order", () => askDeleteProject(p.key), { danger: true }); }
   const card = anchor.closest(".bd-card") || anchor.parentElement;
   m.style.top = (anchor.getBoundingClientRect().bottom - card.getBoundingClientRect().top + 4) + "px";
   card.append(m); anchor.setAttribute("aria-expanded", "true");
@@ -1824,7 +1897,7 @@ async function renderBoard() {
   if (!projects.length) {
     const e = el("div", "bd-state empty"); e.append(emptyIllo(), el("strong", "", "No slides yet"), el("p", "", "Ready-to-review slides will appear here"));
     // Figma: Board / No projects yet — start by distributing a project
-    const go = el("button", "rv-primary bd-start", "Assign order"); go.type = "button"; go.onclick = () => openAssign(null); e.append(go);
+    if (canManage()) { const go = el("button", "rv-primary bd-start", "Assign order"); go.type = "button"; go.onclick = () => openAssign(null); e.append(go); }
     c.append(e); renderActivity(); return;
   }
   // Header (Figma 1273:48962): "<team> orders overview", then All designers and Assign an order (the sort menu is gone; orders keep the "longest waiting" order)
@@ -1837,6 +1910,7 @@ async function renderBoard() {
   sel.value = BOARD.designer;
   sel.onchange = () => { BOARD.designer = sel.value; renderBoard(); };
   const add = newOrderBtn(); add.querySelector("span").textContent = "Assign an order";
+  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
   const right = el("div", "bd-headtools"); right.append(sel, add); head.append(hl, right); c.append(head);
   const shown = BOARD.designer === "all" ? projects : projects.filter((p) => orderPeople(p).some((x) => x.id === BOARD.designer));
   if (!shown.length) c.append(el("p", "dd-empty", "No orders for this designer."));
@@ -1867,6 +1941,7 @@ function sideNav(me) {
   }
   btn.title = me + (S.myTeam ? " \u00B7 " + S.myTeam : "");
   const menu = $("meMenu");
+  $("tdOpen").hidden = !S.realDM;   // only a real DM assigns a temporary DM
   const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside); };
   const outside = (e) => { if (!menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
   btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); setTimeout(() => document.addEventListener("click", outside), 0); };
@@ -1950,8 +2025,8 @@ function renderDistribution(c) {
   today.setAttribute("aria-pressed", String(BOARD.day === 0)); today.title = BOARD.day === 0 ? "Showing today" : "Back to today";
   today.onclick = () => { if (BOARD.day === 0) return; BOARD.day = 0; hideNotePop(); renderBoard(); };
   const add = el("button", "bd-new"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order")); add.onclick = () => openAssign(null);
-  if (S.viewer) { add.disabled = true; add.title = "Only design managers can assign orders"; }
-  const right = el("div", "bd-headtools"); right.append(sel, dayNav(), today, add); head.append(hl, right); c.append(head);
+  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
+  const right = el("div", "bd-headtools"); right.append(sel, dayNav(), today); const tdb = tempDMButton(); if (tdb) right.append(tdb); right.append(add); head.append(hl, right); c.append(head);
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
   if (!list.length) { c.append(el("p", "dd-empty", S.myTeam ? "No designers in " + S.myTeam + " yet." : "Choose your team to see its designers.")); return; }
@@ -2043,6 +2118,127 @@ function notePop(btn, a) {
   if (y + ht > innerHeight - 8) y = Math.max(8, r.top - ht);
   pop.style.left = x + "px"; pop.style.top = y + "px";
 }
+
+// ---- Temporary DM (Figma 1365:55851; sql/temp-dms.sql) ----
+// A real DM picks a designer of their team to stand in while they are away. During the window the designer is a DM
+// for public.is_dm(): review, approve, comment and compile (dashboard and add-in). Assigning, adjusting and deleting stay with real DMs.
+const MEGAPHONE = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.1251 1.91406C14.6173 1.91406 15.0001 2.29688 15.0001 2.78906V13.2891C15.0001 13.7812 14.6173 14.1641 14.1251 14.1641C13.6329 14.1641 13.2501 13.7812 13.2501 13.2891V13.043L9.69544 12.0312C9.47669 13.2344 8.41029 14.1641 7.12513 14.1641C5.67591 14.1641 4.50013 12.9883 4.50013 11.5391C4.50013 11.2109 4.55482 10.8828 4.69154 10.582L2.72279 10.0352C2.61341 10.3906 2.28529 10.6641 1.87513 10.6641C1.38294 10.6641 1.00013 10.2812 1.00013 9.78906V6.28906C1.00013 5.79688 1.38294 5.41406 1.87513 5.41406C2.28529 5.41406 2.61341 5.6875 2.72279 6.04297L13.2501 3.03516V2.78906C13.2501 2.29688 13.6329 1.91406 14.1251 1.91406ZM8.43763 11.6758L5.94935 10.9648C5.86732 11.1289 5.81263 11.3203 5.81263 11.5391C5.81263 12.2773 6.41419 12.8516 7.12513 12.8516C7.80872 12.8516 8.38294 12.332 8.43763 11.6758Z" fill="currentColor"/></svg>';
+const tdActive = (t, now) => new Date(t.starts_at) <= (now || new Date()) && new Date(t.ends_at) > (now || new Date());
+const myTeamTempDms = () => (S.tempDms || []).filter((t) => !t.revoked_at && new Date(t.ends_at) > new Date() && (!S.myTeam || t.team === S.myTeam));
+const tdDay = (d) => { const k = dayDiff(d); return k === 0 ? "Today" : k === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+// "Today, 17:00-21:00"; over two days "Today 17:00 - Tomorrow 09:00"
+function tdWhen(t) {
+  const a = new Date(t.starts_at), b = new Date(t.ends_at);
+  return dayDiff(a) === dayDiff(b) ? tdDay(a) + ", " + hhmm(a) + "-" + hhmm(b) : tdDay(a) + " " + hhmm(a) + " - " + tdDay(b) + " " + hhmm(b);
+}
+// "21:00" today, "tomorrow 21:00", "3 Dec, 21:00"
+const tdAt = (d) => { const k = dayDiff(d); return k === 0 ? hhmm(d) : k === 1 ? "tomorrow " + hhmm(d) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + hhmm(d); };
+function tempDMButton() {
+  if (!myTeamTempDms().length) return null;
+  const b = el("button", "dd-tdm"); b.type = "button"; b.innerHTML = MEGAPHONE; b.title = "Temporary DM";
+  b.setAttribute("aria-label", "Temporary DM"); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
+  b.onclick = (e) => { e.stopPropagation(); const p = $("tdPop"); if (p && !p.hidden && p.dataset.open === "1") hideTempDMPop(); else showTempDMPop(b); };
+  return b;
+}
+function hideTempDMPop() {
+  const p = $("tdPop"); if (p) { p.hidden = true; p.dataset.open = ""; }
+  document.querySelectorAll(".dd-tdm").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  hideNotePop(); document.removeEventListener("click", tdOutside, true);
+}
+function tdOutside(e) { const p = $("tdPop"); if (p && !p.contains(e.target) && !e.target.closest(".dd-tdm")) hideTempDMPop(); }
+function showTempDMPop(btn) {
+  let pop = $("tdPop");
+  if (!pop) { pop = el("div", "td-pop"); pop.id = "tdPop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Temporary DM"); pop.hidden = true; document.body.append(pop);
+    pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTempDMPop(); const b = document.querySelector(".dd-tdm"); if (b) b.focus(); } }); }
+  pop.innerHTML = ""; pop.append(el("h3", "", "Temporary DM"));
+  const list = el("div", "td-list"), now = new Date();
+  myTeamTempDms().forEach((t, i) => {
+    if (i) list.append(el("div", "td-line"));
+    const row = el("div", "td-row"), who = el("div", "td-who"), txt = el("div", "td-txt");
+    txt.append(el("b", "", t.name), el("span", "", tdWhen(t))); txt.title = t.name + " · " + tdWhen(t);
+    who.append(designerAvatar({ user_id: t.user_id, name: t.name }), txt);
+    const st = el("div", "td-st"); const on = tdActive(t, now); st.append(el("span", "td-tag" + (on ? " on" : ""), on ? "Active" : "Scheduled"));
+    const nb = el("button", "td-note" + (t.note ? "" : " none")); nb.type = "button"; nb.innerHTML = NOTE_ICON;
+    if (t.note) { nb.setAttribute("aria-label", "Note: " + t.note); nb.onmouseenter = nb.onfocus = () => notePop(nb, { note: t.note, note_by: t.created_by }); nb.onmouseleave = nb.onblur = hideNotePop; }
+    else { nb.tabIndex = -1; nb.setAttribute("aria-hidden", "true"); }
+    row.append(who, st, nb);
+    if (S.realDM) { const rv = el("button", "td-revoke", "Revoke"); rv.type = "button"; rv.setAttribute("aria-label", "Revoke " + t.name); rv.onclick = () => revokeTempDM(t, rv); row.append(rv); }
+    list.append(row);
+  });
+  pop.append(list); pop.hidden = false; pop.dataset.open = "1"; btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - 8 - w)) + "px"; pop.style.top = (r.bottom + 6) + "px";
+  setTimeout(() => document.addEventListener("click", tdOutside, true), 0);
+}
+async function revokeTempDM(t, btn) {
+  if (!S.realDM) return;
+  btn.disabled = true;
+  // Active: keep the row as history (revoked); scheduled: nothing happened yet, remove it
+  const q = tdActive(t) ? S.sb.from("temp_dms").update({ revoked_at: new Date().toISOString(), revoked_by: S.user.id }).eq("id", t.id) : S.sb.from("temp_dms").delete().eq("id", t.id);
+  const { error } = await q;
+  if (error) { btn.disabled = false; toast("Couldn't revoke: " + error.message); return; }
+  S.tempDms = (S.tempDms || []).filter((x) => x.id !== t.id);
+  hideTempDMPop(); renderBoard(); toast(t.name + " is no longer temporary DM");
+}
+// Designers of my team who can stand in (not DMs, not me)
+function tdCandidates() { return teamDesigners().filter((p) => !S.user || p.user_id !== S.user.id); }
+function openTempDM() {
+  if (!S.realDM) return;
+  hideTempDMPop();
+  const team = S.myTeam || "your team";
+  $("tdDesc").textContent = "Select a designer to serve as Temporary DM for " + team + " while you are away";
+  const sel = $("tdWho"); sel.innerHTML = ""; sel.append(new Option("Select designer", ""));
+  tdCandidates().forEach((p) => sel.append(new Option(p.name, p.user_id)));
+  sel.value = ""; sel.setAttribute("aria-label", "Temporary DM");
+  $("tdFromSlot").innerHTML = ""; $("tdFromSlot").append(dueField(null, "Select date and time", "tdFromLbl"));
+  $("tdUntilSlot").innerHTML = ""; $("tdUntilSlot").append(dueField(null, "Select date and time", "tdUntilLbl"));
+  $("tdNote").value = ""; $("tdErr").textContent = ""; $("tdSave").disabled = false;
+  $("tdDialog").querySelectorAll(".bad-f").forEach((x) => x.classList.remove("bad-f"));
+  tdSync(); $("tdDialog").showModal();
+}
+function tdValues() {
+  const v = (slot) => { const i = $(slot).querySelector(".as-duein"); return i && i.value ? new Date(i.value) : null; };
+  const sel = $("tdWho"); return { id: sel.value, name: sel.value ? sel.selectedOptions[0].textContent : "", from: v("tdFromSlot"), until: v("tdUntilSlot"), note: $("tdNote").value.trim() };
+}
+// Purple banner (Figma): "<name> can review, approve and compile <team> orders until 21:00"
+function tdSync() {
+  const sel = $("tdWho"); sel.classList.toggle("ph", !sel.value);
+  $("tdErr").textContent = ""; $("tdDialog").querySelectorAll(".bad-f").forEach((x) => x.classList.remove("bad-f"));
+  const v = tdValues(), b = $("tdBanner");
+  if (!v.id) { b.hidden = true; return; }
+  let t = v.name + " can review, approve and compile " + (S.myTeam ? S.myTeam + " " : "") + "orders";
+  if (v.from && v.from > new Date(Date.now() + 60000)) t += " from " + tdAt(v.from);
+  if (v.until) t += " until " + tdAt(v.until);
+  b.textContent = t; b.hidden = false;
+}
+async function saveTempDM() {
+  const v = tdValues(), err = (msg, elx) => { $("tdErr").textContent = msg; if (elx) { elx.classList.add("bad-f"); elx.focus && elx.focus(); } };
+  const fromBox = $("tdFromSlot").querySelector(".as-due"), untilBox = $("tdUntilSlot").querySelector(".as-due");
+  if (!v.id) return err("Select a designer.", $("tdWho"));
+  if (!v.from) return err("Set when it starts.", fromBox);
+  if (!v.until) return err("Set when it ends.", untilBox);
+  if (v.until <= v.from) return err("Until must be after From.", untilBox);
+  if (v.until <= new Date()) return err("Until is already in the past.", untilBox);
+  if (!S.myTeam) return err("Choose your team first.");
+  $("tdSave").disabled = true;
+  const row = { user_id: v.id, name: v.name, team: S.myTeam, starts_at: v.from.toISOString(), ends_at: v.until.toISOString(), note: v.note || null, created_by: S.user.id };
+  const { data, error } = await S.sb.from("temp_dms").insert(row).select().single();
+  $("tdSave").disabled = false;
+  if (error) { err(/temp_dms|relation|schema cache/i.test(error.message) ? "The database needs an update first (sql/temp-dms.sql)." : "Couldn't save: " + error.message); return; }
+  S.tempDms = (S.tempDms || []).concat(data || row).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  $("tdDialog").close(); renderBoard(); toast(v.name + " is temporary DM " + (tdActive(data || row) ? "now" : "from " + tdAt(v.from)));
+}
+// The page changes role when a window starts or ends (or a DM revokes it): reload at that moment
+let tdTimer = null;
+async function tempDMCheck() { if ((await isTempDM()) !== !!S.tempDM) location.reload(); }
+function tempDMWatch() {
+  clearTimeout(tdTimer); if (S.realDM || !S.user) return;
+  const now = Date.now(), mine = (S.tempDms || []).filter((t) => t.user_id === S.user.id && !t.revoked_at);
+  const times = mine.flatMap((t) => [new Date(t.starts_at).getTime(), new Date(t.ends_at).getTime()]).filter((x) => x > now);
+  if (!times.length) return;
+  const wait = Math.min(Math.min(...times) - now + 1500, 2147000000);
+  tdTimer = setTimeout(tempDMCheck, wait);
+}
 function hideNotePop() { const p = $("ddPop"); if (p) p.hidden = true; }
 // One card for the designers with no orders on the day shown: avatars and names, Assigned points 0
 function freeCard(list) {
@@ -2102,7 +2298,7 @@ function designerCard(d) {
   const add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus;
   add.setAttribute("aria-label", "Assign an order to " + d.name); add.title = "Assign an order to " + d.name;
   add.onclick = () => openAssign(null, null, { assignee_id: d.user_id, name: d.name });
-  if (S.viewer) { add.disabled = true; add.title = "Only design managers can assign orders"; add.setAttribute("aria-label", add.title); }
+  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; add.setAttribute("aria-label", add.title); }
   ho.append(hl, add);
   th.append(ho, el("span", "c-type", "Type"), el("span", "c-sl", "Slides to work"), el("span", "c-due", "Deadline"), el("span", "c-appr", "Approved slides"));
   table.append(th);
@@ -2242,10 +2438,10 @@ function designerSelect(value, label) {
 // Deadline field: shows "Today, 14:00"; a click opens the browser's date + time picker
 const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()); };
 function dueLabel(d) { const k = dayDiff(d); return (k === 0 ? "Today" : k === 1 ? "Tomorrow" : k === -1 ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })) + ", " + hhmm(d); }
-function dueField(iso, ph) {
+function dueField(iso, ph, labelId) {
   const f = el("div", "as-due"); f.innerHTML = ICONS.calclock;
   const txt = el("span", "as-duetxt"); const inp = document.createElement("input");
-  inp.type = "datetime-local"; inp.className = "as-duein"; inp.setAttribute("aria-labelledby", "asDueLbl"); inp.value = toLocalInput(iso);
+  inp.type = "datetime-local"; inp.className = "as-duein"; inp.setAttribute("aria-labelledby", labelId || "asDueLbl"); inp.value = toLocalInput(iso);
   const show = () => { const v = inp.value; txt.textContent = v ? dueLabel(new Date(v)) : ph || "Select a date"; txt.classList.toggle("ph", !v); f.title = v ? new Date(v).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Set a deadline"; };
   inp.addEventListener("change", show); inp.addEventListener("input", show);
   f.onclick = () => { try { inp.showPicker(); } catch (e) { inp.focus(); } };
@@ -2288,7 +2484,7 @@ function syncStageMode() {
   const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
 }
 function openAssign(key, title, preset) {
-  if (S.viewer) return;   // designers only look at Distribution
+  if (!canManage()) return;   // designers only look at Distribution; a temporary DM doesn't assign
   $("asTitle").textContent = title || "Assign order";
   $("asSave").textContent = key ? "Save" : "Assign order";
   const rows = key ? (S.assignments || {})[key] || [] : [];
@@ -2610,7 +2806,7 @@ async function renderRail() {
     b.append(el("span", "n", slideLabel(s)));
     const im = new Image(); im.alt = ""; im.loading = "lazy"; im.dataset.path = s.image_path; b.append(im);
     b.onclick = () => openReview(keyOf(s));
-    if (!canReview(s)) { rail.append(b); return; }
+    if (!canReview(s) || !canManage()) { rail.append(b); return; }
     const box = el("div", "rv-thumbbox"); box.append(b);
     const del = el("button", "rv-thumbdel"); del.type = "button"; del.innerHTML = THUMB_DEL;
     del.setAttribute("aria-label", "Delete slide " + slideLabel(s)); del.title = "Delete slide (the designer can send it again)";
@@ -3151,9 +3347,15 @@ async function saveProfileTeam(user, team) {
 async function isMember() {
   try { const { data, error } = await S.sb.rpc("is_member"); return error ? true : data !== false; } catch (e) { return true; }
 }
+// Temporary DM (sql/temp-dms.sql): a designer standing in for their DM right now; false if the function isn't there yet
+async function isTempDM() {
+  try { const { data, error } = await S.sb.rpc("is_temp_dm"); return !error && data === true; } catch (e) { return false; }
+}
 async function enter(user, team) {
-  S.viewer = false;
-  if (!(await isDesignManager(user))) {
+  S.viewer = false; S.realDM = false; S.tempDM = false; document.body.classList.remove("viewer", "tempdm");
+  if (await isDesignManager(user)) S.realDM = true;
+  else if (await isTempDM()) { S.tempDM = true; document.body.classList.add("tempdm"); }
+  else {
     if (!(await isMember())) {
       await S.sb.auth.signOut(); showLogin();
       ($("loginForm").hidden ? $("slackMsg") : $("loginMsg")).textContent = "This page is for Slideshot members. Ask your design manager to add you.";
@@ -3178,8 +3380,10 @@ async function enter(user, team) {
     .on("postgres_changes", { event: "*", schema: "public", table: "slide_shots" }, reload)
     .on("postgres_changes", { event: "*", schema: "public", table: "shot_comments" }, reload)
     .on("postgres_changes", { event: "*", schema: "public", table: "project_status" }, reload)
+    .on("postgres_changes", { event: "*", schema: "public", table: "temp_dms" }, () => { reload(); setTimeout(() => { tempDMWatch(); if (!S.realDM) tempDMCheck(); }, 1500); })
     .subscribe();
-  if (S.viewer) return;   // housekeeping (deletes) is for DMs only
+  tempDMWatch();
+  if (!canManage()) return;   // housekeeping (deletes) is for DMs only
   cleanupOldProjects().then(() => reload()).catch(() => {});
   sweepSlideFiles().catch(() => {});
 }
@@ -3222,6 +3426,10 @@ async function enter(user, team) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("zoomPop").hidden) { zoomShow(false); $("zoomToggle").focus(); } });
   $("asAdd").onclick = () => { const r = assignRow(); $("asRows").append(r); updateRemoveButtons(); r.querySelector("select").focus(); r.scrollIntoView({ block: "nearest" }); };
   $("asCancel").onclick = () => $("assignDialog").close();
+  $("tdOpen").onclick = openTempDM;
+  $("tdCancel").onclick = () => $("tdDialog").close();
+  $("tdForm").addEventListener("submit", (e) => { e.preventDefault(); saveTempDM(); });
+  $("tdForm").addEventListener("input", tdSync); $("tdForm").addEventListener("change", tdSync);
   $("assignForm").addEventListener("submit", (e) => { e.preventDefault(); saveAssign(); });
   $("stripToggle").onclick = () => { VIEW.strip = !VIEW.strip; saveView(); applyView(); if (VIEW.strip) updateRailArrows(); };
   $("zoomIn").onclick = () => zoomStep(1);

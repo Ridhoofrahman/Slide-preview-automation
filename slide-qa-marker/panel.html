@@ -814,7 +814,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.75";
+const APP_VERSION = "2.76";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2365,7 +2365,11 @@ async function runCompile() {
 const STAGES = ["Sample Draft", "First Draft"].concat([...Array(10)].map((_, i) => "Revision " + (i + 1)));
 const DV = { order: null, busy: false, fonts: null, list: [], last: null };
 function deliverySaved() { try { const v = docStore.get("slideshot.delivery"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && /^\d+$/.test(String(o.order || "")) ? o : null; } catch (e) { return null; } }
-async function isDm() { try { const r = await S.sb.from("design_managers").select("user_id").eq("user_id", S.user.id).maybeSingle(); return !r.error && !!r.data; } catch (e) { return false; } }
+// public.is_dm() also counts an active temporary DM (sql/temp-dms.sql); the table check is the fallback
+async function isDm() {
+  try { const q = await S.sb.rpc("is_dm"); if (!q.error && typeof q.data === "boolean") return q.data; } catch (e) {}
+  try { const r = await S.sb.from("design_managers").select("user_id").eq("user_id", S.user.id).maybeSingle(); return !r.error && !!r.data; } catch (e) { return false; }
+}
 const dvFileName = () => DV.order + "_" + ($("dvName").value.trim() || "Name") + "_" + $("dvStage").value + ".pptx";
 function dvPreview() { $("dvPreview").textContent = $("dvName").value.trim() ? dvFileName() : ""; }
 function dvNameError(msg) { $("dvNameError").textContent = msg || ""; $("dvName").setAttribute("aria-invalid", msg ? "true" : "false"); }
