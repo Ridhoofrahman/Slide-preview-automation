@@ -61,7 +61,8 @@
 
   /* Slide */
   .slide-part { display: flex; flex-direction: column; gap: 20px; padding: 0 20px; }
-  #unsupported, #idError { margin: 0 20px; }
+  #unsupported { margin: 0 20px; }
+  #idError { margin: 16px 20px 0; }   /* room under the header band (Uda, 2026-12-01) */
   .slide-content { display: flex; flex-direction: column; gap: 16px; }
   .slide-content.tight { gap: 12px; }
   .slide-header { display: flex; flex-direction: column; gap: 12px; }
@@ -290,6 +291,12 @@
   /* Order ID already used by another deck (Figma: Error message) */
   .id-error { margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: #FFF1F1; color: #D62020; font-size: 14px; line-height: 20px; font-weight: 400; }
   .id-error strong { font-weight: 500; }
+  /* Banner with an action (Builder DS Banner, danger): text, then "Go back" in the same colour */
+  div.id-error { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #FFB0B0; }   /* Go back under the text (Uda, 2026-12-01) */
+  div.id-error p { margin: 0; }
+  .id-back { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #D62020; cursor: pointer; }
+  .id-back:hover { text-decoration: underline; }
+  .id-back:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 2px; }
 
   /* First-run order step */
   .order-gate { padding: 24px 20px; }
@@ -724,7 +731,7 @@
           <div class="head-slide"><span class="head-slideno" id="headSlide"></span><span class="tag none" id="curStatus" hidden>Not sent yet</span></div>
         </div>
         <span id="reviewLinkWrap"></span>
-        <p class="id-error" id="idError" role="alert" hidden><strong>Order ID has already been used.</strong> Another deck is using this ID. Please verify and try a different one.</p>
+        <div class="id-error" id="idError" role="alert" hidden><p><strong>Order ID has already been used.</strong> Another deck is using this ID. Please verify and try a different one.</p><button type="button" class="id-back" id="idBack">Go back</button></div>
       </header>
 
       <div id="unsupported" class="notice" hidden>This PowerPoint version can't capture slide images. Update Microsoft 365 to send slides for review.</div>
@@ -806,7 +813,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.71";
+const APP_VERSION = "2.72";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1940,6 +1947,7 @@ async function enterApp(user, team) {
   if (dvSaved && await isDm()) { enterCompile({ order: dvSaved.order, starterId: null, delivery: true }); return; }
   if (!docStore.get("slideqa.orderSet")) await askOrder();
   doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
+  $("idBack").onclick = forgetOrder;
   if (!S.handlerAdded) {
     Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, debounce(refreshDeck, 250));
     S.handlerAdded = true;
@@ -1969,6 +1977,13 @@ function hashAsYouType(input) {
     const v = input.value;
     if (/^\d/.test(v)) { const pos = input.selectionStart; input.value = "#" + v; try { input.setSelectionRange(pos + 1, pos + 1); } catch (e) {} }
   });
+}
+// "Go back" on the clash banner: forget this file's order (and the positions tied to it), then start again at "Which order is this?"
+function forgetOrder() {
+  const st = Office.context.document.settings;
+  ["slideqa.orderSet", "slideqa.project", "slideqa.workfile", "slideqa.map", "slideqa.alt"].forEach((k) => { try { st.remove(k); } catch (e) {} });
+  $("idBack").disabled = true;
+  st.saveAsync(() => location.reload());
 }
 function askOrder() {
   return new Promise((resolve) => {

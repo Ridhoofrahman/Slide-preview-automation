@@ -7,7 +7,7 @@ Slideshot is an internal tool at 24Slides. Designers send finished PowerPoint sl
 - **Apply Figma designs exactly.** Read the node, measure it, then match px, colors, radius and spacing. Export icons from Figma as SVG; never hand-draw icons. After building, measure DOM positions against the Figma numbers and look at a screenshot. Fonts render ~1px wider in Chrome than in Figma, so give wrapping text 1–2px slack to keep Figma's line breaks.
 - If the design conflicts with how something works (e.g. a hover button covering a tag), do not silently pick: apply the design where possible, explain the conflict, propose one fix.
 - **Never commit or push until she says "commit".** Commit messages are short English imperatives, e.g. `Fix duplicate positions; show Slide x → Slide y in the header`.
-- **Bump `APP_VERSION` in `panel.html`** on every panel change (footer shows it; currently 2.71). The dashboard has no version string.
+- **Bump `APP_VERSION` in `panel.html`** on every panel change (footer shows it; currently 2.72). The dashboard has no version string.
 - **After every shipped change, update the docs**: edit `docs/gen/gen.py` (English and Indonesian together, plus a release-notes row, the version badge and the "Updated" date), run `npm run docs`, and publish/commit `docs/slideshot-docs.html`.
 - For each visual change, save a preview PNG (`npm run shot`) and tell her where it is. Say plainly what was only tested with mock data.
 - Be honest and short. Report what changed, what you verified, and what she needs to decide.
@@ -57,7 +57,7 @@ Slideshot is an internal tool at 24Slides. Designers send finished PowerPoint sl
 
 **Assignment tags.** `render()`: slide mine → "Assigned to you" (+ two icon buttons: change position, note); someone else's → "Assigned to Name_Team" (read-only); unassigned, or order not distributed → header tag **"Not to work"** and no buttons. Unsent assigned slides show the **"Not sent yet"** tag.
 
-**Same Order ID, different deck.** Detected by comparing the file's slide ids with ids already sent for that order. A genuine clash blocks sending ("Order ID has already been used"); a designer who is *assigned* in that order is treated as working in a new file instead (purple note on the order step, `workfile` flag).
+**Same Order ID, different deck.** Detected by comparing the file's slide ids with ids already sent for that order. A genuine clash blocks sending ("Order ID has already been used"); its banner has **Go back** under the text (`forgetOrder`, v2.72: removes `slideqa.orderSet|project|workfile|map|alt` from the document settings and reloads the panel, which asks the order again); a designer who is *assigned* in that order is treated as working in a new file instead (purple note on the order step, `workfile` flag).
 
 **Working file.** Slides of a new file are mapped, in order, onto the positions the DM assigned (`applyWorkingMap`). Manual picks come first.
 
@@ -137,7 +137,7 @@ npm run docs                     # regenerate docs/slideshot-docs.html
 
 ## Open items and decisions waiting for Uda
 1. Done: board cards and docs committed; colours aligned with Builder DS (v2.26).
-2. New order card built 2026-11-27 (see Order card). INTERNAL and one deadline per order came with the new Assign dialog (2026-11-27). Still to design: Activity toggle button, the **List** layout (637×50 rows). Waiting for Uda: per-member colours on the Distribution cards (green card in Figma).
+2. New order card built 2026-11-27 (see Order card). INTERNAL and one deadline per order came with the new Assign dialog (2026-11-27). Still to design: Activity (Uda is preparing it as a third side-nav item with a history icon, seen in Figma 1273:48520; not built until she sends the design, 2026-12-01), the **List** layout (637×50 rows). Waiting for Uda: per-member colours on the Distribution cards (green card in Figma).
 3. The **Change slide position** popup in Figma shows an info line ("The slides will switch position"). Recommended replacement text: "Slide 4 will be sent as Slide 1" (updates with the dropdown). Not built yet.
 4. **Designer dashboard** (workload list, team list, who works on what) is planned; the dashboard page will then open to everyone and the footer link will show for all.
 5. "Send to customer" was removed (2026-11-26); sharing the final Drive link replaces it.
