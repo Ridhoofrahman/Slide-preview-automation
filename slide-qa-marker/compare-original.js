@@ -68,7 +68,8 @@
   const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   function rels(text, base) {
     const out = {}; if (!text) return out;
-    all(xml(text), "Relationship").forEach((r) => { out[r.getAttribute("Id")] = { type: r.getAttribute("Type") || "", target: resolve(base, r.getAttribute("Target") || ""), external: r.getAttribute("TargetMode") === "External" }; });
+    all(xml(text), "Relationship").forEach((r) => { const ext = r.getAttribute("TargetMode") === "External", tg = r.getAttribute("Target") || "";
+      out[r.getAttribute("Id")] = { type: r.getAttribute("Type") || "", target: ext ? tg : resolve(base, tg), external: ext }; });
     return out;
   }
   function resolve(base, target) {
@@ -110,6 +111,26 @@
     return { text, fm };
   }
   function richParas(txBody) { return kids(txBody, "p").map(paraRich).filter((x) => x.text.trim()); }
+  // Hyperlinks to the web or email (not jumps to other slides): the URL of a click link, or null
+  function linkUrl(el, srels) {
+    const h = el ? kids(el, "hlinkClick")[0] : null; if (!h) return null;
+    if (/^ppaction:/i.test(h.getAttribute("action") || "")) return null;
+    const rel = srels[h.getAttributeNS(RNS, "id") || h.getAttribute("r:id")];
+    return rel && rel.external && /^(https?:|mailto:)/i.test(rel.target) ? rel.target : null;
+  }
+  // Text links in a text body: one entry per run of text carrying the same URL, with the paragraph it sits in
+  function textLinks(txBody, srels, loc, shape, cell, out) {
+    kids(txBody, "p").forEach((p) => {
+      const para = paraText(p); let cur = null;
+      for (const n of p.children) {
+        if (n.localName !== "r" && n.localName !== "fld") { if (n.localName === "br" && cur) cur.text += " "; continue; }
+        const url = linkUrl(kids(n, "rPr")[0], srels), t = all(n, "t").map((x) => x.textContent).join("");
+        if (url && cur && cur.url === url) { cur.text += t; continue; }
+        cur = url ? { kind: "link", loc, url, text: t, para, shape, cell: cell || null } : null;
+        if (cur) out.push(cur);
+      }
+    });
+  }
 
   // ---------- read one presentation ----------
   // Returns { slides: [ { index, part, blocks: [ {loc, text, shape} ] } ] } in presentation order (sldIdLst), plus timings.
@@ -137,9 +158,9 @@
   async function readSlide(zip, part) {
     const doc = xml(await zip.text(part));
     const srels = rels(await zip.text(relsPath(part)), part);
-    const blocks = [];
+    const blocks = [], links = [];
     const tree = all(doc, "spTree")[0];
-    if (tree) await walk(tree, blocks, zip, srels, null);
+    if (tree) await walk(tree, blocks, zip, srels, null, links);
     // Reading order on the slide (top to bottom, then left to right), not the order of the shapes in the file,
     // so "After …" for missing text names the text that is really above it. Paragraphs of one shape keep their order.
     // Placeholders that inherit their position from the layout have none: then the file order stays.
@@ -148,13 +169,13 @@
     // Speaker notes: the body placeholder of the notes slide only (not the slide number or the slide image)
     const notesRel = Object.values(srels).find((r) => /\/notesSlide$/.test(r.type));
     if (notesRel && zip.has(notesRel.target)) {
-      const nd = xml(await zip.text(notesRel.target));
+      const nd = xml(await zip.text(notesRel.target)), nrels = rels(await zip.text(relsPath(notesRel.target)), notesRel.target);
       all(nd, "sp").forEach((sp) => {
         const ph = all(sp, "ph")[0]; if (!ph || (ph.getAttribute("type") || "body") !== "body") return;
-        const tb = kids(sp, "txBody")[0]; if (tb) richParas(tb).forEach((x) => blocks.push({ loc: "notes", text: x.text, fm: x.fm, shape: null }));
+        const tb = kids(sp, "txBody")[0]; if (tb) { richParas(tb).forEach((x) => blocks.push({ loc: "notes", text: x.text, fm: x.fm, shape: null })); textLinks(tb, nrels, "notes", null, null, links); }
       });
     }
-    return { blocks };
+    return { blocks, links };
   }
   // Top-left of a shape in slide coordinates (map = the enclosing groups' child-to-slide transform)
   function xfrmOf(el) {
@@ -165,7 +186,7 @@
     return { off: v("off", "x", "y"), ext: v("ext", "cx", "cy"), chOff: v("chOff", "x", "y"), chExt: v("chExt", "cx", "cy") };
   }
   const place = (map, x, y) => (map ? map(x, y) : [x, y]);
-  async function walk(container, blocks, zip, srels, map) {
+  async function walk(container, blocks, zip, srels, map, links) {
     for (const el of container.children) {
       const ln = el.localName;
       if (ln === "grpSp") {
@@ -174,22 +195,24 @@
           const sx = g.ext && g.chExt && g.chExt[0] ? g.ext[0] / g.chExt[0] : 1, sy = g.ext && g.chExt && g.chExt[1] ? g.ext[1] / g.chExt[1] : 1;
           inner = (x, y) => place(map, g.off[0] + (x - g.chOff[0]) * sx, g.off[1] + (y - g.chOff[1]) * sy);
         }
-        await walk(el, blocks, zip, srels, inner); continue;
+        await walk(el, blocks, zip, srels, inner, links); continue;
       }
-      if (ln === "AlternateContent") { const alt = kids(el, "Choice")[0] || kids(el, "Fallback")[0]; if (alt) await walk(alt, blocks, zip, srels, map); continue; }
+      if (ln === "AlternateContent") { const alt = kids(el, "Choice")[0] || kids(el, "Fallback")[0]; if (alt) await walk(alt, blocks, zip, srels, map, links); continue; }
       const nv = all(el, "cNvPr")[0]; const shape = nv ? { id: nv.getAttribute("id"), name: nv.getAttribute("name") } : null;
       const xf = xfrmOf(el), at = xf && xf.off ? place(map, xf.off[0], xf.off[1]) : null;
       const from = blocks.length;
-      await shapeBlocks(el, ln, shape, blocks, zip, srels);
+      await shapeBlocks(el, ln, shape, blocks, zip, srels, links);
+      const surl = links && nv ? linkUrl(nv, srels) : null;   // the whole shape (or picture) is a link
+      if (surl) { const own = blocks.slice(from).map((b) => b.text).join(" ").trim(); links.push({ kind: "link", loc: "text", url: surl, text: own, para: blocks[from] ? blocks[from].text : "", shape, cell: null }); }
       if (at) for (let i = from; i < blocks.length; i++) { blocks[i].x = at[0]; blocks[i].y = at[1]; }
     }
   }
-  async function shapeBlocks(el, ln, shape, blocks, zip, srels) {
+  async function shapeBlocks(el, ln, shape, blocks, zip, srels, links) {
     {
-      if (ln === "sp") { const tb = kids(el, "txBody")[0]; if (tb) richParas(tb).forEach((x) => blocks.push({ loc: "text", text: x.text, fm: x.fm, shape })); return; }
+      if (ln === "sp") { const tb = kids(el, "txBody")[0]; if (tb) { richParas(tb).forEach((x) => blocks.push({ loc: "text", text: x.text, fm: x.fm, shape })); if (links) textLinks(tb, srels, "text", shape, null, links); } return; }
       if (ln === "graphicFrame") {
         const tbl = all(el, "tbl")[0];
-        if (tbl) { all(tbl, "tr").forEach((tr, r) => kids(tr, "tc").forEach((tc, c) => { const tb = kids(tc, "txBody")[0]; if (tb) richParas(tb).forEach((x) => blocks.push({ loc: "table", text: x.text, fm: x.fm, shape, cell: [r, c] })); })); return; }
+        if (tbl) { all(tbl, "tr").forEach((tr, r) => kids(tr, "tc").forEach((tc, c) => { const tb = kids(tc, "txBody")[0]; if (tb) { richParas(tb).forEach((x) => blocks.push({ loc: "table", text: x.text, fm: x.fm, shape, cell: [r, c] })); if (links) textLinks(tb, srels, "table", shape, [r, c], links); } })); return; }
         const dm = all(el, "relIds")[0];   // SmartArt: the text lives in the diagram data part
         if (dm) { const rel = srels[dm.getAttributeNS(RNS, "dm") || dm.getAttribute("r:dm")]; if (rel && zip.has(rel.target)) { const dd = xml(await zip.text(rel.target)); all(dd, "pt").forEach((pt) => { const t = kids(pt, "t")[0]; if (t) all(t, "p").map(paraText).filter((x) => x.trim()).forEach((x) => blocks.push({ loc: "text", text: x, shape })); }); } return; }
         const ch = all(el, "chart")[0];
@@ -326,6 +349,9 @@
   // Compare one original slide with the current slide. Returns { items, pairs }
   function compare(origBlocks, slideBlocks, opts) {
     const threshold = (opts && opts.threshold) || 0.5, items = [];
+    const isLink = (b) => b && b.kind === "link";
+    const oLinks = (origBlocks || []).filter(isLink), sLinks = (slideBlocks || []).filter(isLink);
+    origBlocks = (origBlocks || []).filter((b) => !isLink(b)); slideBlocks = (slideBlocks || []).filter((b) => !isLink(b));
     const seg = (blocks) => blocks.flatMap((b) => {
       const plain = segments(b.text), rich = b.fm ? richSegments(b.text, b.fm) : null;
       const ok = rich && rich.length === plain.length && rich.every((r, k) => r.t === plain[k]);
@@ -369,9 +395,39 @@
     // (one sentence split in two). Short text ("by.", "0000") is always shown: it would match inside almost anything.
     const origAll = allO.map((x) => x.t).join(" \u0000 ");
     allS.forEach((x) => { if (!takenS.has(x) && !(words(x.t).length >= 3 && origAll.includes(x.t))) items.push({ cat: "added", loc: x.loc, orig: { pre: "", mid: "", post: "" }, slide: { pre: "", mid: "", post: "" }, text: x.t, slideSentence: x.t, slideLoc: x.loc, shape: x.b.shape, cell: x.b.cell || null }); });
+    linkItems(oLinks, sLinks, slideBlocks).forEach((it) => items.push(it));
     return items;
   }
 
+  // Links: an original web/email link whose URL is nowhere on the slide is missing; if the same link text points
+  // somewhere else on the slide, the link changed. Matched by URL, so a link that moved to other text still counts.
+  function normUrl(u) {
+    u = String(u || "").trim();
+    if (/^mailto:/i.test(u)) return u.toLowerCase();
+    return u.replace(/^([a-z][a-z0-9+.-]*:\/\/)([^/?#]+)/i, (m, sch, host) => sch.toLowerCase() + host.toLowerCase()).replace(/\/+$/, "");
+  }
+  const sameText = (a, b) => String(a || "").replace(/\s+/g, " ").trim().toLowerCase() === String(b || "").replace(/\s+/g, " ").trim().toLowerCase();
+  function linkItems(oLinks, sLinks, slideBlocks) {
+    const out = [], onSlide = new Set(sLinks.map((l) => normUrl(l.url))), seen = new Set();
+    const quoted = (t) => (t ? "\u201C" + t.trim() + "\u201D" : "");
+    oLinks.forEach((o) => {
+      const key = normUrl(o.url) + "\u0000" + (o.text || "").trim(); if (onSlide.has(normUrl(o.url)) || seen.has(key)) return; seen.add(key);
+      const same = o.text && o.text.trim() ? sLinks.find((x) => sameText(x.text, o.text)) : null;
+      if (same) {
+        out.push({ cat: "linkchanged", loc: o.loc, text: o.text.trim(), orig: { pre: quoted(o.text), mid: o.url, post: "" }, slide: { pre: quoted(same.text), mid: same.url, post: "" },
+          slideSentence: same.para || same.text, slideLoc: same.loc, shape: same.shape, cell: same.cell || null });
+        return;
+      }
+      // Where the link text still is on the slide (without its link): the bullseye selects it
+      const t = (o.text || "").replace(/\s+/g, " ").trim(), host = t ? slideBlocks.find((b) => b.text && b.text.replace(/\s+/g, " ").includes(t)) : null;
+      out.push({ cat: "linkmissing", loc: o.loc, url: o.url, text: t, orig: { pre: quoted(t), mid: o.url, post: "" },
+        target: host ? { slideLoc: host.loc, shape: host.shape, cell: host.cell || null, slideSentence: host.text, slide: { mid: t } } : null });
+    });
+    return out;
+  }
+  // A slide's text blocks plus its links, the way compare() takes them
+  function withLinks(slide) { return ((slide && slide.blocks) || []).concat((slide && slide.links) || []); }
+
   function now() { return (root.performance && performance.now()) || Date.now(); }
-  root.CompareOriginal = { openZip, readDeck, readSlide, compare, segments, richSegments, similarity, norm };
+  root.CompareOriginal = { openZip, readDeck, readSlide, compare, withLinks, segments, richSegments, similarity, norm };
 })(typeof window !== "undefined" ? window : globalThis);

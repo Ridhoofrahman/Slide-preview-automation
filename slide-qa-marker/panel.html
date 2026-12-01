@@ -577,6 +577,7 @@
   .cmp-cell mark.f-bold { font-weight: 600; } .cmp-cell mark.f-italic { font-style: italic; } .cmp-cell mark.f-underline { text-decoration: underline; } .cmp-cell mark.f-strikethrough { text-decoration: line-through; }
   .cmp-cell mark sup, .cmp-cell mark sub { font-size: 9px; line-height: 0; }
   .cmp-clue span { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: #454C63; overflow-wrap: anywhere; }   /* text-xs/Regular, text/body */
+  .cmp-row mark { overflow-wrap: anywhere; }   /* long URLs wrap inside their cell */
 </style>
 </head>
 <body>
@@ -813,7 +814,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.74";
+const APP_VERSION = "2.75";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1468,7 +1469,7 @@ async function cmpInit() {
   const key = "order:" + orderKey(); if (CMP.key === key) return;
   CMP.key = key; CMP.open = false; CMP.state = "idle"; CMP.meta = null; CMP.slides = null; CMP.first = 1;
   const v = await cmpGet(key);
-  if (v && CMP.key === key) { CMP.meta = { name: v.name, size: v.size, lastModified: v.lastModified }; CMP.slides = v.slides; CMP.first = v.first || 1; CMP.fmtOld = !(v.v >= 2); }
+  if (v && CMP.key === key) { CMP.meta = { name: v.name, size: v.size, lastModified: v.lastModified }; CMP.slides = v.slides; CMP.first = v.first || 1; CMP.fmtOld = !(v.v >= 2); CMP.linkOld = !(v.v >= 3); }
   render();
 }
 async function cmpChoose(file) {
@@ -1482,9 +1483,9 @@ async function cmpChoose(file) {
     if (head[0] === 0xD0 && head[1] === 0xCF && head[2] === 0x11 && head[3] === 0xE0) throw Object.assign(new Error("ole"), { code: "password" });   // encrypted .pptx = OLE container
     const E = await loadEngine(), d = await E.readDeck(file);
     CMP.meta = { name: file.name, size: file.size, lastModified: file.lastModified };
-    CMP.slides = d.slides.map((x) => x.blocks); CMP.first = d.first || 1;
-    CMP.fmtOld = false;
-    cmpPut(CMP.key, Object.assign({ savedAt: Date.now(), slides: CMP.slides, first: CMP.first, v: 2 }, CMP.meta));
+    CMP.slides = d.slides.map((x) => (E.withLinks ? E.withLinks(x) : x.blocks)); CMP.first = d.first || 1;
+    CMP.fmtOld = false; CMP.linkOld = false;
+    cmpPut(CMP.key, Object.assign({ savedAt: Date.now(), slides: CMP.slides, first: CMP.first, v: 3 }, CMP.meta));
     CMP.reading = null;
     await cmpCheck();
   } catch (e) {
@@ -1508,7 +1509,7 @@ async function cmpCheck() {
     let b64 = "";
     await PowerPoint.run(async (ctx) => { const r = ctx.presentation.slides.getItem(cur.id).exportAsBase64(); await ctx.sync(); b64 = r.value; });
     const mine = await E.readDeck(b64ToBlob(b64, "application/zip"));
-    const items = E.compare(CMP.slides[base - first], (mine.slides[0] && mine.slides[0].blocks) || [], { threshold: 0.5 });
+    const items = E.compare(CMP.slides[base - first], mine.slides[0] ? (E.withLinks ? E.withLinks(mine.slides[0]) : mine.slides[0].blocks) : [], { threshold: 0.5 });
     await cmpWait(started);
     if (CMP.slideId !== cur.id) return;   // the designer moved on meanwhile
     CMP.items = items; CMP.base = base; CMP.local = cur.alt ? null : cur.local; CMP.state = "result";
@@ -1520,7 +1521,7 @@ function cmpRemove() { cmpPut(CMP.key, null); CMP.meta = null; CMP.slides = null
 function cmpCollapse() { CMP.open = false; if (CMP.state !== "checking") CMP.state = "idle"; renderCmp(); }
 
 const CMP_LOCS = [["text", ""], ["table", " in table"], ["chart", " in chart"], ["notes", " in speaker notes"]];
-const CMP_CATS = [["numbers", "Numbers changed"], ["missing", "Missing text"], ["words", "Words changed"], ["format", "Formatting changed"], ["added", "Added text"]];
+const CMP_CATS = [["numbers", "Numbers changed"], ["missing", "Missing text"], ["words", "Words changed"], ["linkmissing", "Missing link"], ["linkchanged", "Link changed"], ["format", "Formatting changed"], ["added", "Added text"]];
 const FMT_NAMES = { bold: "Bold", italic: "Italic", underline: "Underlined", strikethrough: "Struck through", superscript: "Superscript", subscript: "Subscript" };
 // One side of a Formatting row: the words styled as they look on that side (bold, superscript…) when that side has
 // the formatting, plain otherwise
@@ -1613,7 +1614,7 @@ function renderCmp(show) {
       ib(FMT_SVG.rotate, "Check again", cmpCheck).classList.add("end");
       body.append(st);
       // An original chosen before v2.57 has no formatting stored: say so once, with a way to fix it
-      if (CMP.fmtOld) { const note = document.createElement("div"); note.className = "cmp-note"; const t = document.createElement("span"); t.textContent = "Formatting isn't checked: choose the original again."; note.append(t);
+      if (CMP.fmtOld || CMP.linkOld) { const note = document.createElement("div"); note.className = "cmp-note"; const t = document.createElement("span"); t.textContent = (CMP.fmtOld ? "Formatting and links aren't" : "Links aren't") + " checked: choose the original again."; note.append(t);
         const b = document.createElement("button"); b.type = "button"; b.className = "cmp-act"; b.textContent = "Choose file"; b.onclick = () => $("cmpFile").click(); note.append(b); body.append(note); }
       const list = document.createElement("div"); list.className = "cmp-list";
       CMP_LOCS.forEach(([loc, suffix]) => CMP_CATS.forEach(([cat, title]) => {
@@ -1622,13 +1623,27 @@ function renderCmp(show) {
         const h = document.createElement("h3"); h.textContent = title + suffix + " (" + rows.length + ")"; sec.append(h);
         const tb = document.createElement("div"); tb.className = "cmp-table";
         const lab = document.createElement("div"); lab.className = "cmp-row cmp-label";
-        lab.innerHTML = cat === "missing" ? '<div class="cmp-cell">Original</div>' : cat === "added" ? '<div class="cmp-cell">Your slide</div>' : '<div class="cmp-cell">Original</div><div class="cmp-cell">Your slide</div>';
+        lab.innerHTML = cat === "missing" || cat === "linkmissing" ? '<div class="cmp-cell">Original</div>' : cat === "added" ? '<div class="cmp-cell">Your slide</div>' : '<div class="cmp-cell">Original</div><div class="cmp-cell">Your slide</div>';
         tb.append(lab);
         rows.forEach((it) => {
           const r = document.createElement("div"); r.className = "cmp-row";
           if (cat === "added") {   // one column, plain text; bullseye selects it on the slide (not for notes)
             const c = document.createElement("div"); c.className = "cmp-cell"; c.append(cmpText({ pre: it.text }, ""));
             if (it.slideLoc !== "notes") { const bb = document.createElement("button"); bb.type = "button"; bb.className = "cmp-btn"; bb.innerHTML = CMP_ICON.bullseye; bb.setAttribute("aria-label", "Select on slide"); bb.onclick = () => cmpSelect({ slideLoc: it.slideLoc, shape: it.shape, slideSentence: it.text, slide: { mid: "" } }); c.append(bb); }
+            r.append(c); tb.append(r); return;
+          }
+          if (cat === "linkmissing") {   // one column: link text and URL; copy the URL; bullseye selects the text that should carry it
+            const c = document.createElement("div"); c.className = "cmp-cell stack";
+            const line = document.createElement("div"); line.className = "cmp-line"; line.append(cmpText(it.orig, "o"));
+            const cp = document.createElement("button"); cp.type = "button"; cp.className = "cmp-btn"; cp.innerHTML = CMP_ICON.copy; cp.setAttribute("aria-label", "Copy link"); cp.onclick = () => cmpCopy(cp, it.url);
+            line.append(cp); c.append(line);
+            if (it.target && it.target.slideLoc !== "notes") {
+              const w = it.text.split(" "), short = w.slice(0, 5).join(" ") + (w.length > 5 ? "\u2026" : "");
+              const clue = document.createElement("div"); clue.className = "cmp-clue";
+              const t = document.createElement("span"); t.textContent = "\u2937 Add it to \u201C" + short + "\u201D"; clue.append(t);
+              const bb = document.createElement("button"); bb.type = "button"; bb.className = "cmp-btn"; bb.innerHTML = CMP_ICON.bullseye; bb.setAttribute("aria-label", "Select the text for this link"); bb.onclick = () => cmpSelect(it.target);
+              clue.append(bb); c.append(clue);
+            }
             r.append(c); tb.append(r); return;
           }
           const a = document.createElement("div"); a.className = "cmp-cell"; a.append(cat === "missing" ? cmpText({ pre: [it.orig.pre, it.orig.mid, it.orig.post].filter(Boolean).join(" ") }, "") : cat === "format" ? cmpFmtText(it.orig, it.ofm || "", it, it.dir === "lost", "o") : cmpText(it.orig, "o")); r.append(a);
@@ -1648,7 +1663,7 @@ function renderCmp(show) {
             }
           } else {
             const b = document.createElement("div"); b.className = "cmp-cell"; b.append(cat === "format" ? cmpFmtText(it.slide, it.sfm || "", it, it.dir === "added", "s") : cmpText(it.slide, "s"));
-            if ((it.slideLoc || it.loc) !== "notes") { btn.innerHTML = CMP_ICON.bullseye; btn.setAttribute("aria-label", "Select on slide"); btn.onclick = () => cmpSelect(it); b.append(btn); }
+            if ((it.slideLoc || it.loc) !== "notes") { btn.innerHTML = CMP_ICON.bullseye; btn.setAttribute("aria-label", "Select on slide"); btn.onclick = () => cmpSelect(cat === "linkchanged" ? { slideLoc: it.slideLoc, shape: it.shape, cell: it.cell, slideSentence: it.slideSentence, slide: { mid: it.text } } : it); b.append(btn); }
             r.append(b);
           }
           tb.append(r);
