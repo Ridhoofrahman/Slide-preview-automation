@@ -1,0 +1,52 @@
+# Design decisions (made)
+
+## Platform and workflow
+- Builder DS and Geist for Slideshot UI.
+- UI copy in English; Uda talks in Indonesian.
+- The add-in stays light and never blocks sending.
+- Code in Claude Code, design and decisions in this chat, hand-off by spec or prompt.
+- Push as `ridhofrahman-lab` is fine.
+- The Drive pilot uses Uda's @24slides.com account (Internal consent screen).
+
+## Orders and distribution
+- Order identity = order number. Revisions keep the same ID as their First Draft (Inner Platform).
+- Distribution is per stage; only the latest stage counts.
+- Treatment points: Fix-up 1, Redesign 4, Redraw 8.
+- Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version.
+
+## Access
+- Sign in with Slack.
+- Auto-signup limited to @24slides.com, plus allowlists.
+
+## Notifications
+- Slack direct messages, batched 3 / 5 / 1 min. No images, comment text or customer names.
+
+## Compare with original
+- Choose the original once per deck; it stays local.
+- Check only when the bar is opened.
+- Exact match, same position, side by side.
+- No Ignore button.
+- Categories + location in the titles.
+- Hyperlinks count (missing / changed).
+
+## Compile
+- **One flow for every stage:** the DM opens the customer's latest file (always downloaded from the Inner Platform) and Slideshot replaces only the stage's approved slides.
+- No starter download.
+- The Compile bar is DM-only and shows progress before every slide is approved.
+- The confirm screen uses stage-neutral copy (`{stage}`, per-designer ranges).
+- No "work on a copy" banner.
+
+## Temporary DM
+- A designer of the DM's own team, time-boxed (From / Until), auto-expiring, revocable by a real DM of that team.
+- **Can assign and adjust orders** (1 Dec 2026: when the DM is out, the temporary DM assigns). Can't delete orders or slides, and can't name or revoke temporary DMs.
+- Gets Slack messages about the team's sent and revised slides.
+- Self-approval is allowed. The label for it is not built yet.
+- Named **Temporary DM** in the product.
+- Times are written with a colon: "Today, 17:00-21:00".
+
+## Visual
+- Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
+
+## Pilot
+- Teams Cosmic and Horme, one week from 1 Dec 2026.
+- Channel #p_slideshot-β1.

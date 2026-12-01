@@ -1,0 +1,35 @@
+# Designer panel (PowerPoint add-in)
+
+## Order step
+- "Which order is this?": the designer types the Order ID (the `#` is added automatically).
+- The order must be distributed first.
+- The choice is saved inside the .pptx (document settings).
+- **Same Order ID, different deck:** the banner "Order ID has already been used" has **Go back** (v2.72), which clears the saved order and asks again.
+
+## Header and tags
+- Header: Order ID, and Slide N (or "Slide 9 → Slide 4" when moved), plus a status tag.
+- **Assignment tags:**
+  - Assigned to you;
+  - Assigned to Name_Team (read-only for others);
+  - **Not to work** (no buttons).
+- **Status tags:** Not sent yet, Waiting for review, Change needed, Approved.
+
+## Sending and versions
+- **Mark slide N ready for review** sends the image and the slide .pptx ("Sending file… n%" → "File sent!").
+- **Note for the DM:** pen icon, added before sending.
+- **New versions:** "Upload the latest version" → "Send vN". Older versions stay visible to the DM.
+
+## Change slide position
+- Lets a slide be sent as another order position.
+- Positions held by another sent slide are disabled.
+- A sent slide can move with its next version.
+
+## Alternatives and working files
+- **Alternative slides:** send a slide as an alternative of slide N (labelled 1a, 1b); they go at the end of the deck.
+- **Working file:** a new file with only the designer's slides gets mapped onto the positions assigned to them.
+  - **Known flaw:** detection uses slide IDs, and a second Continue on the purple note means "yes". See pending decisions.
+
+## Footer, numbering and feedback
+- **Footer** (click opens a menu): name/team, Open dashboard (every member since v2.73; also on the order step since v2.74), version, Sign out.
+- **Slide numbering** follows "Number slides from" (since v2.66).
+- **Feedback:** the DM's pins and comments show in the panel. Slack notifies the designer.

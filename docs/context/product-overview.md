@@ -1,0 +1,38 @@
+# Product overview
+
+**Slideshot** is an internal 24Slides tool:
+- **PowerPoint add-in (panel):** designers send finished slides for review.
+- **Web dashboard:** Design Managers (DMs) distribute work, review each slide and compile the final deck.
+
+## Problem it solves
+- QA starts late (DMs review in the afternoon, and slides pile up at the end of the shift).
+- Feedback is scattered across chat.
+- The last designer merges the deck by hand.
+
+## Users
+- **Designer:** works in PowerPoint, sends slides, uploads new versions.
+- **DM:** assigns orders, reviews, compiles, shares the final link with the PM. DMs can also be assigned slides.
+- **Temporary DM** (built 1 Dec 2026): a designer of the team the DM picks for a time window. They review, approve, compile and assign. See `features/temporary-dm.md`.
+- **Admin:** manages Supabase, the allowlists and the DM list.
+- **Teams** come from the `teams` table. A tag team order involves more than one team.
+
+## End-to-end flow
+1. The DM assigns an order (Assign an order).
+2. The designer opens the deck, types the Order ID, and sends slides one by one (Mark ready).
+3. The DM reviews in the dashboard: comments, Approve / Request change.
+4. The designer uploads new versions where needed.
+5. All approved: the DM compiles in PowerPoint and saves to Google Drive.
+6. The DM copies the link for the PM.
+
+## Status (2 Dec 2026)
+- Panel **v2.76**:
+  - hyperlink check v2.75, live since 1 Dec;
+  - Temporary DM, 1–2 Dec; SQL and the `drive-upload` redeploy still to be confirmed on live.
+- Designers can open the dashboard (Distribution, read-only).
+- **Beta pilot:**
+  - teams Cosmic and Horme (including their DMs);
+  - kickoff demo on 1 Dec 2026, then one week of use;
+  - Slack channel **#p_slideshot-β1**; contact Ridho_UXUI;
+  - all users on Windows;
+  - IT deploys the add-in via the Microsoft 365 admin center (Integrated Apps).
+- **Pilot deck:** https://claude.ai/artifact/DjQt4P3M8a8VXU2L6zC3P7
