@@ -813,7 +813,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.73";
+const APP_VERSION = "2.74";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1986,6 +1986,7 @@ function askOrder() {
     doneLoading(); $("appView").hidden = true; $("orderView").hidden = false;
     document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = displayName(S.user); });
     document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = S.myTeam || ""; });
+    showDashboardLink(S.user);   // Open dashboard from the first step: designers check what they're assigned before typing the order (v2.74)
     const input = $("orderInput"), err = (m) => { $("orderInputError").textContent = m || ""; input.setAttribute("aria-invalid", m ? "true" : "false"); };
     input.value = ""; err(""); setTimeout(() => input.focus(), 50);
     if (!input.dataset.hash) { hashAsYouType(input); input.dataset.hash = "1"; }

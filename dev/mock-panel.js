@@ -24,6 +24,8 @@ if(st==='seed'){db.slide_shots.push({id:'a8',file_key:'fk-1234:u-bela',slide_id:
 if(st==='changes'){db.slide_shots.push({id:'s1',file_key:'fk-1234:u-bela',slide_id:ids[0],project:'Order #45236',slide_number:1,designer:'Bela',designer_id:'u-bela',status:'changes',reviewed_by:'Habillian B Putro',reviewed_at:iso(4),version:1,image_path:'p',created_at:iso(5),total_slides:5});db.shot_comments.push({id:'c1',shot_id:'s1',author:'Habillian B Putro',author_id:'u-dm',body:'Make the title bigger and align the chart to the left.',x:0.6,y:0.4,resolved:false,created_at:iso(4)});}
 if(st==='waiting'||st==='update') db.slide_shots.push({id:'s1',file_key:'fk-1234:u-bela',slide_id:ids[0],project:'Order #45236',slide_number:1,designer:'Bela',designer_id:'u-bela',status:'ready',version:1,image_path:'p',created_at:iso(5),total_slides:5});
 // ?compile=ready|blocked|dlfail: this file is a compile starter for order 45236 (needs dm=1 to compile)
+// ?ask=1: the file has no order yet ("Which order is this?")
+if(qs.get('ask'))settings['slideqa.orderSet']='';
 {const cm=qs.get('compile');if(cm){
  window.__shapes=[{id:'s1',name:'Slideshot compile',type:'Placeholder',textFrame:{textRange:{text:'Compile Order #45236',load(){}}}}];
  ids.splice(1);settings['slideqa.orderSet']='';
