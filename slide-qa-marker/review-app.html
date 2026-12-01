@@ -914,7 +914,7 @@
   .dd-note svg { width: 16px; height: 16px; display: block; }
   .dd-note:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; border-radius: 2px; }
   /* Note popover (Figma 1086:25201): opens from the icon's bottom-right, the corner nearest the icon is sharp */
-  .dd-pop { position: fixed; z-index: 60; width: 302px; box-sizing: border-box; padding: 10px; border: 1px solid #FFCF52; border-radius: 2px 8px 8px 8px; background: #FFF9E6; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+  .dd-pop { position: fixed; z-index: 60; width: 302px; box-sizing: border-box; padding: 10px; border: 1px solid #FFCF52; border-radius: 2px 8px 8px 8px; background: #FFF9E6; box-shadow: var(--sh-m); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
   .dd-pop[hidden] { display: none; }
   .dd-pop .h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #1A1F2E; }
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
@@ -1262,39 +1262,35 @@
 
   /* ---- Temporary DM (Figma 1365:55851) ---- */
   /* Account menu (Figma 1365:57437): padding 8, gap 8, radius 12; head name 14 Medium, team 12 caption; items 36 high, 14 Medium */
-  .bd-memenu { min-width: 210px; box-sizing: border-box; padding: 8px; gap: 8px; border-radius: 12px; box-shadow: var(--sh-xxs); }
+  .bd-memenu { min-width: 210px; box-sizing: border-box; padding: 8px; gap: 8px; border-radius: 12px; box-shadow: var(--sh-m); }
   .bd-memenu .bd-mehead { gap: 1px; padding: 8px; margin: 0; border: 0; }
   .bd-memenu .bd-mehead strong { font-weight: 500; color: #1B212C; }
   .bd-memenu .bd-mehead .bd-team { padding: 0; margin: 0; border-radius: 0; background: none; color: #6A7389; font-size: 12px; line-height: 16px; font-weight: 400; }
   .bd-memenu .bd-medivider { height: 1px; background: #DDE4EE; flex: none; }
   .bd-memenu .bd-meitems { display: flex; flex-direction: column; }
   .bd-memenu .bd-menuitem { height: 36px; box-sizing: border-box; padding: 8px; border-radius: 8px; font-weight: 500; color: #454C63; }
-  body.tempdm #rvAdjust { display: none; }
   /* Header toggle (Builder DS Toggle button, icon only): open = Active (brand outline, icon/brand) */
   .dd-tdm { width: 32px; height: 32px; box-sizing: border-box; display: grid; place-items: center; padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24,39,75,.05); color: #5C6480; cursor: pointer; }
   .dd-tdm:hover { background: #F7F9FC; }
   .dd-tdm[aria-expanded="true"] { background: #F7F9FC; border-color: #3B74F5; color: #3B74F5; }
   .dd-tdm svg { width: 16px; height: 16px; }
   .dd-tdm:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
-  /* Popover (Figma 1365:59646): padding 16, gap 20, rows 12 apart with a line between */
-  .td-pop { position: fixed; z-index: 50; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: 0 2px 2px rgba(24,39,75,.05); }
+  /* Popover (Figma 1365:59646, v2): padding 16, gap 20, title 14 Medium, rows 20 apart, Shadow/m (every floating popover/menu uses it) */
+  .td-pop { position: fixed; z-index: 50; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); }
   .td-pop[hidden] { display: none; }
-  .td-pop h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
-  .td-list { display: flex; flex-direction: column; gap: 12px; }
-  .td-line { height: 1px; background: #DDE4EE; }
-  .td-row { display: flex; align-items: center; gap: 20px; }
-  .td-who { width: 220px; flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .td-who .dd-avatar { width: 32px; height: 32px; flex: none; box-sizing: border-box; border: 1px solid #A8C3FF; }
-  .td-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 20px; white-space: nowrap; }
-  .td-txt b { font-weight: 600; color: #454C63; overflow: hidden; text-overflow: ellipsis; }
-  .td-txt span { color: #6A7389; overflow: hidden; text-overflow: ellipsis; }
-  .td-st { width: 80px; flex: none; display: flex; }
-  .td-tag { padding: 4px 8px; border: 1px solid #DDE4EE; border-radius: 999px; background: #F7F9FC; color: #454C63; font-size: 12px; line-height: 16px; box-shadow: 0 2px 2px rgba(24,39,75,.05); }
-  .td-tag.on { border-color: #7ED9A8; background: #E6F7EE; color: #0C7F49; }
+  .td-pop h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #1B212C; }
+  .td-row { display: flex; align-items: flex-start; gap: 20px; }
+  .td-who { width: 220px; flex: none; display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .td-who .dd-avatar { width: 32px; height: 32px; flex: none; box-sizing: border-box; border: 1px solid #DDE4EE; }
+  .td-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 20px; white-space: nowrap; }
+  .td-txt b { font-weight: 500; color: #1B212C; overflow: hidden; text-overflow: ellipsis; }
+  .td-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .td-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #12A45F; }   /* same dot as Today (icon/success): active now */
+  .td-when { display: flex; align-items: center; gap: 8px; min-width: 0; color: #6A7389; }
+  .td-when span { overflow: hidden; text-overflow: ellipsis; }
   .td-note { width: 16px; height: 16px; flex: none; padding: 0; border: 0; background: none; color: #E09600; cursor: pointer; display: grid; place-items: center; }
   .td-note svg { width: 16px; height: 16px; }
-  .td-note.none { visibility: hidden; }
-  .td-revoke { height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #D62020; cursor: pointer; }
+  .td-revoke { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #D62020; cursor: pointer; }
   .td-revoke:hover { text-decoration: underline; }
   .td-revoke:disabled { opacity: .5; cursor: progress; text-decoration: none; }
   .td-note:focus-visible, .td-revoke:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
@@ -1512,7 +1508,9 @@ const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", change
 const S = { projectStatus: {}, sb: null, user: null, shots: [], comments: {}, urls: {}, versions: {}, projects: {}, filter: "waiting", project: null, slideKey: null, shotId: null, draft: null, hot: null };
 const $ = (id) => document.getElementById(id);
 const keyOf = (s) => s.file_key + "|" + s.slide_id;
-// Assigning, adjusting and deleting: real DMs only (designers view; a temporary DM reviews, approves and compiles)
+// Assigning and adjusting: DMs and a temporary DM (who stands in when the DM is out, Uda 2026-12-01); designers only view
+const canAssign = () => !S.viewer;
+// Deleting (orders, slides, housekeeping): real DMs only
 const canManage = () => !S.viewer && !S.tempDM;
 const canReview = (shot) => !shot || !shot.team || !S.myTeam || shot.team === S.myTeam;
 const displayName = (u) => (u && u.user_metadata && u.user_metadata.name) || (u && u.email ? u.email.split("@")[0] : "");
@@ -1781,7 +1779,8 @@ function cardMenu(p, anchor) {
   const fin = finalFile(p);
   if (fin) item("Copy final file link (" + fin.stage + ")", () => copyText(fin.link, () => toast("Link to " + (fin.stage === "First Draft" ? "the First Draft" : fin.stage) + " copied")), { title: fin.file_name });
   item("Compile order", () => downloadCompileStarter(p), { disabled: !allSlidesApproved(p), title: allSlidesApproved(p) ? "Download a file that compiles this order in PowerPoint" : "Available when every slide is approved" });
-  if (canManage()) { item("Assign order", () => openAssign(p.key)); item("Delete order", () => askDeleteProject(p.key), { danger: true }); }
+  if (canAssign()) item("Assign order", () => openAssign(p.key));
+  if (canManage()) item("Delete order", () => askDeleteProject(p.key), { danger: true });
   const card = anchor.closest(".bd-card") || anchor.parentElement;
   m.style.top = (anchor.getBoundingClientRect().bottom - card.getBoundingClientRect().top + 4) + "px";
   card.append(m); anchor.setAttribute("aria-expanded", "true");
@@ -1897,7 +1896,7 @@ async function renderBoard() {
   if (!projects.length) {
     const e = el("div", "bd-state empty"); e.append(emptyIllo(), el("strong", "", "No slides yet"), el("p", "", "Ready-to-review slides will appear here"));
     // Figma: Board / No projects yet — start by distributing a project
-    if (canManage()) { const go = el("button", "rv-primary bd-start", "Assign order"); go.type = "button"; go.onclick = () => openAssign(null); e.append(go); }
+    if (canAssign()) { const go = el("button", "rv-primary bd-start", "Assign order"); go.type = "button"; go.onclick = () => openAssign(null); e.append(go); }
     c.append(e); renderActivity(); return;
   }
   // Header (Figma 1273:48962): "<team> orders overview", then All designers and Assign an order (the sort menu is gone; orders keep the "longest waiting" order)
@@ -1910,7 +1909,7 @@ async function renderBoard() {
   sel.value = BOARD.designer;
   sel.onchange = () => { BOARD.designer = sel.value; renderBoard(); };
   const add = newOrderBtn(); add.querySelector("span").textContent = "Assign an order";
-  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
+  if (!canAssign()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
   const right = el("div", "bd-headtools"); right.append(sel, add); head.append(hl, right); c.append(head);
   const shown = BOARD.designer === "all" ? projects : projects.filter((p) => orderPeople(p).some((x) => x.id === BOARD.designer));
   if (!shown.length) c.append(el("p", "dd-empty", "No orders for this designer."));
@@ -2025,7 +2024,7 @@ function renderDistribution(c) {
   today.setAttribute("aria-pressed", String(BOARD.day === 0)); today.title = BOARD.day === 0 ? "Showing today" : "Back to today";
   today.onclick = () => { if (BOARD.day === 0) return; BOARD.day = 0; hideNotePop(); renderBoard(); };
   const add = el("button", "bd-new"); add.type = "button"; add.innerHTML = ICONS.plus; add.append(el("span", "", "Assign an order")); add.onclick = () => openAssign(null);
-  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
+  if (!canAssign()) { add.disabled = true; add.title = "Only design managers can assign orders"; }
   const right = el("div", "bd-headtools"); right.append(sel, dayNav(), today); const tdb = tempDMButton(); if (tdb) right.append(tdb); right.append(add); head.append(hl, right); c.append(head);
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
@@ -2151,17 +2150,17 @@ function showTempDMPop(btn) {
   if (!pop) { pop = el("div", "td-pop"); pop.id = "tdPop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Temporary DM"); pop.hidden = true; document.body.append(pop);
     pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTempDMPop(); const b = document.querySelector(".dd-tdm"); if (b) b.focus(); } }); }
   pop.innerHTML = ""; pop.append(el("h3", "", "Temporary DM"));
-  const list = el("div", "td-list"), now = new Date();
-  myTeamTempDms().forEach((t, i) => {
-    if (i) list.append(el("div", "td-line"));
-    const row = el("div", "td-row"), who = el("div", "td-who"), txt = el("div", "td-txt");
-    txt.append(el("b", "", t.name), el("span", "", tdWhen(t))); txt.title = t.name + " · " + tdWhen(t);
-    who.append(designerAvatar({ user_id: t.user_id, name: t.name }), txt);
-    const st = el("div", "td-st"); const on = tdActive(t, now); st.append(el("span", "td-tag" + (on ? " on" : ""), on ? "Active" : "Scheduled"));
-    const nb = el("button", "td-note" + (t.note ? "" : " none")); nb.type = "button"; nb.innerHTML = NOTE_ICON;
-    if (t.note) { nb.setAttribute("aria-label", "Note: " + t.note); nb.onmouseenter = nb.onfocus = () => notePop(nb, { note: t.note, note_by: t.created_by }); nb.onmouseleave = nb.onblur = hideNotePop; }
-    else { nb.tabIndex = -1; nb.setAttribute("aria-hidden", "true"); }
-    row.append(who, st, nb);
+  const list = document.createDocumentFragment();
+  myTeamTempDms().forEach((t) => {
+    const row = el("div", "td-row"), who = el("div", "td-who"), txt = el("div", "td-txt"), when = el("div", "td-when");
+    when.append(el("span", "", tdWhen(t)));
+    // Note icon after the time (Figma v2): hover or focus shows the note
+    if (t.note) { const nb = el("button", "td-note"); nb.type = "button"; nb.innerHTML = NOTE_ICON; nb.setAttribute("aria-label", "Note: " + t.note);
+      nb.onmouseenter = nb.onfocus = () => notePop(nb, { note: t.note, note_by: t.created_by }); nb.onmouseleave = nb.onblur = hideNotePop; when.append(nb); }
+    const nm = el("div", "td-name"); nm.append(el("b", "", t.name));
+    if (tdActive(t)) { const d = el("span", "td-dot"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "Active now"); nm.append(d); }
+    txt.append(nm, when); txt.title = t.name + " \u00B7 " + tdWhen(t) + (tdActive(t) ? "" : " (scheduled)");
+    who.append(designerAvatar({ user_id: t.user_id, name: t.name }), txt); row.append(who);
     if (S.realDM) { const rv = el("button", "td-revoke", "Revoke"); rv.type = "button"; rv.setAttribute("aria-label", "Revoke " + t.name); rv.onclick = () => revokeTempDM(t, rv); row.append(rv); }
     list.append(row);
   });
@@ -2298,7 +2297,7 @@ function designerCard(d) {
   const add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus;
   add.setAttribute("aria-label", "Assign an order to " + d.name); add.title = "Assign an order to " + d.name;
   add.onclick = () => openAssign(null, null, { assignee_id: d.user_id, name: d.name });
-  if (!canManage()) { add.disabled = true; add.title = "Only design managers can assign orders"; add.setAttribute("aria-label", add.title); }
+  if (!canAssign()) { add.disabled = true; add.title = "Only design managers can assign orders"; add.setAttribute("aria-label", add.title); }
   ho.append(hl, add);
   th.append(ho, el("span", "c-type", "Type"), el("span", "c-sl", "Slides to work"), el("span", "c-due", "Deadline"), el("span", "c-appr", "Approved slides"));
   table.append(th);
@@ -2484,7 +2483,7 @@ function syncStageMode() {
   const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
 }
 function openAssign(key, title, preset) {
-  if (!canManage()) return;   // designers only look at Distribution; a temporary DM doesn't assign
+  if (!canAssign()) return;   // designers only look at Distribution
   $("asTitle").textContent = title || "Assign order";
   $("asSave").textContent = key ? "Save" : "Assign order";
   const rows = key ? (S.assignments || {})[key] || [] : [];
