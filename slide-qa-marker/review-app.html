@@ -884,7 +884,7 @@
   .dd-tr > .c-due { flex: none; width: 160px; box-sizing: border-box; }
   .dd-tr > .c-appr { flex: none; width: 148px; box-sizing: border-box; }
   .dd-tr > .c-sl { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
-  .dd-th { background: #F7F9FC; font-weight: 500; color: #6A7389; }   /* elevation/secondary header, text/caption (Figma 483:16733) */
+  .dd-th { background: #F7F9FC; font-weight: 500; color: #6A7389; border-bottom: 1px solid #DDE4EE; }   /* elevation/secondary header, text/caption (Figma 483:16733) */
   .dd-th > span { padding: 4px 16px; }
   .dd-th > .c-order { justify-content: space-between; padding: 4px 16px 4px 20px; }
   .dd-th > .c-appr { justify-content: flex-end; padding: 4px 20px 4px 16px; }
@@ -906,7 +906,7 @@
   .dd-rows .c-type .bd-stat .n { font-size: 13px; line-height: 16px; font-weight: 400; }   /* REVISION's number: 13px Regular (Figma 1273:47350) */
   .dd-rows .dd-tr > .c-appr { justify-content: flex-end; gap: 8px; padding: 8px 20px 8px 16px; }
   .dd-rows .dd-tr.go { cursor: pointer; }
-  .dd-rows .dd-tr.go:hover { background: #F7F9FC; }   /* row hover (Figma 1221:41727, Order #153468) */
+  .dd-rows .dd-tr.go:hover { background: #EEF2F8; }   /* row hover: elevation/sunken (Figma 1273:48654) */
   .dd-rows .dd-tr.go:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
   .c-order { gap: 8px; }
   .dd-order { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -923,7 +923,8 @@
   .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 12px 16px; }   /* one line per treatment, 12px apart, no rule (Uda, 2026-11-30) */
   .dd-sl { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
   .dd-sltag { flex: none; width: 32px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
-  .dd-sltag.fb { background: #FFEFBD; }   /* background/accent/strong/warning */
+  .dd-sltag { background: #D9E6FF; color: #2557D4; }   /* FU / RD / RW: background/accent/strong/brand, text/color/brand (Figma 1273:48520) */
+  .dd-sltag.fb { background: #FFEFBD; color: #E09600; }   /* weights: background/accent/strong/warning, text/color/warning */
   .dd-slchips { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
   /* Deadline pill (Figma 465:13333): accent/soft/neutral, red when overdue */
   .dd-due { gap: 4px; white-space: nowrap; }
