@@ -813,7 +813,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.72";
+const APP_VERSION = "2.73";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -980,11 +980,7 @@ function rangesText(nums) {
 // "Dashboard" link in the footer: DMs only for now (the page is DM-only until the designer dashboard ships)
 async function showDashboardLink(user) {
   const slots = document.querySelectorAll(".foot-dash"); slots.forEach((slot) => { slot.innerHTML = ""; });
-  if (!S.dashUrl) return;
-  try {
-    const { data, error } = await S.sb.from("design_managers").select("user_id").eq("user_id", user.id).maybeSingle();
-    if (error || !data) return;
-  } catch (e) { return; }
+  if (!S.dashUrl) return;   // every member: DMs get the full dashboard, designers a read-only Distribution (v2.73)
   slots.forEach((slot) => {
     const a = document.createElement("a"); a.className = "foot-link"; a.href = S.dashUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open dashboard";
     slot.append(a);
