@@ -22,7 +22,7 @@ DMs need one place that shows what happened across their team's orders: who sent
 - White, 1px `#DDE4EE`, radius 8, padding 12 / 12 / 12 / 8; icon and text 12 apart.
 - Icon 20px in the type colour (SVGs exported from Figma).
 - Sentence 14/20 `#454C63`; name and "Order #N" in `#1B212C` (regular). Time 12/16 `#6A7389`. Text and time 4 apart; 8 when there is a note, quote or voice note.
-- **Hover** (clickable events only; Figma updated 2 Dec 2026): the card stays white, Shadow/xxs (0 2 4 −4, `#18274B` 5%) and a gradient border: the type colour at the top-left corner fading into `#DDE4EE` (Figma stroke: stop 0 type colour, stop 0.25 `#DDE4EE`; CSS `linear-gradient(140deg, colour 0, #DDE4EE 28px)` on the border box). Changes requested uses `#FFB800` for the line (the icon stays `#E09600`). No underline.
+- **Hover** (clickable events only; Figma updated 2 Dec 2026): the card stays white, Shadow/xs (Uda: Figma's Shadow/xxs was too faint) and a gradient border: the type colour at the top-left corner fading into `#DDE4EE` (Figma stroke: stop 0 type colour, stop 0.25 `#DDE4EE`; CSS `linear-gradient(140deg, colour 0, #DDE4EE 28px)` on the border box). Changes requested uses `#FFB800` for the line (the icon stays `#E09600`). No underline.
 
 | Type | Icon | Colour | Sentence | Extra |
 |---|---|---|---|---|
