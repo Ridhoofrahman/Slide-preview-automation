@@ -14,6 +14,7 @@ Slideshot is an internal tool at 24Slides. Designers send finished PowerPoint sl
 
 ## Product context
 Product context: keputusan, fitur, dan open items ada di docs/context/ (mulai dari README.md).
+- **When a feature ships or a decision changes, update the matching file in `docs/context/` in the same commit**: the feature file in `features/`, plus `decisions/design-decisions.md` or `decisions/pending-decisions.md` (and the status in `product-overview.md` when the version changes). Then tell Uda which context files changed, so she can upload them to the claude.ai Project knowledge.
 
 ## Architecture (no build step)
 - Static files served by **GitHub Pages**: repo `Ridhoofrahman/Slide-preview-automation`, folder `slide-qa-marker/`. Live base URL: `https://ridhoofrahman.github.io/Slide-preview-automation/slide-qa-marker/`. Pages deploys ~1 minute after a push.
