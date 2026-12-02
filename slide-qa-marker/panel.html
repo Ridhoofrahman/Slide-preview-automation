@@ -855,7 +855,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.83";
+const APP_VERSION = "2.84";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2731,8 +2731,18 @@ async function isDm() {
   try { const q = await S.sb.rpc("is_dm"); if (!q.error && typeof q.data === "boolean") return q.data; } catch (e) {}
   try { const r = await S.sb.from("design_managers").select("user_id").eq("user_id", S.user.id).maybeSingle(); return !r.error && !!r.data; } catch (e) { return false; }
 }
-const dvFileName = () => DV.order + "_" + ($("dvName").value.trim() || "Name") + "_" + $("dvStage").value + ".pptx";
-function dvPreview() { $("dvPreview").textContent = $("dvName").value.trim() ? dvFileName() : ""; }
+// Drive file name (v2.84, pilot order #354336): Slideshot adds "<order>_" itself, so a leading order number in the
+// name ("354336-Deck", "#354336_Deck", "354336 Deck", "354336Deck") is removed; a longer number ("3543361…") is kept.
+const DV_NAME_MAX = 180;
+function dvCleanName(name, order) {
+  const s = String(name || "").trim(), o = String(order || DV.order || "");
+  if (!o) return s;
+  const m = s.match(new RegExp("^#?" + o + "(?!\\d)[-_ ]?"));
+  return m ? s.slice(m[0].length).trim() : s;
+}
+const dvName = () => dvCleanName($("dvName").value);
+const dvFileName = () => DV.order + "_" + (dvName() || "Name") + "_" + $("dvStage").value + ".pptx";
+function dvPreview() { $("dvPreview").textContent = dvName() ? dvFileName() : ""; }
 function dvNameError(msg) { $("dvNameError").textContent = msg || ""; $("dvName").setAttribute("aria-invalid", msg ? "true" : "false"); }
 const dvUploaded = (stage) => DV.list.some((d) => d.stage === stage && d.link);
 function dvBtnLabel() { if (!DV.busy) $("dvBtn").textContent = dvUploaded($("dvStage").value) ? "Replace with this file" : "Upload to Drive"; }
@@ -2766,14 +2776,14 @@ async function enterDelivery(order) {
   try { const r = await S.sb.from("slide_assignments").select("stage").in("order_key", [order, "order #" + order]); if (!r.error && r.data) dm = (currentStageRows(r.data)[0] || {}).stage || ""; } catch (e) {}
   // This file's stage, else the DM's stage, else the next one after the order's latest upload (First Draft for a new order)
   sel.value = saved.stage || (STAGES.indexOf(dm) > top ? dm : top < 0 ? "First Draft" : STAGES[Math.min(STAGES.length - 1, top + 1)]);
-  $("dvName").value = saved.name || (list[0] && list[0].name) || "";
+  $("dvName").value = dvCleanName(saved.name || (list[0] && list[0].name) || "", order);
   dvNameError("");
   sel.onchange = () => { dvBtnLabel(); dvPreview(); };
   $("dvName").oninput = () => { dvNameError(""); dvPreview(); };
   $("dvBtn").onclick = uploadFinal;
   $("dvCancel").onclick = () => { if (DV.last) dvShowDone(DV.last); };
   $("dvCopy").onclick = () => copyLink(DV.last && DV.last.link);
-  $("dvReplace").onclick = () => { if (DV.last) { sel.value = DV.last.stage; if (DV.last.name) $("dvName").value = DV.last.name; } dvNameError(""); dvShowForm(); $("dvName").focus(); };
+  $("dvReplace").onclick = () => { if (DV.last) { sel.value = DV.last.stage; if (DV.last.name) $("dvName").value = dvCleanName(DV.last.name); } dvNameError(""); dvShowForm(); $("dvName").focus(); };
   $("dvInfo").innerHTML = CP_SVG.info;
   $("dvFontsBtn").onclick = () => { if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { DV.fonts = null; cmpPut("fonts:" + order, null); dvFontsShow(); } else $("dvFontsFile").click(); };
   $("dvFontsFile").onchange = () => dvFontsChoose($("dvFontsFile").files[0]);
@@ -2920,9 +2930,10 @@ function dvLock(on) {
 }
 async function uploadFinal() {
   if (DV.busy) return;
-  const name = $("dvName").value.trim(), stage = $("dvStage").value;
+  const name = dvName(), stage = $("dvStage").value;
   if (!name) { dvNameError("Enter the file name"); $("dvName").focus(); return; }
-  if (/[\\/:*?"<>|]/.test(name) || name.length > 120) { dvNameError("Don't use \\ / : * ? \" < > |"); $("dvName").focus(); return; }
+  if (/[\\/:*?"<>|]/.test(name)) { dvNameError("Don't use \\ / : * ? \" < > |"); $("dvName").focus(); return; }
+  if (name.length > DV_NAME_MAX) { dvNameError("Use " + DV_NAME_MAX + " characters or fewer."); $("dvName").focus(); return; }
   dvLock(true); $("dvFail").hidden = true;
   try {
     dvBar("Reading the file…", 0);

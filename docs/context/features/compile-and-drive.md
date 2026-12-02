@@ -14,6 +14,7 @@ One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot tes
 5. **Confirm:** "Slides on this file will be replaced with the approved slides" + "The other N slides stay as they are." (hidden at 0); "Approved slides": one row per designer (Name_Team, ranges + alternative labels, e.g. "5, 12, 5a"); "+k alternative slides at the end"; button **Replace n slides**.
 6. **Replace:** for each position N, insert the approved slide file after slide N (KeepSourceFormatting), check the slide count grew by one, delete the old slide N. Alternatives are added after the last slide. Progress "Replacing slide 3 of 6", "Adding alternative slide 1 of 1". A failure stops with "Try again (continue from slide N)".
 7. **Done:** "Completed. The slides have been updated with the approved versions." → **Continue to upload** (the Drive form, stage preselected). The file stores `slideshot.compiled` = {order, stage, at, alts}. Reopening shows "Compiled"; the compile view then says "This file was compiled for {stage} on …" with Continue to upload / **Replace again** (which first removes the alternatives it added last time).
+   - File name: up to 180 characters, no \ / : * ? " < > | (each rule has its own message). A leading order number is removed, since Slideshot adds it (v2.84).
 8. **Dashboard:** no starter download. "Compile slides" (review header) and "Compile order" (card menu) show a hint: "Open the customer's latest file in PowerPoint, then click Compile slides in Slideshot."
 9. Old starter files ("Compile Order #N" slide) still compile the old way, for files downloaded before v2.77.
 
@@ -28,7 +29,7 @@ The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same st
 **Pilot problem this replaces:** a revision compile contained only the revised slides, customer edits on other slides were lost, and the button stayed enabled for an incomplete deck.
 
 **Open:**
-- `drive-upload` was redeployed for the slide previews on 2 Dec 2026; the JPG output on Drive is still to be confirmed after a real upload.
+- Slide previews are live (2 Dec 2026): after a real upload the JPG link card shows the Preview Slides folder. Still to check: a colleague can open the JPGs, Replace file replaces them.
 - Real PowerPoint test: replace in a customer deck with other masters (theme names), section headers, Mac and Windows.
 
 ## Also needed for revisions (designer side)

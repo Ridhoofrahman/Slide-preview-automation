@@ -134,7 +134,8 @@ Deno.serve(async (req) => {
         const order = String(b.order || ""), stage = String(b.stage || ""), name = String(b.name || "").trim(), size = Number(b.size || 0);
         if (!/^\d{3,9}$/.test(order)) return reply({ error: "Order number should be digits only." }, 400);
         if (!/^(Sample Draft|First Draft|Revision \d{1,2})$/.test(stage)) return reply({ error: "Stage should be Sample Draft, First Draft or Revision N." }, 400);
-        if (!name || name.length > 120 || /[\\/:*?"<>|]/.test(name)) return reply({ error: "File name can't be empty or contain \\ / : * ? \" < > |" }, 400);
+        if (!name || /[\\/:*?"<>|]/.test(name)) return reply({ error: "File name can't be empty or contain \\ / : * ? \" < > |" }, 400);
+        if (name.length > 180) return reply({ error: "File name: use 180 characters or fewer." }, 400);
         if (!(size > 0)) return reply({ error: "Missing file size." }, 400);
         const fileName = `${order}_${name}_${stage}.pptx`;
         const stageId = await folder(stage, await folder(order, PARENT_ID));

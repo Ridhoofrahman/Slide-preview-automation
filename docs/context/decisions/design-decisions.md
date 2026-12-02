@@ -39,6 +39,7 @@
 - No **Embedded fonts** step in the Drive form (v2.81): the customer's file already carries its embedded fonts, also on Drive (Uda's test, 2 Dec 2026).
 - Bar label **Compile slides**; button **Continue to upload** (Uda, 2 Dec 2026).
 - Slide previews (Uda, 2 Dec 2026): every slide of the final file as JPG, in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg`, made automatically with Upload to Drive; re-uploading replaces them.
+- Drive file names: up to 180 characters; a leading order number is removed.
 - A slide counts for a stage when it was sent after the order's last Drive upload of an earlier stage.
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).

@@ -1,11 +1,12 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Drive file name messages (v2.84):** test in real PowerPoint. Redeploy `drive-upload` first (its limit went from 120 to 180; until then names of 121-180 characters fail on upload).
 - **Replace own sent slide (v2.82):** test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
   - test with a real designer account.
-- **Slide previews (v2.78):** `drive-upload` redeployed (2 Dec). Confirm after one upload: the JPG link card shows the folder (not "needs an update"), colleagues can open the JPGs, Replace file replaces them.
+- **Slide previews (v2.78):** live (the JPG link card shows the Preview Slides folder, 2 Dec). Still to check: a colleague can open the JPGs, Replace file replaces them.
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
