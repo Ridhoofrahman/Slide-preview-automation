@@ -1,7 +1,7 @@
 # Compile and Google Drive
 
 ## Today (v2.77, built 2 Dec 2026; Figma 1385:59954)
-One flow for every stage. Tested with mock data only; **not yet tested in real PowerPoint** (Mac and Windows).
+One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot testers (2 Dec 2026): works.
 1. The DM opens the **customer's latest file** (from the Inner Platform): the original for a First Draft, the customer's returned file for a revision. Home → Slideshot, "Which order is this?" the first time.
 2. **Compile bar** above the footer, DMs and active Temporary DMs only (designers never see it):
    - "Loading slides…", then "9/12 slides approved" (current-stage positions + their alternatives), then **Ready to compile** (green arrow), or **Compiled** once this file was compiled for the current stage;
@@ -28,7 +28,7 @@ The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same st
 **Pilot problem this replaces:** a revision compile contained only the revised slides, customer edits on other slides were lost, and the button stayed enabled for an incomplete deck.
 
 **Open:**
-- `drive-upload` must be redeployed for the slide previews (v2.78); until then the done screen says "the Drive upload function needs an update".
+- `drive-upload` was redeployed for the slide previews on 2 Dec 2026; the JPG output on Drive is still to be confirmed after a real upload.
 - Real PowerPoint test: replace in a customer deck with other masters (theme names), section headers, Mac and Windows.
 
 ## Also needed for revisions (designer side)

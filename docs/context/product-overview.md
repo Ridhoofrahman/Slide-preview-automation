@@ -29,8 +29,9 @@
   - Embedded fonts step removed from the Drive form (v2.81);
   - a deck whose saved order was deleted asks for the Order ID again, with a banner (v2.80);
   - Compare original available to DMs again (v2.79);
-  - slide previews as JPG on Drive (v2.78, 2 Dec): mock data only; needs the `drive-upload` redeploy;
-  - compile in the customer's file (v2.77, 2 Dec): built and tested with mock data only, waiting for a real PowerPoint test;
+  - slide previews as JPG on Drive (v2.78, 2 Dec): `drive-upload` redeployed; JPG output still to be confirmed;
+  - compile in the customer's file (v2.77, 2 Dec): tested in real PowerPoint by Uda and the pilot testers, works;
+  - deleted-order banner (v2.80): checked in real PowerPoint;
   - hyperlink check v2.75, live since 1 Dec;
   - Temporary DM, 1–2 Dec; SQL and the `drive-upload` redeploy still to be confirmed on live.
 - Designers can open the dashboard (Distribution, read-only).

@@ -1,13 +1,10 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
-- Deleted-order banner (v2.80): test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
-  - confirm `drive-upload` was redeployed;
   - test with a real designer account.
-- **Compile in the customer's file (v2.77):** test in real PowerPoint, Mac and Windows (a First Draft and a revision; a customer deck with its own master).
-- **Slide previews (v2.78):** redeploy `drive-upload` (new action `previews`), then test an upload: JPGs in `Preview Slides`, colleagues can open them, Replace file replaces them.
+- **Slide previews (v2.78):** `drive-upload` redeployed (2 Dec). Confirm after one upload: the JPG link card shows the folder (not "needs an update"), colleagues can open the JPGs, Replace file replaces them.
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
