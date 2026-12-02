@@ -51,6 +51,20 @@
 - Named **Temporary DM** in the product.
 - Times are written with a colon: "Today, 17:00-21:00".
 
+## Activity
+- The design covers the panel only; the page behind it in Figma just shows where the panel sits.
+- Event hover: `#EEF2F8` background and a gradient border in the type colour from the top-left corner; no underline.
+- Comment bubble radius 12 in every state.
+- The Activity nav icon uses Builder DS icon colours, like the other nav buttons.
+- Everyone on the dashboard sees Activity: DMs, temporary DMs and designers.
+- The panel closes by clicking the Activity button again or clicking outside it.
+- Events are grouped under day headers.
+- No read / unread state.
+- Designers see events but can't click them (no review page for designers); DMs and temporary DMs open the slide.
+- Only on Distribution and Assigned orders.
+- Shows today only, with Show more; other dates come later.
+- Live updates while open; always starts closed.
+
 ## Visual
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
 
