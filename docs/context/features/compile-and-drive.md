@@ -17,7 +17,7 @@ One flow for every stage. Tested with mock data only; **not yet tested in real P
 8. **Dashboard:** no starter download. "Compile slides" (review header) and "Compile order" (card menu) show a hint: "Open the customer's latest file in PowerPoint, then click Compile slides in Slideshot."
 9. Old starter files ("Compile Order #N" slide) still compile the old way, for files downloaded before v2.77.
 
-Also in v2.77: on the customer's file, DMs don't see the "Order ID has already been used" banner (the slide ids differ by design) and never see Compare original.
+Also in v2.77: on the customer's file, DMs don't see the "Order ID has already been used" banner (the slide ids differ by design). Compare original was hidden for DMs in v2.77 and is back in v2.79 (Uda, 2 Dec 2026): same rules as for designers (own or alternative slides, before sending).
 
 The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same stage again replaces the file.
 

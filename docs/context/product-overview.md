@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.78**:
+- Panel **v2.79**:
+  - Compare original available to DMs again (v2.79);
   - slide previews as JPG on Drive (v2.78, 2 Dec): mock data only; needs the `drive-upload` redeploy;
   - compile in the customer's file (v2.77, 2 Dec): built and tested with mock data only, waiting for a real PowerPoint test;
   - hyperlink check v2.75, live since 1 Dec;
