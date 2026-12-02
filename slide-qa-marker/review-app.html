@@ -1057,6 +1057,27 @@
   .rv-progress { gap: 12px; font-size: 14px; line-height: 20px; color: #454C63; }
   .rv-progress .ic, .rv-progress .ic svg { width: 20px; height: 20px; }
   .rv-progress[hidden] { display: none; }
+  /* "All slides approved" banner at the bottom of the panel (Figma 1488:67469 closed / 1488:67471 open) */
+  .rv-done { flex: none; margin-top: auto; padding: 20px; }
+  .rv-done[hidden] { display: none; }
+  .rv-done-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #E6F7EE; border: 1px solid #7ED9A8; border-radius: 8px; }   /* background/accent/soft/success, outline/soft/success */
+  .rv-done-head { display: flex; align-items: center; gap: 4px; height: 22px; }
+  .rv-done-head img { flex: none; width: 24px; height: 24px; }
+  .rv-done-head b { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1B212C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rv-done-x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 4px; }
+  .rv-done-x svg { width: 20px; height: 20px; }
+  .rv-done-body { display: flex; flex-direction: column; gap: 12px; }
+  .rv-done-lead { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .rv-done-lead p { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; }
+  .rv-done-next { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: #0C7F49; }   /* text/color/success */
+  .rv-done-next svg { width: 16px; height: 16px; transition: transform .15s; }
+  .rv-done-next[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .rv-done-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rv-done-steps[hidden] { display: none; }
+  .rv-done-steps li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 16px; color: #454C63; }
+  .rv-done-steps i { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #7ED9A8; border-radius: 20px; display: grid; place-items: center; font-style: normal; font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .4px; color: #0C7F49; }
+  .rv-done-x:focus-visible, .rv-done-next:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .rv-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
   .rv-cgroup { flex: none; display: inline-flex; align-items: stretch; height: 32px; border-radius: 8px; overflow: hidden; box-shadow: var(--sh-xs); }
   .rv-cgroup[hidden] { display: none; }
   .rv-cbtn, .rv-clink { border: 0; background: #2557D4; color: #FFFFFF; cursor: pointer; font-family: inherit; }   /* background/brand/default */
@@ -1471,6 +1492,19 @@
         <div class="rv-thread" id="thread">
           <h3>Comments</h3>
           <ol id="comments" class="rv-comments"></ol>
+        </div>
+        <div class="rv-done" id="rvDone" hidden>
+          <div class="rv-done-card" role="status">
+            <div class="rv-done-head"><img src="assets/emoji-party.svg" alt="" width="24" height="24"><b>All slides approved</b><button id="rvDoneX" class="rv-done-x" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(3 3)" d="M13.8088 0.966775L7.83745 6.98632L13.8088 13.0059C14.0637 13.2248 14.0637 13.5896 13.8088 13.8085C13.5904 14.0638 13.2263 14.0638 13.0078 13.8085L7 7.82541L0.992198 13.8085C0.773732 14.0638 0.409623 14.0638 0.191157 13.8085C-0.0637191 13.5896 -0.0637191 13.2248 0.191157 13.0059L6.16255 6.98632L0.191157 0.966775C-0.0637191 0.747883 -0.0637191 0.383062 0.191157 0.164169C0.409623 -0.0547231 0.773732 -0.0547231 0.992198 0.164169L7 6.14723L13.0078 0.164169C13.2263 -0.0547231 13.5904 -0.0547231 13.8088 0.164169C14.0637 0.383062 14.0637 0.747883 13.8088 0.966775Z" fill="#5C6480"/></svg></button></div>
+            <div class="rv-done-body">
+              <div class="rv-done-lead"><p id="rvDoneText"></p><button id="rvDoneNext" class="rv-done-next" type="button" aria-expanded="false" aria-controls="rvDoneSteps">What’s next? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.1335 11.0382C13.3492 11.2539 13.6989 11.2539 13.9146 11.0382C14.1303 10.8224 14.1303 10.4728 13.9146 10.257L8.78113 5.12356C8.34969 4.69216 7.65031 4.69216 7.21887 5.12356L2.0854 10.257C1.86968 10.4728 1.86968 10.8224 2.0854 11.0382C2.30113 11.2539 2.65081 11.2539 2.86654 11.0382L8 5.90469L13.1335 11.0382Z" fill="#12A45F" transform="rotate(180 8 8)"/></svg></button></div>
+              <ol class="rv-done-steps" id="rvDoneSteps" hidden>
+                <li><i>1</i><span>Open the original file from customer</span></li>
+                <li><i>2</i><span>Open Slideshot add-in</span></li>
+                <li><i>3</i><span>Look at Compile Slide bar at the bottom and click Ready to compile</span></li>
+              </ol>
+            </div>
+          </div>
         </div>
         <div class="rv-closed" id="closedNote" hidden><p>Comments are closed on older versions.</p><button id="toLatest2" class="rv-latest">Go to the latest version</button></div>
         <div class="rv-composer" id="composer">
@@ -2782,19 +2816,56 @@ function openEmptyOrder() {
   renderEmptyOrder();
   $("backBtn").focus({ focusVisible: false });
 }
-// Header: progress until every slide is approved, then "Compile slides" (+ a link button once a final file is on Drive)
+// Header: always the progress ring; when every slide is approved it is a full green circle (Figma 1488:67293).
+// The Compile slides button group (#rvCompileGroup) is no longer shown: compiling happens in the add-in.
 function renderHeaderState(proj) {
-  const done = !!proj && allSlidesApproved(proj), fin = proj && finalFile(proj);
-  $("rvCompileGroup").hidden = !done; $("rvProgress").hidden = done;
-  if (proj) $("rvCompile").dataset.key = proj.key;
-  $("rvCompile").title = COMPILE_HINT;
-  $("rvFinal").hidden = !fin;
-  if (fin) { $("rvFinal").dataset.link = fin.link; $("rvFinal").dataset.stage = fin.stage; $("rvFinal").title = "Copy final link \u2014 " + fin.stage + ": " + fin.file_name + (fin.uploaded_by_name ? " (uploaded by " + fin.uploaded_by_name + ")" : ""); }
-  if (proj && !done) {
+  $("rvCompileGroup").hidden = true; $("rvProgress").hidden = !proj;
+  if (proj) {
     const r = projectRingState(proj); const pr = $("rvProgress");
     pr.innerHTML = '<span class="ic">' + ringSvg(r.frac) + "</span>";
     pr.append(document.createTextNode(r.prog.approvedNums + "/" + r.total + " slides approved"));
   }
+  renderDoneBanner(proj);
+}
+// "All slides approved" banner (Figma 1488:67469 / 1488:67471): bottom of the review panel while every slide of the
+// order is approved. Closing it is remembered per order and slide count (a new slide that gets approved shows it again);
+// confetti plays once per order and slide count, never under reduced motion. localStorage qa.allApproved.
+const DONE_KEY = "qa.allApproved";
+function doneStore() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function doneSave(o) { try { const k = Object.keys(o); k.slice(0, Math.max(0, k.length - 200)).forEach((x) => delete o[x]); localStorage.setItem(DONE_KEY, JSON.stringify(o)); } catch (e) {} }
+function renderDoneBanner(proj) {
+  const box = $("rvDone"); if (!box) return;
+  const done = !!proj && !S.viewer && allSlidesApproved(proj);
+  const sig = done ? proj.key + ":" + proj.slides.length : "";
+  const st = done ? doneStore()[sig] || {} : {};
+  if (!done || st.closed) { box.hidden = true; box.dataset.sig = ""; return; }
+  const n = proj.slides.length;
+  $("rvDoneText").textContent = n + (n === 1 ? " slide has" : " slides have") + " been approved and ready for you to compile";
+  if (box.dataset.sig !== sig) { $("rvDoneSteps").hidden = true; $("rvDoneNext").setAttribute("aria-expanded", "false"); }
+  box.dataset.sig = sig; box.hidden = false;
+  if (!st.party) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { party: Date.now() }); doneSave(all); celebrate(box); }
+}
+function closeDoneBanner() {
+  const box = $("rvDone"), sig = box.dataset.sig; box.hidden = true;
+  if (sig) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { closed: Date.now() }); doneSave(all); }
+}
+// Confetti (canvas-confetti 1.9.3 from jsDelivr, loaded only when needed): shot from the bottom-right corner of the
+// screen, diagonally up and to the left, in waves for ~1 s; Builder DS blue, green, red and yellow
+async function celebrate(from) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try { if (!window.confetti) await loadScript("https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"); } catch (e) { return; }
+  if (!window.confetti || from.hidden) return;
+  const cv = document.createElement("canvas"); cv.className = "rv-confetti"; document.body.append(cv);
+  const fire = window.confetti.create(cv, { resize: true });
+  const colors = ["#2557D4", "#3B74F5", "#12A45F", "#7ED9A8", "#F23B3B", "#FFB0B0", "#FFCF52", "#FFB800"];
+  const shot = (n, v, spread) => fire({ particleCount: n, angle: 125 + Math.random() * 15, spread, startVelocity: v, origin: { x: 1, y: 1 }, colors, ticks: 320, gravity: .9, drift: -.4, scalar: .95 });
+  shot(90, 75, 40);
+  const end = Date.now() + 1000;
+  (function wave() {
+    shot(6, 55 + Math.random() * 25, 30);
+    if (Date.now() < end) requestAnimationFrame(wave);
+  })();
+  setTimeout(() => { fire.reset(); cv.remove(); }, 7000);
 }
 // Sent slides of one designer in the open order (their assigned numbers, plus alternatives they sent); "all" = every slide
 function designerSlides(id) {
@@ -2825,7 +2896,7 @@ function renderEmptyOrder() {
   }
   const r = projectRingState(p); const pr = $("rvProgress");
   pr.innerHTML = '<span class="ic">' + ringSvg(0) + "</span>"; pr.append(document.createTextNode("0/" + ((S.assignments[S.project] || []).reduce((n, a) => n + a.slides.length, 0)) + " slides approved"));
-  $("rvCompileGroup").hidden = true; $("rvProgress").hidden = false; $("versionWrap").hidden = true;
+  $("rvCompileGroup").hidden = true; $("rvProgress").hidden = false; $("versionWrap").hidden = true; $("rvDone").hidden = true;
   ["olderBanner", "decidedBanner"].forEach((id) => { $(id).hidden = true; });
   $("rvEmpty").hidden = false;
   renderRail();
@@ -3559,6 +3630,8 @@ async function enter(user, team) {
   $("railPrev").onclick = () => { $("rvRail").scrollBy({ left: -3 * 165 }); };
   $("railNext").onclick = () => { $("rvRail").scrollBy({ left: 3 * 165 }); };
   $("rvRail").addEventListener("scroll", updateRailArrows, { passive: true });
+  $("rvDoneX").onclick = closeDoneBanner;
+  $("rvDoneNext").onclick = () => { const b = $("rvDoneNext"), open = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(open)); $("rvDoneSteps").hidden = !open; };
   $("rvFinal").onclick = () => { const b = $("rvFinal"); copyText(b.dataset.link, () => toast("Link to " + (b.dataset.stage === "First Draft" ? "the First Draft" : b.dataset.stage || "the final file") + " copied")); };
   $("rvCompile").onclick = () => toast(COMPILE_HINT, 6000);
   $("rvAdjust").onclick = () => openAssign(S.project, "Adjust slide distribution");

@@ -44,6 +44,7 @@
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).
 - No "work on a copy" banner.
+- All slides approved (Uda, 2 Dec 2026): the review header shows a full green ring, no Compile button; a closable green banner with confetti and What's next? steps sits at the bottom of the review panel.
 
 ## Temporary DM
 - A designer of the DM's own team, time-boxed (From / Until), auto-expiring, revocable by a real DM of that team.
