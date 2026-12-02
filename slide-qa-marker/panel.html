@@ -855,7 +855,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.81";
+const APP_VERSION = "2.82";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1135,7 +1135,7 @@ function teamShotFor(n) {
 // What the panel is showing for the selected slide
 function viewFor(cur) {
   if (!cur) return { mode: "none" };
-  const shot = S.latest[cur.id] || null;
+  const shot = myShot(cur);
   const team = shot ? null : teamShotFor(cur.n);
   if (team) return { mode: "teammate", team };
   if (!shot) return { mode: "notsent" };
@@ -1158,7 +1158,7 @@ function render() {
   // Meta line: "Designer: Name, v1". While preparing a new version, the version is dropped.
   let meta = "No slide selected";
   if (v.mode === "teammate") meta = "Designer: " + v.team.designer + ", v" + v.team.version;
-  else if (v.mode === "notsent") meta = "Designer: " + me + ", v1";
+  else if (v.mode === "notsent") meta = "Designer: " + me + ", v" + nextVersion(cur);
   else if (v.mode === "update") meta = "Designer: " + shot.designer;
   else if (v.mode === "locked") meta = "Designer: " + shot.designer + ", v" + shot.version;
   $("metaLabel").textContent = meta;
@@ -1401,7 +1401,33 @@ function sentPositions() {
   (S.orderShots || []).filter((r) => !r.alternative_of).forEach((r) => { const k = r.slide_id; if (!latest[k] || (r.version || 0) > (latest[k].version || 0)) latest[k] = r; });
   Object.values(S.latest || {}).filter((r) => !r.alternative_of).forEach((r) => { const k = r.slide_id; if (!latest[k] || (r.version || 0) >= (latest[k].version || 0)) latest[k] = r; });
   const byId = {}; Object.values(latest).forEach((r) => { if (r.slide_number) byId[r.slide_id] = r.slide_number; });
+  // Replace own sent slide (v2.82): a slide of mine that a newer slide of mine replaced gives its position up
+  S.replacedIds = new Set([...replacedRows(Object.values(S.latest || {}))].map((r) => r.slide_id));
+  S.replacedIds.forEach((id) => { delete byId[id]; });
   return byId;   // slide_id -> position
+}
+// Replace own sent slide (v2.82): rows = latest shot per slide. A row is replaced when another slide of the same designer
+// was sent at the same position later, with a higher version (it was sent as the next version of that position).
+// Old duplicates (same version) are not replaced: they stay visible as "sent twice".
+const sameDesigner = (q, r) => (q.designer_id && r.designer_id ? q.designer_id === r.designer_id : q.designer === r.designer);
+function replacedRows(rows) {
+  const out = new Set();
+  rows.forEach((r) => {
+    if (r.alternative_of || !r.slide_number) return;
+    if (rows.some((q) => q !== r && !q.alternative_of && q.slide_number === r.slide_number && sameDesigner(q, r)
+      && (q.version || 0) > (r.version || 0) && String(q.created_at || "") > String(r.created_at || ""))) out.add(r);
+  });
+  return out;
+}
+// A position held by a sent slide of mine (that slide can be replaced by another slide of mine)
+function mySentAt(id, pos) { const r = (S.latest || {})[id]; return !!r && !r.alternative_of && r.slide_number === pos && !(S.replacedIds || new Set()).has(id); }
+// The shot that counts for a slide in this file: none when another slide of mine took its position over
+function myShot(x) { return x && !(S.gaveUp && S.gaveUp.has(x.id)) ? (S.latest || {})[x.id] || null : null; }
+// Version of the next send: after this slide's own versions and, when it replaces my sent slide, after that slide's
+function nextVersion(x) {
+  if (!x) return 1;
+  const own = ((S.latest || {})[x.id] || {}).version || 0, old = ((S.latest || {})[(S.replacing || {})[x.id]] || {}).version || 0;
+  return Math.max(own, old) + 1;
 }
 function applyWorkingMap() {
   if (!S.slides) return;
@@ -1419,6 +1445,15 @@ function mapPositions() {
   const sentAt = sentPositions();
   const mine = new Set(S.slides.map((x) => x.id));
   const pick = (x) => { const m = saved[x.id]; return m && (!working || slots.includes(m)) ? m : null; };
+  // Replace own sent slide: a slide moved onto a position only my own sent slide holds takes it over; the old slide
+  // gives it up, whether or not it is still in this file (it is sent as the next version of that position)
+  S.replacing = {};
+  S.slides.forEach((x) => {
+    const m = pick(x); if (!m) return;
+    const h = Object.keys(sentAt).filter((id) => id !== x.id && sentAt[id] === m);
+    if (h.length && h.every((id) => mySentAt(id, m))) { S.replacing[x.id] = h[0]; h.forEach((id) => { delete sentAt[id]; }); }
+  });
+  S.gaveUp = new Set([...(S.replacedIds || []), ...Object.values(S.replacing)]);
   // Positions held by sent slides. A sent slide of mine that's being moved gives its old place up.
   const held = {};   // position -> slide_id
   Object.keys(sentAt).forEach((id) => {
@@ -1435,6 +1470,7 @@ function mapPositions() {
   if (working && slots.length) {
     // 3a) working file: the rest fill my assigned positions in order
     const free = slots.filter((n) => !used.has(n));
+    S.slides.forEach((x) => { if (x.n == null && S.gaveUp.has(x.id)) x.n = 0; });   // replaced by another slide: "Not to work"
     S.slides.forEach((x) => { if (x.n == null) { x.n = free.shift() || 0; if (x.n) used.add(x.n); } });
     return;
   }
@@ -1443,6 +1479,7 @@ function mapPositions() {
   S.slides.forEach((x) => {
     if (x.n != null) return;
     if (!used.has(x.local)) { x.n = x.local; used.add(x.local); return; }
+    if (S.gaveUp.has(x.id)) { x.n = 0; return; }   // replaced by another slide and its own place is taken: "Not to work"
     const v = vacated.find((y) => !used.has(y)); x.n = v || 0; if (v) used.add(v);
   });
   void mine;
@@ -1798,14 +1835,16 @@ function openMapPop() {
   $("ppCur").textContent = "Slide " + cur.local;
   const sel = $("ppSel"); sel.innerHTML = "";
   const choices = (S.mySlides || []).length ? S.mySlides.slice() : S.slides.map((x) => x.local);
-  const taken = new Set();
+  // Who holds each position: a sent slide of mine can be replaced (v2.82), another designer's stays locked
+  const holders = {}, hold = (pos, id) => { const h = holders[pos] = holders[pos] || []; if (!h.includes(id)) h.push(id); };
   const sentAt = sentPositions();
-  Object.keys(sentAt).forEach((id) => { if (id !== cur.id) taken.add(sentAt[id]); });
-  S.slides.forEach((x) => { if (x.id !== cur.id && x.n && x.sentAt === x.n) taken.add(x.n); });
+  Object.keys(sentAt).forEach((id) => { if (id !== cur.id) hold(sentAt[id], id); });
+  S.slides.forEach((x) => { if (x.id !== cur.id && x.n && x.sentAt === x.n) hold(x.n, x.id); });
   choices.forEach((pos) => {
     const o = document.createElement("option"); o.value = pos;
-    const busy = taken.has(pos) && pos !== cur.n;
-    o.textContent = "Slide " + pos + (busy ? " \u00B7 sent" : ""); o.disabled = busy;
+    const h = holders[pos] || [], own = h.length > 0 && h.every((id) => mySentAt(id, pos));
+    const busy = h.length > 0 && !own && pos !== cur.n;
+    o.textContent = "Slide " + pos + (own ? " \u00B7 replaces your sent slide" : busy ? " \u00B7 sent" : ""); o.disabled = busy;
     if (pos === cur.n) o.selected = true; sel.append(o);
   });
   pop.hidden = false; $("mapSwap").classList.add("open"); $("mapSwap").setAttribute("aria-expanded", "true");
@@ -1887,7 +1926,7 @@ async function saveForCompile(shot, b64, tries) {
 const SENT_SHOW = 3000;
 function renderFile() {
   const box = $("cfile"); if (!box) return;
-  const cur = currentSlide(), shot = cur && S.latest[cur.id];
+  const cur = currentSlide(), shot = myShot(cur);
   let j = cur && S.files[cur.id];
   if (j && shot && j.shot.version < shot.version) j = null;   // an older send; the newer one has its own job
   if (!j && cur && S.sending === cur.id) j = { state: "saving", pct: 0 };   // still sending the slide itself
@@ -1914,8 +1953,7 @@ async function markReady() {
   const cur = currentSlide(); if (!cur || (!cur.n && !cur.alt)) return;
   const pos = cur.alt || cur.n;   // the position on the button (cur is re-mapped in place if the numbering changed)
   const what = cur.alt ? "slide " + altLabel(cur) : "slide " + cur.n;
-  const prev = S.latest[cur.id];
-  const version = prev ? prev.version + 1 : 1;
+  const version = nextVersion(cur);   // replacing my sent slide: the next version of that position
   S.busy = true; S.sending = cur.id; render(); renderFile();
   try {
     const b64 = await slideImage(cur.id, IMAGE_WIDTH);
@@ -2372,7 +2410,7 @@ const STATUS_TEXT = { ready: "is waiting for review", changes: "has changes requ
 // Everything that must be true before compiling; returns { items, problems }
 async function compilePlan(order) {
   const [sh, fi, as] = await Promise.all([
-    S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,project").ilike("project", "%" + order + "%").limit(3000),
+    S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project").ilike("project", "%" + order + "%").limit(3000),
     S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
     S.sb.from("slide_assignments").select("order_key,slides,assignee_name,stage").ilike("order_key", "%" + order + "%")]);
   if (sh.error) throw sh.error;
@@ -2382,7 +2420,8 @@ async function compilePlan(order) {
     if (!latest[k] || r.version > latest[k].version) latest[k] = r;
     if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
   const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
-  const all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
+  let all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
+  const replaced = replacedRows(all); all = all.filter((r) => !replaced.has(r));   // a designer replaced their own sent slide
   const normal = all.filter((r) => !r.alternative_of).sort((a, b) => a.slide_number - b.slide_number || a.first.localeCompare(b.first));
   const alts = all.filter((r) => r.alternative_of).sort((a, b) => a.alternative_of - b.alternative_of || a.first.localeCompare(b.first));
   const altCount = {}; alts.forEach((r) => { const n = (altCount[r.alternative_of] = (altCount[r.alternative_of] || 0) + 1); r.label = r.alternative_of + String.fromCharCode(96 + Math.min(26, n)); });
@@ -2482,7 +2521,8 @@ async function stagePlan(order) {
     if (!latest[k] || r.version > latest[k].version) latest[k] = r;
     if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
   const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
-  const all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
+  let all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
+  const replaced = replacedRows(all); all = all.filter((r) => !replaced.has(r));   // a designer replaced their own sent slide
   const owner = {}; rows.forEach((a) => (a.slides || []).forEach((n) => { owner[n] = a; }));
   const positions = Object.keys(owner).map(Number).sort((a, b) => a - b);
   const problems = [], items = [];

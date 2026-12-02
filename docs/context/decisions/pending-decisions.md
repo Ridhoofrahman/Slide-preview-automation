@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Replace own sent slide (v2.82):** test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
   - test with a real designer account.

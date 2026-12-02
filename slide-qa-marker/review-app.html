@@ -1548,6 +1548,8 @@ const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", change
 const S = { projectStatus: {}, sb: null, user: null, shots: [], comments: {}, urls: {}, versions: {}, projects: {}, filter: "waiting", project: null, slideKey: null, shotId: null, draft: null, hot: null };
 const $ = (id) => document.getElementById(id);
 const keyOf = (s) => s.file_key + "|" + s.slide_id;
+// The review key a shot is listed under (a replaced slide's versions sit under the slide that replaced it)
+const slideKeyOf = (s) => (S.keyFor && S.keyFor[s.id]) || keyOf(s);
 // Assigning and adjusting: DMs and a temporary DM (who stands in when the DM is out, Uda 2026-12-01); designers only view
 const canAssign = () => !S.viewer;
 // Deleting (orders, slides, housekeeping): real DMs only
@@ -1692,6 +1694,24 @@ function buildIndex() {
   S.versions = {};
   S.shots.forEach((s) => { (S.versions[keyOf(s)] = S.versions[keyOf(s)] || []).push(s); });
   Object.values(S.versions).forEach((a) => a.sort((x, y) => y.version - x.version));
+  // Replace own sent slide (panel v2.82): a designer may send a different slide (new slide id) at a position they
+  // already sent; it carries the next version. Merge the old slide's versions under the new one, so the position
+  // shows once with its versions in order. Old duplicates (same version, or another designer) are left alone.
+  {
+    const heads = Object.entries(S.versions).filter(([, a]) => !a[0].alternative_of && a[0].slide_number);
+    heads.forEach(([k, a]) => {
+      const r = a[0], pk = (r.project || "").trim().toLowerCase();
+      const q = heads.filter(([k2, b]) => k2 !== k && S.versions[k2] && (b[0].project || "").trim().toLowerCase() === pk && b[0].slide_number === r.slide_number
+        && (b[0].designer_id && r.designer_id ? b[0].designer_id === r.designer_id : b[0].designer === r.designer)
+        && b[0].version > r.version && String(b[0].created_at || "") > String(r.created_at || ""))
+        .sort((x, y) => String(y[1][0].created_at || "").localeCompare(String(x[1][0].created_at || "")))[0];
+      if (!q || !S.versions[k]) return;
+      S.versions[q[0]] = q[1].concat(a).sort((x, y) => y.version - x.version || String(y.created_at || "").localeCompare(String(x.created_at || "")));
+      q[1] = S.versions[q[0]];
+      delete S.versions[k];
+    });
+  }
+  S.keyFor = {}; Object.entries(S.versions).forEach(([k, a]) => a.forEach((s) => { S.keyFor[s.id] = k; }));
   S.projects = {};
   Object.values(S.versions).forEach((a) => {
     const l = a[0];
@@ -2497,7 +2517,7 @@ function actCard(e) {
   tx.append(meta); li.append(tx);
   if (!S.viewer && e.shot) {   // designers have no review page: their events don't open anything
     li.classList.add("go"); li.tabIndex = 0; li.setAttribute("role", "link");
-    li.onclick = () => { actSet(false); S.project = (e.shot.project || "").trim().toLowerCase(); openReview(keyOf(e.shot)); };
+    li.onclick = () => { actSet(false); S.project = (e.shot.project || "").trim().toLowerCase(); openReview(slideKeyOf(e.shot)); };
     li.onkeydown = (k) => { if (k.key === "Enter" && k.target === li) li.click(); };
   }
   return li;
@@ -2691,7 +2711,7 @@ async function saveAssign() {
   finally { $("asSave").disabled = false; }
 }
 // Alternative slides: "1a", "1b"… in the order alternatives of a slide were first sent
-const firstSent = (s) => { const v = S.versions[keyOf(s)] || [s]; return v[v.length - 1].created_at || ""; };
+const firstSent = (s) => { const v = S.versions[slideKeyOf(s)] || [s]; return v[v.length - 1].created_at || ""; };
 function slideLabel(s) {
   if (!s || !s.alternative_of) return s ? String(s.slide_number) : "";
   const p = S.projects[(s.project || "").trim().toLowerCase()];
