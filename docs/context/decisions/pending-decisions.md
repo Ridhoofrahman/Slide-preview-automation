@@ -1,7 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
-- **Drive file name messages (v2.84):** test in real PowerPoint. Redeploy `drive-upload` first (its limit went from 120 to 180; until then names of 121-180 characters fail on upload).
+- **Drive file name messages (v2.84):** test in real PowerPoint (`drive-upload` with the 180-character limit redeployed by Uda, 2 Dec 2026).
 - **Replace own sent slide (v2.82):** test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
