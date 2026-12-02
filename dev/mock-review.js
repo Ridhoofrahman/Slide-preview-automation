@@ -55,6 +55,20 @@ if(new URLSearchParams(location.search).get('tdm')||VIEWER==='temp'){const at=(d
  db.temp_dms.push({id:'t1',user_id:'uBudi',name:'Budi',team:'Cascade',starts_at:at(0,Math.max(0,hr-1)),ends_at:at(0,Math.min(23,hr+3)),note:'Approve the Northwind slides first, the customer is waiting.',created_by:'dm1'},
   {id:'t2',user_id:'uRama',name:'Rama',team:'Cascade',starts_at:at(1,13),ends_at:at(1,17),note:null,created_by:'dm1'});}
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
+// ?act=1: Activity panel events today (sent with note, v2, alternative, approved, changes, comment with pin, voice note) and yesterday;
+// ?act=empty: nothing happened today (everything is 2+ days old); &actopen=1 opens the panel after load (for screenshots)
+const ACT=new URLSearchParams(location.search).get('act');
+if(ACT){const S2=db.slide_shots, f=(p,num)=>S2.find(x=>x.project===p&&x.slide_number===num);
+ const B1=f('Order #351164',1); B1.note='I used custom font for this order. File will be sent via Slack'; B1.created_at=iso(2);
+ const A1=f('Order #351265',1); Object.assign(A1,{reviewed_by:'Ridho',reviewed_at:iso(15)});
+ const A2=f('Order #351265',2); Object.assign(A2,{status:'changes',reviewed_by:'Kevin',reviewed_at:iso(60),version:2});
+ const C1=f('Order #45236',1); Object.assign(C1,{reviewed_by:'Ridho',reviewed_at:iso(60*26)});
+ db.slide_shots.push(Object.assign(shot('Order #45236',1,'altx','a','ready',45,'Cascade','Rama'),{alternative_of:1}));
+ db.shot_comments.push({id:'c1',shot_id:A2.id,author:'Kevin',author_id:'uKevin',body:'Can we make the title shorter?',x:.4,y:.3,resolved:false,created_at:iso(62)},
+  {id:'c2',shot_id:A2.id,author:'Kevin',author_id:'uKevin',body:'',audio_path:'voice/c2.webm',audio_duration:120,x:.6,y:.5,resolved:false,created_at:iso(64)},
+  {id:'c3',shot_id:C1.id,author:'Ridho',author_id:'dm1',body:'Looks good, thanks!',x:null,y:null,resolved:false,created_at:iso(60*25)});
+ if(ACT==='empty'){const old=(t)=>t&&new Date(new Date(t).getTime()-2*864e5).toISOString();db.slide_shots.forEach(x=>{x.created_at=old(x.created_at);x.reviewed_at=old(x.reviewed_at);});db.shot_comments.forEach(c=>{c.created_at=old(c.created_at);});}}
+if(new URLSearchParams(location.search).get('actopen'))window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('actBtn');if(b)b.click();},900));
 window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session:OUT?null:{user}}}),signInWithOAuth:async()=>({data:{},error:null}),signOut:async()=>{},updateUser:async()=>({data:{user},error:null}),signInWithPassword:async()=>({data:{user},error:null})},from:q,
  rpc:async(name)=>({data:name==='is_member'?VIEWER!=='out':name==='is_temp_dm'?VIEWER==='temp':null,error:null}),
  storage:{from(){return{createSignedUrls:async(p)=>({data:p.map(x=>({path:x,signedUrl:IM[x]})),error:null}),createSignedUrl:async(x)=>({data:{signedUrl:IM[x]},error:null}),upload:async()=>({data:{},error:null}),remove:async()=>({data:{},error:null})}}},

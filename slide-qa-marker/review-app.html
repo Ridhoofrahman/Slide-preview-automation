@@ -568,7 +568,6 @@
   .bd-menuitem:hover:not(:disabled) { background: #F7F9FC; }
   .bd-menuitem:disabled { color: #A3ADC2; cursor: not-allowed; }
   .bd-menuitem.danger { color: #A81A1A; font-weight: 400; background: none; }
-  .bd.solo .bd-activity { display: none; }
   .bd.solo .bd-body { grid-template-columns: 1fr; }
   .bd-retention { margin: 4px 0 0; font-size: 12px; color: #A3ADC2; }
   .bd-state { min-height: calc(100vh - 56px - 64px - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
@@ -585,27 +584,7 @@
   .bd-empty-illo .s i:nth-child(1) { top: 0; width: 49.98px; height: 6.68px; border-radius: 2.097px; }
   .bd-empty-illo .s i:nth-child(2) { top: 12.26px; width: 74.38px; height: 4.68px; border-radius: 1.468px; }
   .bd-empty-illo .s i:nth-child(3) { top: 22.5px; width: 42.85px; height: 4.68px; border-radius: 1.468px; }
-  .bd-activity { padding-top: 40px; min-width: 0; }
-  .bd-activity h2 { margin: 0 0 20px; font-size: 16px; line-height: 24px; font-weight: 700; color: #1A1F2E; }
-  .bd-day { margin: 0 0 20px; font-size: 12px; line-height: 16px; font-weight: 400; color: #6A7389; }
-  .bd-acts { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 20px; }
-  .bd-act { display: flex; gap: 12px; border-radius: 6px; }
-  .bd-act.go { cursor: pointer; }
-  .bd-act.go:hover .line strong:last-of-type { text-decoration: underline; text-underline-position: from-font; }
-  .bd-act .ic { flex: none; width: 20px; height: 20px; border-radius: 999px; border: 1px solid #A8C3FF; background: #EEF4FF; color: #1C43A5; font-size: 11px; line-height: 18px; text-align: center; font-weight: 600; }
-  .bd-act.k-approved .ic { background: #E6F7EE; border-color: #7ED9A8; color: #0A6139; }
-  .bd-act.k-changes .ic { background: #FFF1F1; border-color: #FFB0B0; color: #A81A1A; }
-  .bd-act.k-comment .ic, .bd-act.k-voice .ic { background: #F0EBFC; border-color: #BDA6EE; color: #4A2999; }
-  .bd-act.k-customer .ic { background: #FFF9E6; border-color: #FFE08A; color: #AD7300; }
-  .bd-act .tx { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .bd-act .line { margin: 0; font-size: 12px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
-  .bd-act .line strong { font-weight: 600; color: #1A1F2E; }
-  .bd-act .quote { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; overflow-wrap: anywhere; }
-  .bd-act .pill { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; }
-  .bd-act .meta { margin: 0; justify-content: flex-start; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; line-height: 16px; color: #6A7389; }
-  .bd-act .meta .dot { width: 4px; height: 4px; border-radius: 2px; background: #C2CCDB; }
-  .bd-actempty { font-size: 12px; color: #6A7389; }
-  @media (max-width: 960px) { .bd-body { grid-template-columns: 1fr; } .bd-activity { padding-top: 0; } }
+  @media (max-width: 960px) { .bd-body { grid-template-columns: 1fr; } }
 
   /* ===== Header controls (Figma components: Toggle button, Zoom control button, Button Icon / Ghost destructive) ===== */
   .rv-back { color: #454C63; }
@@ -1204,6 +1183,49 @@
   .bd-nav.on button { background: #EEF4FF; border-color: #3B74F5; color: #3B74F5; }
   .bd-nav .sol, .bd-nav.on .reg { display: none; }
   .bd-nav.on .sol { display: block; }
+  /* ===== Activity (Figma 1440:63800 nav, 1440:66675 panel, 1440:66770 empty, 701:7378 events; 2026-12-02) ===== */
+  .bd-sidedot.dim { opacity: .7; }
+  .ac-panel { position: absolute; left: calc(100% + 15px); top: 0; height: 100%; width: 400px; max-width: calc(100vw - 132px); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 12px; box-shadow: var(--sh-m); z-index: 9; overflow: hidden; }
+  .ac-panel[hidden] { display: none; }
+  .ac-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; }
+  .ac-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #454C63; }   /* text-base/Semi-bold, text/body */
+  .ac-date { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: #454C63; white-space: nowrap; }
+  .ac-date svg { width: 16px; height: 16px; display: block; flex: none; }
+  .ac-cal { color: #5C6480; }   /* icon/neutral */
+  .ac-chev { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: none; color: #5C6480; display: grid; place-items: center; cursor: pointer; }
+  .ac-chev:hover:not(:disabled) { color: #1B212C; background: #EEF2F8; }
+  .ac-chev:disabled { color: #C2CCDB; cursor: default; }
+  .ac-chev:focus-visible, .ac-ev:focus-visible, .ac-more:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .ac-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .ac-list ol { display: contents; list-style: none; margin: 0; padding: 0; }
+  .ac-empty { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 40px; }
+  .ac-empty img { width: 140px; height: 97px; display: block; }
+  .ac-empty p { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; text-align: center; }   /* text/caption */
+  /* One event: icon + sentence, then note / quote / voice, then the time (pin first for comments and voice notes) */
+  .ac-ev { --ac: #3B74F5; flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 12px 8px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; }
+  .ac-ev.k-approved { --ac: #12A45F; } .ac-ev.k-changes { --ac: #E09600; } .ac-ev.k-comment, .ac-ev.k-voice { --ac: #7D4FE0; }
+  /* Hover (Figma Hover variants): background/neutral/hover-strong and the border fading from the type colour at the top-left corner
+     into outline/soft/neutral at 25% of the Figma gradient (about 28px). Only events that open a slide (not for designers). */
+  .ac-ev.go { cursor: pointer; }
+  .ac-ev.go:hover { border-color: transparent; background: linear-gradient(#EEF2F8, #EEF2F8) padding-box, linear-gradient(140deg, var(--ac) 0, #DDE4EE 28px) border-box; }
+  .ac-ev .ic { flex: none; width: 20px; height: 20px; color: var(--ac); }
+  .ac-ev .ic svg { width: 20px; height: 20px; display: block; }
+  .ac-ev .tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ac-ev .tx.rich { gap: 8px; }
+  .ac-ev .line { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
+  .ac-ev .line b { font-weight: 400; color: #1B212C; }   /* text/title */
+  .ac-ev .note, .ac-ev .quote { margin: 0; box-sizing: border-box; padding: 6px 8px; background: #F7F9FC; border: 1px solid #DDE4EE; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; white-space: pre-line; }
+  .ac-ev .note { width: 100%; border-radius: 8px; }
+  .ac-ev .quote { max-width: 100%; border-radius: 12px; }   /* 12 in Default and Hover (Uda, 2026-12-02) */
+  .ac-ev .player { width: 100%; background: #F7F9FC; border: 1px solid #DDE4EE; }
+  .ac-ev .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .ac-ev .meta.pt { padding-top: 4px; }
+  .ac-ev .pn { width: 16px; height: 16px; flex: none; display: grid; place-items: center; border-radius: 999px 999px 2px 999px; background: #3B74F5; color: #FFFFFF; font-size: 12px; line-height: 16px; font-weight: 500; }
+  .ac-ev .dot { width: 4px; height: 4px; flex: none; border-radius: 50%; background: #C2CCDB; }
+  /* Show more (not in Figma): Builder DS Button Secondary S */
+  .ac-more { flex: none; height: 32px; padding: 6px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; cursor: pointer; box-shadow: 0 2px 2px rgba(24,39,75,.05); }
+  .ac-more:hover { background: #F7F9FC; }
   /* Orders header: title 24/36 Medium text/body; brand button */
   .bd-ohead h2, .dd-head h2 { font-size: 24px; line-height: 36px; font-weight: 500; color: #454C63; }
   .bd-new { background: #2557D4; }
@@ -1352,7 +1374,15 @@
           <span class="bd-nav" data-view="distribution"><button type="button" aria-label="Distribution"><svg class="reg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 4C4.4375 4 4 4.4375 4 5V7H16V5C16 4.4375 15.5625 4 15 4H5ZM3 5C3 3.90625 3.90625 3 5 3H15C16.0938 3 17 3.90625 17 5V15C17 16.0938 16.0938 17 15 17H5C3.90625 17 3 16.0938 3 15V5ZM16 8H10.5V11.5H16V8ZM9.5 8H4V11.5H9.5V8ZM9.5 12.5H4V15C4 15.5625 4.4375 16 5 16H9.5V12.5ZM10.5 16H15C15.5625 16 16 15.5625 16 15V12.5H10.5V16Z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10.9003 7.43955V10.1396H14.5003V7.43955H10.9003ZM9.10033 7.43955H5.50033V10.1396H9.10033V7.43955ZM3.70033 11.9396V5.63955C3.70033 4.65518 4.51596 3.83955 5.50033 3.83955H14.5003C15.4847 3.83955 16.3003 4.65518 16.3003 5.63955V14.6396C16.3003 15.6239 15.4847 16.4396 14.5003 16.4396H5.50033C4.51596 16.4396 3.70033 15.6239 3.70033 14.6396V11.9396ZM14.5003 11.9396H10.9003V14.6396H14.5003V11.9396ZM9.10033 14.6396V11.9396H5.50033V14.6396H9.10033Z" fill="currentColor"/></svg></button><span class="bd-navtip" aria-hidden="true">Distribution</span></span>
           <span class="bd-nav" data-view="orders"><button type="button" aria-label="Assigned orders"><svg class="reg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(2 2.5)" d="M15 8.5C15 7.9375 14.5625 7.5 14 7.5H2C1.4375 7.5 1 7.9375 1 8.5V13C1 13.5625 1.4375 14 2 14H14C14.5625 14 15 13.5625 15 13V8.5ZM14 6.5C15.0938 6.5 16 7.40625 16 8.5V13C16 14.0938 15.0938 15 14 15H2C0.90625 15 0 14.0938 0 13V8.5C0 7.40625 0.90625 6.5 2 6.5H14ZM14 3.25C14.2812 3.25 14.5 3.46875 14.5 3.75C14.5 4.03125 14.2812 4.25 14 4.25H2C1.71875 4.25 1.5 4.03125 1.5 3.75C1.5 3.46875 1.71875 3.25 2 3.25H14ZM12.5 0C12.7812 0 13 0.21875 13 0.5C13 0.78125 12.7812 1 12.5 1H3.5C3.21875 1 3 0.78125 3 0.5C3 0.21875 3.21875 0 3.5 0H12.5Z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M17.1997 10.6613V14.7113C17.1997 15.6957 16.3841 16.5113 15.3997 16.5113H4.59967C3.6153 16.5113 2.79967 15.6957 2.79967 14.7113V10.6613C2.79967 9.67695 3.6153 8.86133 4.59967 8.86133H15.3997C16.3841 8.86133 17.1997 9.67695 17.1997 10.6613ZM15.1747 5.93633C15.5403 5.93633 15.8497 6.2457 15.8497 6.61133C15.8497 6.97695 15.5403 7.28633 15.1747 7.28633H4.82467C4.45905 7.28633 4.14967 6.97695 4.14967 6.61133C4.14967 6.2457 4.45905 5.93633 4.82467 5.93633H15.1747ZM13.8247 3.01133C14.1903 3.01133 14.4997 3.3207 14.4997 3.68633C14.4997 4.05195 14.1903 4.36133 13.8247 4.36133H6.17467C5.80905 4.36133 5.49967 4.05195 5.49967 3.68633C5.49967 3.3207 5.80905 3.01133 6.17467 3.01133H13.8247Z" fill="currentColor"/></svg></button><span class="bd-navtip" aria-hidden="true">Assigned orders</span></span>
         </div>
+        <span class="bd-sidedot dim" aria-hidden="true"></span>
+        <span class="bd-nav bd-actnav"><button id="actBtn" type="button" aria-label="Activity" aria-expanded="false" aria-controls="actPanel"><svg viewBox="19 161 20 20" fill="none" aria-hidden="true"><path d="M28.7468 163.961H33.4999C34.0062 163.961 34.3999 164.355 34.3999 164.861V166.661C34.3999 167.168 34.0062 167.561 33.4999 167.561H28.7468C28.4937 167.561 28.2687 167.477 28.0999 167.308L26.8905 166.071C26.7218 165.902 26.7218 165.621 26.8905 165.452L28.0999 164.214C28.2687 164.046 28.4937 163.961 28.7468 163.961ZM28.0999 169.164C28.2687 168.996 28.4937 168.911 28.7468 168.911H35.2999C35.8062 168.911 36.1999 169.305 36.1999 169.811V171.611C36.1999 172.118 35.8062 172.511 35.2999 172.511H28.7468C28.4937 172.511 28.2687 172.427 28.0999 172.258L26.8905 171.021C26.7218 170.852 26.7218 170.571 26.8905 170.402L28.0999 169.164ZM28.0999 174.114C28.2687 173.946 28.4937 173.861 28.7468 173.861H33.4999C34.0062 173.861 34.3999 174.255 34.3999 174.761V176.561C34.3999 177.068 34.0062 177.461 33.4999 177.461H28.7468C28.4937 177.461 28.2687 177.377 28.0999 177.208L26.8905 175.971C26.7218 175.802 26.7218 175.521 26.8905 175.352L28.0999 174.114ZM22.6999 165.761C22.6999 165.002 23.2905 164.411 24.0499 164.411C24.8093 164.411 25.3999 165.002 25.3999 165.761C25.3999 166.521 24.8093 167.111 24.0499 167.111C23.2905 167.111 22.6999 166.521 22.6999 165.761ZM24.0499 169.361C24.8093 169.361 25.3999 169.952 25.3999 170.711C25.3999 171.471 24.8093 172.061 24.0499 172.061C23.2905 172.061 22.6999 171.471 22.6999 170.711C22.6999 169.952 23.2905 169.361 24.0499 169.361ZM24.0499 174.311C24.8093 174.311 25.3999 174.902 25.3999 175.661C25.3999 176.421 24.8093 177.011 24.0499 177.011C23.2905 177.011 22.6999 176.421 22.6999 175.661C22.6999 174.902 23.2905 174.311 24.0499 174.311Z" fill="currentColor"/></svg></button><span class="bd-navtip" aria-hidden="true">Activity</span></span>
       </div>
+      <section id="actPanel" class="ac-panel" aria-labelledby="actTitle" hidden>
+        <div class="ac-head"><h2 id="actTitle">Activity</h2>
+          <div class="ac-date"><button id="actPrev" class="ac-chev" type="button" aria-label="Previous day"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.0382 13.1337C11.2539 13.3494 11.2539 13.6991 11.0382 13.9148C10.8224 14.1305 10.4727 14.1305 10.257 13.9148L5.12356 8.78135C4.69216 8.34991 4.69216 7.65053 5.12356 7.21909L10.257 2.08562C10.4728 1.8699 10.8224 1.8699 11.0382 2.08562C11.2539 2.30135 11.2539 2.65103 11.0382 2.86676L5.90469 8.00022L11.0382 13.1337Z" fill="currentColor"/></svg></button><svg class="ac-cal" viewBox="20 0 16 16" fill="none" aria-hidden="true"><path d="M25.0133 1.6001C25.2533 1.6001 25.4399 1.78676 25.4399 2.02676V3.30676H30.5599V2.02676C30.5599 1.78676 30.7466 1.6001 30.9866 1.6001C31.2266 1.6001 31.4133 1.78676 31.4133 2.02676V3.30676H32.2666C33.1999 3.30676 33.9733 4.0801 33.9733 5.01343V12.6934C33.9733 13.6268 33.1999 14.4001 32.2666 14.4001H23.7333C22.7999 14.4001 22.0266 13.6268 22.0266 12.6934V5.01343C22.0266 4.0801 22.7999 3.30676 23.7333 3.30676H24.5866V2.02676C24.5866 1.78676 24.7733 1.6001 25.0133 1.6001ZM32.2666 4.1601H23.7333C23.2533 4.1601 22.8799 4.53343 22.8799 5.01343V12.6934C22.8799 13.1734 23.2533 13.5468 23.7333 13.5468H32.2666C32.7466 13.5468 33.1199 13.1734 33.1199 12.6934V5.01343C33.1199 4.53343 32.7466 4.1601 32.2666 4.1601ZM25.8666 8.42676C25.6266 8.42676 25.4399 8.61343 25.4399 8.85343V10.5601C25.4399 10.8001 25.6266 10.9868 25.8666 10.9868H27.5733C27.8133 10.9868 27.9999 10.8001 27.9999 10.5601V8.85343C27.9999 8.61343 27.8133 8.42676 27.5733 8.42676H25.8666ZM24.5866 8.85343C24.5866 8.1601 25.1733 7.57343 25.8666 7.57343H27.5733C28.2933 7.57343 28.8533 8.1601 28.8533 8.85343V10.5601C28.8533 11.2801 28.2933 11.8401 27.5733 11.8401H25.8666C25.1733 11.8401 24.5866 11.2801 24.5866 10.5601V8.85343Z" fill="currentColor"/></svg><span id="actDay" aria-live="polite"></span><button id="actNext" class="ac-chev" type="button" aria-label="Next day"><svg viewBox="145 0 16 16" fill="none" aria-hidden="true"><path d="M149.962 13.1337C149.746 13.3494 149.746 13.6991 149.962 13.9148C150.177 14.1305 150.527 14.1305 150.743 13.9148L155.876 8.78135C156.308 8.34991 156.308 7.65053 155.876 7.21909L150.743 2.08562C150.527 1.8699 150.177 1.8699 149.962 2.08562C149.746 2.30135 149.746 2.65103 149.962 2.86676L155.095 8.00022L149.962 13.1337Z" fill="currentColor"/></svg></button></div>
+        </div>
+        <div id="activity" class="ac-list"></div>
+      </section>
       <div class="bd-sideme">
         <button id="meBtn" class="bd-meav" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
         <div id="meMenu" class="bd-memenu" role="menu" hidden>
@@ -1368,7 +1398,6 @@
     </nav>
     <div class="bd-body">
       <main class="bd-main" id="content"></main>
-      <aside class="bd-activity" aria-labelledby="actTitle"><h2 id="actTitle">Activity</h2><div id="activity"></div></aside>
     </div>
   </div>
 
@@ -1888,18 +1917,18 @@ function sortedProjects() {
 }
 async function renderBoard() {
   const me = displayName(S.user);
-  $("meName").textContent = me; sideNav(me);
+  $("meName").textContent = me; sideNav(me); renderActivity();
   $("myTeam").textContent = S.myTeam || ""; $("myTeam").hidden = !S.myTeam;
   const c = $("content"); c.innerHTML = "";
   const projects = sortedProjects();
   if (S.viewer) BOARD.view = "distribution";
   if (BOARD.view === "distribution") { $("boardView").classList.add("solo"); renderDistribution(c); return; }
-  $("boardView").classList.add("solo");   // Activity is hidden for now; a button to open it comes later (TBU)
+  $("boardView").classList.add("solo");
   if (!projects.length) {
     const e = el("div", "bd-state empty"); e.append(emptyIllo(), el("strong", "", "No slides yet"), el("p", "", "Ready-to-review slides will appear here"));
     // Figma: Board / No projects yet — start by distributing a project
     if (canAssign()) { const go = el("button", "rv-primary bd-start", "Assign order"); go.type = "button"; go.onclick = () => openAssign(null); e.append(go); }
-    c.append(e); renderActivity(); return;
+    c.append(e); return;
   }
   // Header (Figma 1273:48962): "<team> orders overview", then All designers and Assign an order (the sort menu is gone; orders keep the "longest waiting" order)
   const head = el("div", "bd-head bd-ohead"); const hl = el("div", "bd-headl");
@@ -1917,7 +1946,6 @@ async function renderBoard() {
   if (!shown.length) c.append(el("p", "dd-empty", "No orders for this designer."));
   const grid = el("div", "bd-grid"); shown.forEach((p) => grid.append(orderCard(p))); c.append(grid);
   c.append(el("p", "bd-retention", "Orders are removed automatically " + RETENTION_DAYS + " days after their last activity."));
-  renderActivity();
   // thumbnails
   const shots = []; grid.querySelectorAll("img[data-k]").forEach((im) => { const v = S.versions[im.dataset.k]; if (v) shots.push(v[0]); });
   try { await ensureUrls(shots); } catch (e) {}
@@ -1927,7 +1955,7 @@ async function renderBoard() {
 // Tabs (Figma: Tab): the order cards, or who works on what
 // Side nav: the active page, the account avatar (Slack photo, else initials) and its menu (name, team, sign out)
 function sideNav(me) {
-  document.querySelectorAll(".bd-nav").forEach((n) => {
+  document.querySelectorAll(".bd-nav[data-view]").forEach((n) => {
     const on = n.dataset.view === BOARD.view, b = n.querySelector("button");
     n.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false");
     n.hidden = !!S.viewer && n.dataset.view !== "distribution";   // designers: Distribution only
@@ -2364,49 +2392,128 @@ function designerCard(d) {
   table.append(body); box.append(table); card.append(box);
   return card;
 }
-function renderActivity() {
-  const box = $("activity"); box.innerHTML = "";
+// ---- Activity panel (Figma 1440:66675, empty 1440:66770, events 701:7378; decisions in docs/context/features/activity.md)
+// Opens from the side nav on Distribution and Assigned orders, over the page; closes on the button or a click outside.
+// One day per page (today first, the chevrons move a day), newest first, ACT_STEP at a time with Show more.
+// Built from what the dashboard already loaded (no extra query); realtime reloads re-render it.
+const ACT_STEP = 20;
+const ACT = { open: false, day: 0, shown: ACT_STEP, voice: new Map() };
+const ACT_ICON = {   // exported from Figma 701:7378 (Font Awesome via Builder DS); colour = the type colour (--ac)
+  sent: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M18 11.1113V15.6113C18 16.7051 17.0938 17.6113 16 17.6113H4.00004C2.90629 17.6113 2.00004 16.7051 2.00004 15.6113V11.1113C2.00004 10.0176 2.90629 9.11133 4.00004 9.11133H16C17.0938 9.11133 18 10.0176 18 11.1113ZM15.75 5.86133C16.1563 5.86133 16.5 6.20508 16.5 6.61133C16.5 7.01758 16.1563 7.36133 15.75 7.36133H4.25004C3.84379 7.36133 3.50004 7.01758 3.50004 6.61133C3.50004 6.20508 3.84379 5.86133 4.25004 5.86133H15.75ZM14.25 2.61133C14.6563 2.61133 15 2.95508 15 3.36133C15 3.76758 14.6563 4.11133 14.25 4.11133H5.75004C5.34379 4.11133 5.00004 3.76758 5.00004 3.36133C5.00004 2.95508 5.34379 2.61133 5.75004 2.61133H14.25Z" fill="currentColor"/></svg>',
+  approved: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18C5.58125 18 2 14.4187 2 10C2 5.58125 5.58125 2 10 2C14.4187 2 18 5.58125 18 10C18 14.4187 14.4187 18 10 18ZM13.6875 6.55312C13.3531 6.30937 12.8844 6.38438 12.6406 6.71875L8.90938 11.85L7.28125 10.2219C6.9875 9.92813 6.5125 9.92813 6.22188 10.2219C5.93125 10.5156 5.92813 10.9906 6.22188 11.2812L8.47188 13.5312C8.62813 13.6875 8.84062 13.7656 9.05937 13.75C9.27812 13.7344 9.47812 13.6219 9.60625 13.4438L13.8531 7.6C14.0969 7.26562 14.0219 6.79688 13.6875 6.55312Z" fill="currentColor"/></svg>',
+  changes: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.61133C10.4688 2.61133 10.875 2.86133 11.0938 3.26758L17.8438 15.7676C18.0625 16.1426 18.0625 16.6113 17.8125 17.0176C17.5938 17.3926 17.1875 17.6113 16.75 17.6113H3.25004C2.81254 17.6113 2.40629 17.3926 2.18754 17.0176C1.93754 16.6113 1.93754 16.1426 2.15629 15.7676L8.90629 3.26758C9.12504 2.86133 9.53129 2.61133 10 2.61133ZM10 7.86133C9.59379 7.86133 9.25004 8.20508 9.25004 8.61133V12.1113C9.25004 12.5176 9.59379 12.8613 10 12.8613C10.4063 12.8613 10.75 12.5176 10.75 12.1113V8.61133C10.75 8.20508 10.4063 7.86133 10 7.86133ZM10.8438 14.6113C10.8438 14.2988 10.6875 14.0176 10.4375 13.8613C10.1563 13.6738 9.84379 13.6738 9.56254 13.8613C9.31254 14.0176 9.15629 14.2988 9.15629 14.6113C9.15629 14.9238 9.31254 15.2051 9.56254 15.3613C9.84379 15.5488 10.1563 15.5488 10.4375 15.3613C10.6875 15.2051 10.8438 14.9238 10.8438 14.6113Z" fill="currentColor"/></svg>',
+  comment: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M18 10.1113C18 14.2676 14.4063 17.6113 10 17.6113C8.84379 17.6113 7.75004 17.3926 6.75004 16.9551L3.06254 18.5488C2.75004 18.6738 2.40629 18.6113 2.18754 18.3613C1.96879 18.1426 1.93754 17.7988 2.09379 17.5176L3.62504 14.6426C2.59379 13.3613 2.00004 11.7988 2.00004 10.1113C2.00004 5.98633 5.59379 2.61133 10 2.61133C14.4063 2.61133 18 5.98633 18 10.1113Z" fill="currentColor"/></svg>',
+  voice: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.61133C11.6563 2.61133 13 3.95508 13 5.61133V9.61133C13 11.2676 11.6563 12.6113 10 12.6113C8.34379 12.6113 7.00004 11.2676 7.00004 9.61133V5.61133C7.00004 3.95508 8.34379 2.61133 10 2.61133ZM5.50004 8.36133V9.61133C5.50004 12.1113 7.53129 14.1113 10 14.1113C12.5 14.1113 14.5 12.1113 14.5 9.61133V8.36133C14.5 7.95508 14.8438 7.61133 15.25 7.61133C15.6563 7.61133 16 7.95508 16 8.36133V9.61133C16 12.6738 13.7188 15.2051 10.75 15.5801V17.1113H12.25C12.6563 17.1113 13 17.4551 13 17.8613C13 18.2676 12.6563 18.6113 12.25 18.6113H7.75004C7.34379 18.6113 7.00004 18.2676 7.00004 17.8613C7.00004 17.4551 7.34379 17.1113 7.75004 17.1113H9.25004V15.5801C6.28129 15.2051 4.00004 12.6738 4.00004 9.61133V8.36133C4.00004 7.95508 4.34379 7.61133 4.75004 7.61133C5.15629 7.61133 5.50004 7.95508 5.50004 8.36133Z" fill="currentColor"/></svg>'
+};
+const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function actDayStart(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + off); return d; }
+// "Today, 6 Oct 2026" (Figma); "Yesterday, 5 Oct 2026"; "Sat, 3 Oct 2026"
+function actDayLabel(off) {
+  const d = actDayStart(off), date = d.getDate() + " " + MON3[d.getMonth()] + " " + d.getFullYear();
+  return (off === 0 ? "Today" : off === -1 ? "Yesterday" : DAY3[d.getDay()]) + ", " + date;
+}
+function actOutside(e) {
+  if (!ACT.open) return;
+  const path = e.composedPath ? e.composedPath() : [];   // the path survives a re-render that removed the clicked element
+  if (path.includes($("actPanel")) || path.includes($("actBtn"))) return;
+  actSet(false);
+}
+function actKey(e) { if (ACT.open && e.key === "Escape") { actSet(false); $("actBtn").focus(); } }
+function actSet(open) {
+  ACT.open = open;
+  if (open) { ACT.day = 0; ACT.shown = ACT_STEP; }   // always opens on today
+  $("actPanel").hidden = !open;
+  $("actBtn").setAttribute("aria-expanded", String(open));
+  $("actBtn").closest(".bd-nav").classList.toggle("on", open);
+  document.removeEventListener("click", actOutside); document.removeEventListener("keydown", actKey);
+  if (open) {
+    renderActivity(); $("activity").scrollTop = 0;
+    setTimeout(() => { document.addEventListener("click", actOutside); document.addEventListener("keydown", actKey); }, 0);
+  }
+}
+function actWire() {
+  if ($("actBtn").dataset.wired) return; $("actBtn").dataset.wired = "1";
+  $("actBtn").onclick = () => actSet(!ACT.open);
+  const move = (d) => { ACT.day = Math.min(0, Math.max(-RETENTION_DAYS, ACT.day + d)); ACT.shown = ACT_STEP; renderActivity(); $("activity").scrollTop = 0; };
+  $("actPrev").onclick = () => move(-1);
+  $("actNext").onclick = () => move(1);
+}
+// Every event of the orders on my board, newest first
+function actEvents() {
   const me = displayName(S.user); const who = (n) => (n && n === me ? "You" : n || "Someone");
-  const ev = [];
-  // Only orders on this DM's board (their team's orders, including tag-team ones)
+  const order = (x) => { const id = orderId(x.project); return /^\d+$/.test(id) ? "Order #" + id : (x.project || "").trim(); };
   const onBoard = (x) => !!S.projects[(x.project || "").trim().toLowerCase()];
-  const shots = S.shots.filter(onBoard);
-  const byId = {}; shots.forEach((x) => { byId[x.id] = x; });
+  const shots = S.shots.filter(onBoard), byId = {}; shots.forEach((x) => { byId[x.id] = x; });
+  const ev = [];
   shots.forEach((x) => {
-    ev.push({ t: x.created_at, kind: "sent", shot: x, text: [[x.designer, 1], [" sent " + (x.version > 1 ? "v" + x.version + " of " : "") + (x.alternative_of ? "an alternative of slide " + x.alternative_of : (x.version > 1 ? "slide " : "slide ") + x.slide_number) + " of ", 0], [x.project, 1], [x.note ? ", with note:" : "", 0]], quote: x.note });
+    const what = x.alternative_of ? "an alternative of slide " + x.alternative_of : "slide " + x.slide_number;
+    ev.push({ t: x.created_at, kind: "sent", shot: x, note: (x.note || "").trim(),
+      parts: [[who(x.designer), 1], [" sent " + (x.version > 1 ? "v" + x.version + " of " : "") + what + " of ", 0], [order(x) + ((x.note || "").trim() ? " with note" : ""), 1]] });
     if (x.reviewed_at && (x.status === "approved" || x.status === "changes"))
-      ev.push({ t: x.reviewed_at, kind: x.status, shot: x, text: [[who(x.reviewed_by), 1], [x.status === "approved" ? " approved slide " : " requested changes on slide ", 0], [x.slide_number + " of ", 0], [x.project, 1]] });
+      ev.push({ t: x.reviewed_at, kind: x.status, shot: x,
+        parts: [[who(x.reviewed_by), 1], [(x.status === "approved" ? " approved slide " : " requested changes on slide ") + slideLabel(x) + " of ", 0], [order(x), 1]] });
   });
   Object.entries(S.comments).forEach(([sid, cs]) => {
     const x = byId[sid]; if (!x) return; const nums = pinnedNumbers(cs);
-    cs.forEach((cm) => ev.push({ t: cm.created_at, kind: cm.audio_path ? "voice" : "comment", shot: x, pin: nums[cm.id], dur: cm.audio_duration,
-      text: [[who(cm.author), 1], [cm.audio_path ? " left a voice note on slide " : " commented on slide ", 0], [x.slide_number + " of ", 0], [x.project, 1]], quote: cm.body }));
+    cs.forEach((cm) => ev.push({ t: cm.created_at, kind: cm.audio_path ? "voice" : "comment", shot: x, cm, pin: nums[cm.id], quote: (cm.body || "").trim(),
+      parts: [[who(cm.author), 1], [(cm.audio_path ? " left a voice note on slide " : " commented on slide ") + slideLabel(x) + " of ", 0], [order(x), 1]] }));
   });
-  ev.sort((a, b) => String(b.t).localeCompare(String(a.t)));
-  if (!ev.length) { box.append(el("p", "bd-actempty", "Activity from designers and DMs shows up here.")); return; }
-  const day = (iso) => { const d = new Date(iso); const t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1);
-    return d.toDateString() === t.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long" }); };
-  const ICONS = { sent: "\u2191", approved: "\u2713", changes: "!", comment: "\u201C", voice: "\u266A", customer: "\u2605" };
-  let last = null, group = null;
-  ev.slice(0, 40).forEach((e) => {
-    const d = day(e.t);
-    if (d !== last) { last = d; box.append(el("h3", "bd-day", d)); group = el("ol", "bd-acts"); box.append(group); }
-    const li = el("li", "bd-act k-" + e.kind);
-    li.append(el("span", "ic", ICONS[e.kind]));
-    const body = el("div", "tx"); const line = el("p", "line");
-    e.text.forEach(([str, bold]) => { if (!str) return; line.append(bold ? el("strong", "", str) : document.createTextNode(str)); });
-    body.append(line);
-    if (e.kind === "voice") body.append(el("span", "pill", "\u25B6  Voice note" + (e.dur ? " \u00B7 " + fmtDur(e.dur) : "")));
-    else if (e.quote) body.append(el("p", "quote", "\u201C" + e.quote + "\u201D"));
-    const meta = el("p", "meta"); const parts = [];
-    const order = e.shot ? (e.shot.project.match(/\d{5,7}/) || [])[0] : null; if (order) parts.push("Order #" + order);
-    if (e.pin) parts.push("Pin " + e.pin);
-    parts.push(ago(e.t));
-    parts.forEach((ptxt, i) => { if (i) meta.append(el("span", "dot")); meta.append(el("span", "", ptxt)); });
-    body.append(meta); li.append(body);
-    if (e.shot) { li.classList.add("go"); li.tabIndex = 0; li.onclick = () => { S.project = (e.shot.project || "").trim().toLowerCase(); openReview(keyOf(e.shot)); }; li.onkeydown = (k) => { if (k.key === "Enter") li.click(); }; }
-    group.append(li);
-  });
+  return ev.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+}
+// Voice note player: one per comment, kept across re-renders so playback isn't cut by a realtime reload
+function actVoice(cm) {
+  let w = ACT.voice.get(cm.id);
+  if (!w) {
+    const a = document.createElement("audio"); a.preload = "metadata"; w = makePlayer(a, cm.audio_duration);
+    w.addEventListener("click", (e) => e.stopPropagation()); w.addEventListener("keydown", (e) => e.stopPropagation());
+    ACT.voice.set(cm.id, w);
+    ensureUrls([{ image_path: cm.audio_path }]).then(() => { const u = (S.urls[cm.audio_path] || {}).url; if (u && !a.getAttribute("src")) a.src = u; }).catch(() => {});
+  }
+  return w;
+}
+function actCard(e) {
+  const li = el("li", "ac-ev k-" + e.kind), ic = el("span", "ic"); ic.innerHTML = ACT_ICON[e.kind]; li.append(ic);
+  const tx = el("div", "tx" + (e.note || e.quote || e.kind === "voice" ? " rich" : "")), line = el("p", "line");
+  e.parts.forEach(([str, strong]) => { if (str) line.append(strong ? el("b", "", str) : document.createTextNode(str)); });
+  tx.append(line);
+  if (e.note) tx.append(el("p", "note", e.note));
+  if (e.kind === "voice") tx.append(actVoice(e.cm));
+  if (e.quote) tx.append(el("p", "quote", "“" + e.quote + "”"));
+  const meta = el("div", "meta" + (e.kind === "comment" || e.kind === "voice" ? " pt" : ""));
+  if (e.pin) { meta.append(el("span", "pn", String(e.pin)), el("span", "dot")); }
+  meta.append(el("span", "", ACT.day === 0 ? ago(e.t) : hhmm(new Date(e.t))));
+  tx.append(meta); li.append(tx);
+  if (!S.viewer && e.shot) {   // designers have no review page: their events don't open anything
+    li.classList.add("go"); li.tabIndex = 0; li.setAttribute("role", "link");
+    li.onclick = () => { actSet(false); S.project = (e.shot.project || "").trim().toLowerCase(); openReview(keyOf(e.shot)); };
+    li.onkeydown = (k) => { if (k.key === "Enter" && k.target === li) li.click(); };
+  }
+  return li;
+}
+function renderActivity() {
+  actWire();
+  if (!ACT.open) return;
+  $("actDay").textContent = actDayLabel(ACT.day);
+  $("actPrev").disabled = ACT.day <= -RETENTION_DAYS;   // older activity isn't loaded (orders are removed after RETENTION_DAYS)
+  $("actNext").disabled = ACT.day >= 0;
+  const from = actDayStart(ACT.day).getTime(), to = actDayStart(ACT.day + 1).getTime();
+  const ev = actEvents().filter((e) => { const t = new Date(e.t).getTime(); return t >= from && t < to; });
+  const box = $("activity"), top = box.scrollTop; box.innerHTML = "";
+  if (!ev.length) {
+    const em = el("div", "ac-empty"), im = new Image(); im.alt = ""; im.src = "assets/activity-empty.svg"; im.width = 140; im.height = 97;
+    em.append(im, el("p", "", ACT.day === 0 ? "New activity will appear here" : "No activity on this day"));
+    box.append(em); return;
+  }
+  const list = el("ol");
+  ev.slice(0, ACT.shown).forEach((e) => list.append(actCard(e)));
+  box.append(list);
+  if (ev.length > ACT.shown) {
+    const more = el("button", "ac-more", "Show more"); more.type = "button";
+    more.onclick = () => { ACT.shown += ACT_STEP; renderActivity(); };
+    box.append(more);
+  }
+  box.scrollTop = top;
 }
 
 // ---- Assign slides (DM splits an order between designers)
@@ -2580,6 +2687,7 @@ function slideLabel(s) {
 }
 function projectSlides() { const p = S.projects[S.project]; return p ? p.slides : []; }
 function openReview(slideKey, shotId) {
+  if (ACT.open) actSet(false);
   $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true;
   S.slideKey = slideKey; S.shotId = shotId || null; S.draft = null; S.hot = null;
   $("commentBody").value = ""; say($("rvMsg"), "");

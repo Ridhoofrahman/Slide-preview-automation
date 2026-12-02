@@ -58,12 +58,13 @@
 - The Activity nav icon uses Builder DS icon colours, like the other nav buttons.
 - Everyone on the dashboard sees Activity: DMs, temporary DMs and designers.
 - The panel closes by clicking the Activity button again or clicking outside it.
-- Events are grouped under day headers.
+- One day per page with a date row in the header (chevrons, calendar, "Today, 2 Dec 2026"), instead of day headers (Figma 1440:66675).
 - No read / unread state.
 - Designers see events but can't click them (no review page for designers); DMs and temporary DMs open the slide.
 - Only on Distribution and Assigned orders.
-- Shows today only, with Show more; other dates come later.
+- Opens on today; 20 events at a time with Show more.
 - Live updates while open; always starts closed.
+- Built 2 Dec 2026 (dashboard).
 
 ## Visual
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.

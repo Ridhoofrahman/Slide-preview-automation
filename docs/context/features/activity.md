@@ -1,77 +1,59 @@
-# Activity (designed, not built, 2 Dec 2026)
+# Activity (built, dashboard, 2 Dec 2026)
 
 ## Why
-DMs need one place that shows what happened across their team's orders: who sent what, what was approved or sent back, and new comments. The dashboard had a right-hand Activity column, but it has been hidden since the order-card redesign (27 Nov 2026) and was waiting for a way to open it.
+DMs need one place that shows what happened across their team's orders: who sent what, what was approved or sent back, and new comments. The old right-hand Activity column had been hidden since the order-card redesign (27 Nov 2026); it is replaced by this panel.
 
-## What exists in code today
-- `renderActivity()` in `review-app.html` builds the feed from data the dashboard already has loaded (no new query): `S.shots` (sent, approved, changes requested) and `S.comments` (comment, voice note).
-- Only orders on the DM's board (`S.projects`); newest first; at most 40 events; grouped by day ("Today", "Yesterday", "2 December").
-- Text variants already handled: `v2 of slide 4`, `an alternative of slide 1`, "You" for your own actions, "Someone" when the name is missing.
-- Clicking an event opens the review page at that slide (`openReview`).
-- Empty text: "Activity from designers and DMs shows up here."
-- It is hidden: `#boardView` always has `solo`, and `.bd.solo .bd-activity { display: none }`.
-- The styles (`.bd-act`, 12px text, round letter icons) are the old design and will be replaced.
+## How it works
+- **Activity button** at the bottom of the side nav (Font Awesome `list-timeline`), after a second dot divider (70% opacity). Builder DS icon colours like the other nav buttons: `icon/neutral #5C6480` at rest; open = `#EEF4FF`, `#3B74F5` border and icon.
+- **Panel** next to the side nav, **over** the page (it does not push the page aside): 400 wide, full height of the side nav (736 at 800 high), 15px after the nav, white, 1px `#DDE4EE`, radius 12, padding 16, gap 12, Shadow/m.
+- **Header:** "Activity" (16/24 SemiBold `#454C63`) on the left; on the right the **date row**: chevron left · calendar · "Today, 2 Dec 2026" (12/16 `#454C63`) · chevron right, 16px icons in `icon/neutral`, 4 apart.
+- **One day per page.** Opens on today. The chevrons move a day: back up to 30 days (`RETENTION_DAYS`, nothing older is loaded), not past today. Labels: "Today, 2 Dec 2026", "Yesterday, 1 Dec 2026", "Mon, 30 Nov 2026".
+- **Events** newest first, 20 at a time, **Show more** at the end adds 20.
+- **Time:** today "2 min ago", "1 h ago"; other days the clock time ("14:05").
+- **Who:** everyone on the dashboard: DMs, temporary DMs and designers (viewers). Only on Distribution and Assigned orders.
+- **Click** an event (DMs and temporary DMs): the panel closes and the review page opens at that slide. Designers have no review page: their events have no hover and don't click.
+- **Closes** on the Activity button or a click outside the panel (Esc too, for keyboard users). Opening a slide closes it. Always starts closed and on today; nothing is remembered.
+- **Live:** realtime reloads re-render the open panel (scroll position kept; a playing voice note keeps playing).
+- **No read / unread** state.
+- **Data:** built from what the dashboard already loaded (`S.shots`, `S.comments`), no extra query. Only orders on my board (`S.projects`).
 
-## New design (Figma)
-- Activity event component: 701:7378
-- Side nav with the Activity button: 1440:63800
-- Design in action (Distribution page with the panel open): 1440:66131
-- Older references: 702:7251 (all sentence variations, day groups, empty panel; made 23 Nov from the code)
-
-### Side nav
-- A third menu button below the page buttons (Distribution, Assigned orders), after a second dot divider (12 wide, 70% opacity).
-- Icon: Font Awesome Light `list-timeline` (the layer is still named `Icon/regular/clock-rotate-left`).
-- Active while the panel is open: `#EEF4FF` with a `#3B74F5` border, like the page buttons.
-
-### Panel
-- Floating panel next to the side nav, **over** the page content (it does not push the page aside). In the frame it starts 15px after the nav and runs the full height of the nav column (736 at 800 high).
-- 319 wide, white, 1px `#DDE4EE` border, radius 12, padding 16, gap 12 between items, Shadow/m.
-- Title "Activity": 16/24 SemiBold, `#454C63`, 4px padding.
-- No close button. Events scroll inside the panel. Day headers come back (Uda adds them in Figma).
-
-### Event card
-- Card: white, 1px `#DDE4EE`, radius 8, padding 12 top/bottom, 8 left, 12 right; icon and text 12 apart. Width fills the panel (285).
-- Icon box 20px, glyph 16px (Font Awesome Solid), colour by type.
-- Sentence: 14/20 Regular `#454C63`; the person's name and "Order #N" in `#1B212C` (regular, not bold).
-- Time: 12/16 `#6A7389` ("2 min ago", "15 min ago", "1 h ago"). Text and time 4 apart; 8 when there is a quote or voice note.
-- Hover (Uda, 2 Dec 2026): background `#EEF2F8` (`background/neutral/hover-strong`) and a **gradient border**: the type colour at the top-left corner, fading into the normal `#DDE4EE` border along the top and left edges. No underline on the order name. The Figma code export flattens the gradient to a solid colour, so read the stroke's stops and angle in Figma when building. Uda is still exploring this look.
+## Event card (Figma 701:7378)
+- White, 1px `#DDE4EE`, radius 8, padding 12 / 12 / 12 / 8; icon and text 12 apart.
+- Icon 20px in the type colour (SVGs exported from Figma).
+- Sentence 14/20 `#454C63`; name and "Order #N" in `#1B212C` (regular). Time 12/16 `#6A7389`. Text and time 4 apart; 8 when there is a note, quote or voice note.
+- **Hover** (clickable events only): background `#EEF2F8` and a gradient border: the type colour at the top-left corner fading into `#DDE4EE` (Figma stroke: stop 0 type colour, stop 0.25 `#DDE4EE`; CSS `linear-gradient(140deg, colour 0, #DDE4EE 28px)` on the border box). No underline.
 
 | Type | Icon | Colour | Sentence | Extra |
 |---|---|---|---|---|
-| Sent | `rectangle-history` | brand `#3B74F5` | Bela_Titant sent slide 4 of Order #351164 | |
-| Sent with note | `rectangle-history` | brand `#3B74F5` | … sent slide 4 of Order #351164 with note | Note box: full width, `#F7F9FC`, 1px `#DDE4EE`, radius 8, padding 6/8, 14/20 `#454C63` |
-| Approved | `circle-check` (solid) | success `#12A45F` | You approved slide 4 of Order #351164 | |
-| Changes requested | `triangle-exclamation` | warning `#E09600` | Kevin_Titant requested changes on slide 4 of Order #351164 | |
-| Comment | `comment` | information `#7D4FE0` | Kevin_Titant commented on slide 4 of Order #351164 | Quote bubble (`#F7F9FC`, 1px `#DDE4EE`, radius 12 in Default and Hover, padding 6/8, text in curly quotes); meta row with the pin |
-| Voice note | `microphone` | information `#7D4FE0` | Kevin_Titant left a voice note on slide 4 of Order #351164 | Voice pill: 32 high, full radius, `#F7F9FC`, circle-play 24, brand waveform (2px bars, 2 apart), "00:30/02:00" Geist Mono 10px `#6A7389`; meta row with the pin |
+| Sent | `rectangle-history` | `#3B74F5` | Bela sent slide 4 of Order #351164 · "sent v2 of slide 4" · "sent an alternative of slide 1" | With a note: "… of Order #351164 with note" + note box (full width, `#F7F9FC`, radius 8, padding 6/8) |
+| Approved | `circle-check` (solid) | `#12A45F` | You approved slide 4 of Order #351164 (alternatives: "slide 1a") | |
+| Changes requested | `triangle-exclamation` | `#E09600` | Kevin requested changes on slide 4 of Order #351164 | |
+| Comment | `comment` | `#7D4FE0` | Kevin commented on slide 4 of Order #351164 | Quote bubble (radius 12 in every state); pin + dot + time |
+| Voice note | `microphone` | `#7D4FE0` | Kevin left a voice note on slide 4 of Order #351164 | Playable voice pill (32 high, `#F7F9FC`, circle-play, brand waveform, "00:30/02:00" Geist Mono 10px); pin + dot + time |
 
-- Meta row for comments and voice notes: pin number (16px, `#3B74F5`, white 12 Medium, sharp bottom-right corner like the review pins) · 4px dot · time; 4px extra space above.
-- "Sent to customer" is gone from the component (the feature was removed on 26 Nov).
+- Pin in the meta row: 16px `#3B74F5`, white 12 Medium, sharp bottom-right corner; only for comments with a pin.
+- Your own actions read "You".
 
-## Decided (Uda, 2 Dec 2026)
-- **Scope is the panel only.** The page behind it in 1440:66131 is only there to show where the panel sits; its nav states and content are not part of this design.
-- **No underline** on hover. The component description (written 23 Nov) still mentions one and should be updated in Figma.
-- **Hover border is a gradient** (see Event card); open to further exploration.
-- **Comment bubble radius 12** in Default and Hover. The Hover variant in Figma still has full radius.
-- **Activity icon uses Builder DS colours** like the other nav icons: `icon/neutral #5C6480` at rest, `icon/brand #3B74F5` when active. Figma still has raw `Greyscale/500 #6D7395`.
-- **Everyone on the dashboard sees it:** DMs, temporary DMs and designers (viewers). Designers get the Activity button next to Distribution.
-- **Closing:** click the Activity button again, or click outside the panel.
-- **Day headers** stay (Today, Yesterday, date). Uda adds them to the Figma design.
-- **No read / unread state**: no dot or badge on the Activity button.
+## Empty state (Figma 1440:66770)
+Illustration (sleeping calendar, `assets/activity-empty.svg`, exported from Figma) and "New activity will appear here" (14/20 `#6A7389`), centred, 20 apart, 40 extra at the bottom. On an earlier day the text is "No activity on this day" (not in Figma).
 
-- **Designers can't click events.** Designers have no review page (viewers: Distribution only), so for them events are not clickable and have no hover state. DMs and temporary DMs get the hover and open the slide.
-- **Pages:** Distribution and Assigned orders only (the review page has no side nav).
-- **Versions and alternatives** keep the code's wording in the new style: "sent v2 of slide 4", "sent an alternative of slide 1".
-- **Live updates:** while the panel is open, new events appear at the top.
-- **Today only**, with **Show more** when there are many. A way to move to other dates comes later (Uda).
-- **Always starts closed**; open or closed is not remembered.
+## Not in Figma (built, check)
+- **Show more** button: Builder DS Button Secondary S look (white, `#DDE4EE` border, 14 Medium).
+- **"No activity on this day"** for an empty earlier day.
+- Chevron hover (`#EEF2F8` behind, icon `#1B212C`) and disabled (`#C2CCDB`) states.
+- **Esc** closes the panel.
+- A voice note with written text shows the text as a quote under the pill.
 
-## Later / TBU
-- **Empty and loading states** (TBU, Uda). Until then: "Activity from designers and DMs shows up here." centred in the panel. With today only, this state shows often (mornings, quiet days), so it needs a design.
-- **How many events before Show more**: not set. Proposal: 20, then 20 more per click.
-- **Moving to other dates** (Uda designs it).
-- **More event types** (distribution assigned or changed, final file on Drive, temporary DM set): later.
+## Still open in Figma
+- Hover variant of the comment bubble still has full radius (built: 12).
+- The Activity icon in the side nav component still uses raw `Greyscale/500` (built: Builder DS colours).
+- The component description of 701:7378 still mentions an underline on hover.
 
-## References
-- Code: `renderActivity()`, `.bd-activity`, `.bd-act` in `slide-qa-marker/review-app.html`; side nav `sideNav()`, `.bd-nav`.
-- Figma: 701:7378, 1440:63800, 1440:66131 (file `DHcyMFzra5Wi7o18Uy6fW0`).
+## Later
+- More event types (distribution assigned or changed, final file on Drive, temporary DM set).
+- A date picker (the calendar icon isn't clickable yet).
+
+## Code and test
+- `review-app.html`: `#actBtn`, `#actPanel`, `ACT`, `actSet`, `actEvents`, `actCard`, `renderActivity`; styles `.ac-*`.
+- Mock: `/review?dist=1&act=1&actopen=1` (events today and yesterday), `&act=empty` (nothing today), `&viewer=1` (designer).
+- Figma: 1440:63800 (side nav), 1440:66675 (panel), 1440:66770 (empty), 701:7378 (events).
