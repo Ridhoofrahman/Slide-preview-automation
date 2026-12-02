@@ -380,6 +380,7 @@
   .dv-preview { margin: 0; font-size: 12px; line-height: 16px; color: #6A7389; overflow-wrap: anywhere; }
   .dv-preview:empty { display: none; }
   .dv-fonts { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .dv-fonts[hidden] { display: none; }
   .dv-fonts-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .dv-fonts-head { position: relative; display: flex; align-items: center; gap: 4px; }
   .dv-fonts-label { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; }
@@ -736,7 +737,7 @@
             <p class="dv-preview" id="dvPreview"></p>
           </div>
           <div class="dv-field"><label>Stage<select id="dvStage"></select></label></div>
-          <div class="dv-fonts">
+          <div class="dv-fonts" hidden>
             <div class="dv-fonts-main">
               <div class="dv-fonts-head"><span class="dv-fonts-label">Embedded fonts</span><button type="button" class="dv-info" id="dvInfo" aria-label="About embedded fonts" aria-describedby="dvTip"></button><span class="dv-tip" id="dvTip" role="tooltip">If the original file has embedded fonts, select it here. Slideshot will extract and add them to this file.</span></div>
               <p class="dv-fline" id="dvFontsLine" hidden></p>
@@ -854,7 +855,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.80";
+const APP_VERSION = "2.81";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2682,6 +2683,7 @@ function stageToDrive() {
    Drive: <order>/<stage>/<order>_<name>_<stage>.pptx, shared with everyone at 24Slides. The same stage again replaces it. */
 const STAGES = ["Sample Draft", "First Draft"].concat([...Array(10)].map((_, i) => "Revision " + (i + 1)));
 const DV = { order: null, busy: false, fonts: null, list: [], last: null, prev: null };
+const EMBED_FONTS = false;   // the "Embedded fonts" row of the Drive form (v2.54-v2.80)
 function deliverySaved() { try { const v = docStore.get("slideshot.delivery"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && /^\d+$/.test(String(o.order || "")) ? o : null; } catch (e) { return null; } }
 // public.is_dm() also counts an active temporary DM (sql/temp-dms.sql); the table check is the fallback
 async function isDm() {
@@ -2734,7 +2736,9 @@ async function enterDelivery(order) {
   $("dvInfo").innerHTML = CP_SVG.info;
   $("dvFontsBtn").onclick = () => { if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { DV.fonts = null; cmpPut("fonts:" + order, null); dvFontsShow(); } else $("dvFontsFile").click(); };
   $("dvFontsFile").onchange = () => dvFontsChoose($("dvFontsFile").files[0]);
-  DV.fonts = await cmpGet("fonts:" + order); dvFontsShow();
+  // Embedded fonts: off since v2.81. Compiling in the customer's file keeps its embedded fonts, also in the file uploaded to
+  // Drive (Uda, 2 Dec 2026: Anova deck, device without the font). The code stays, unused, until the starter flow is removed.
+  DV.fonts = EMBED_FONTS ? await cmpGet("fonts:" + order) : null; dvFontsShow();
   DV.prev = saved.previews && saved.previews.link ? saved.previews : null;
   if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx" });
   else dvShowForm();

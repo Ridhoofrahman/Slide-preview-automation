@@ -35,6 +35,7 @@
 - No starter download.
 - The Compile bar is DM-only and shows progress before every slide is approved.
 - The confirm screen uses stage-neutral copy (`{stage}`, per-designer ranges).
+- No **Embedded fonts** step in the Drive form (v2.81): the customer's file already carries its embedded fonts, also on Drive (Uda's test, 2 Dec 2026).
 - Bar label **Compile slides**; button **Continue to upload** (Uda, 2 Dec 2026).
 - Slide previews (Uda, 2 Dec 2026): every slide of the final file as JPG, in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg`, made automatically with Upload to Drive; re-uploading replaces them.
 - A slide counts for a stage when it was sent after the order's last Drive upload of an earlier stage.

@@ -21,6 +21,8 @@ Also in v2.77: on the customer's file, DMs don't see the "Order ID has already b
 
 The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same stage again replaces the file.
 
+**Embedded fonts (removed from the Drive form in v2.81):** compiling in the customer's file keeps the fonts that file embeds, also in the file uploaded to Drive. Uda checked it on 2 Dec 2026 with an Anova deck on a device without Anova: right in the open file and in the file downloaded from Drive, uploaded without the Embedded fonts step. The code (`readEmbeddedFonts`, `addFonts`) stays behind `EMBED_FONTS = false` until the old starter flow is removed. Fonts a designer uses that the customer's file doesn't embed are still not embedded.
+
 **Slide previews (v2.78, tester request 2 Dec 2026, agreed with Uda):** right after the final file is uploaded, every slide of the file becomes a JPG (1920 px wide) in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg` (numbers as PowerPoint shows them). Automatic with Upload to Drive and Replace file; same names are replaced, JPGs of slides that are gone go to the trash; the folder is shared with everyone at 24Slides. The done screen (Figma 1434:62940) shows two cards: **File link** (Copy link, Replace file) and **JPG link** (the Preview Slides folder, Copy link), or the error with Try again; the final file stays uploaded either way. Tested with mock data only.
 
 **Pilot problem this replaces:** a revision compile contained only the revised slides, customer edits on other slides were lost, and the button stayed enabled for an incomplete deck.
