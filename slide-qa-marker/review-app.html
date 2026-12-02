@@ -1215,11 +1215,12 @@
   .ac-empty p { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; text-align: center; }   /* text/caption */
   /* One event: icon + sentence, then note / quote / voice, then the time (pin first for comments and voice notes) */
   .ac-ev { --ac: #3B74F5; flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 12px 8px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; }
-  .ac-ev.k-approved { --ac: #12A45F; } .ac-ev.k-changes { --ac: #E09600; } .ac-ev.k-comment, .ac-ev.k-voice { --ac: #7D4FE0; }
-  /* Hover (Figma Hover variants): background/neutral/hover-strong and the border fading from the type colour at the top-left corner
-     into outline/soft/neutral at 25% of the Figma gradient (about 28px). Only events that open a slide (not for designers). */
+  .ac-ev.k-approved { --ac: #12A45F; } .ac-ev.k-changes { --ac: #E09600; --ac-line: #FFB800; } .ac-ev.k-comment, .ac-ev.k-voice { --ac: #7D4FE0; }
+  /* Hover (Figma 701:7378 Hover variants, updated 2026-12-02): stays white, Shadow/xxs (0 2 4 -4, #18274B 5%), and the border fading
+     from the type colour at the top-left corner into outline/soft/neutral at 25% of the Figma gradient (about 28px); changes requested
+     uses #FFB800 for the line. Only events that open a slide (not for designers). */
   .ac-ev.go { cursor: pointer; }
-  .ac-ev.go:hover { border-color: transparent; background: linear-gradient(#EEF2F8, #EEF2F8) padding-box, linear-gradient(140deg, var(--ac) 0, #DDE4EE 28px) border-box; }
+  .ac-ev.go:hover { border-color: transparent; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(140deg, var(--ac-line, var(--ac)) 0, #DDE4EE 28px) border-box; }
   .ac-ev .ic { flex: none; width: 20px; height: 20px; color: var(--ac); }
   .ac-ev .ic svg { width: 20px; height: 20px; display: block; }
   .ac-ev .tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }

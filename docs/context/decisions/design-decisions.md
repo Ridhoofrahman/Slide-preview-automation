@@ -53,7 +53,7 @@
 
 ## Activity
 - The design covers the panel only; the page behind it in Figma just shows where the panel sits.
-- Event hover: `#EEF2F8` background and a gradient border in the type colour from the top-left corner; no underline.
+- Event hover (updated 2 Dec 2026): white background, Shadow/xxs, and a gradient border in the type colour from the top-left corner (changes requested: `#FFB800`); no underline.
 - Comment bubble radius 12 in every state.
 - The Activity nav icon uses Builder DS icon colours, like the other nav buttons.
 - Everyone on the dashboard sees Activity: DMs, temporary DMs and designers.
