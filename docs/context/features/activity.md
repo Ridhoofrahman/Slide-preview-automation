@@ -4,9 +4,9 @@
 DMs need one place that shows what happened across their team's orders: who sent what, what was approved or sent back, and new comments. The old right-hand Activity column had been hidden since the order-card redesign (27 Nov 2026); it is replaced by this panel.
 
 ## How it works
-- **Activity button** at the bottom of the side nav (Font Awesome `list-timeline`), after a second dot divider (70% opacity). Builder DS icon colours like the other nav buttons: `icon/neutral #5C6480` at rest; open = `#EEF4FF`, `#3B74F5` border and icon.
+- **Activity button** at the bottom of the side nav (Font Awesome `list-timeline`: regular at rest, solid while open, like the page buttons), after a second dot divider (70% opacity). Builder DS icon colours like the other nav buttons: `icon/neutral #5C6480` at rest; open = `#EEF4FF`, `#3B74F5` border and icon.
 - **Panel** next to the side nav, **over** the page (it does not push the page aside): 400 wide, full height of the side nav (736 at 800 high), 15px after the nav, white, 1px `#DDE4EE`, radius 12, padding 16, gap 12, Shadow/m.
-- **Header:** "Activity" (16/24 SemiBold `#454C63`) on the left; on the right the **date row**: chevron left · calendar · "Today, 2 Dec 2026" (12/16 `#454C63`) · chevron right, 16px icons in `icon/neutral`, 4 apart.
+- **Header:** "Activity" (16/24 SemiBold `#454C63`) on the left; on the right the **date row** (Figma 1440:66662): chevron left (16) · calendar (20) · "Today, 2 Dec 2026" (14/20 Medium `#454C63`) · chevron right (16), icons in `icon/neutral`, 8 apart.
 - **One day per page.** Opens on today. The chevrons move a day: back up to 30 days (`RETENTION_DAYS`, nothing older is loaded), not past today. Labels: "Today, 2 Dec 2026", "Yesterday, 1 Dec 2026", "Mon, 30 Nov 2026".
 - **Events** newest first, 20 at a time, **Show more** at the end adds 20.
 - **Time:** today "2 min ago", "1 h ago"; other days the clock time ("14:05").
