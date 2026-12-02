@@ -15,6 +15,7 @@ DMs need one place that shows what happened across their team's orders: who sent
 - **Closes** on the Activity button or a click outside the panel (Esc too, for keyboard users). Opening a slide closes it. Always starts closed and on today; nothing is remembered.
 - **Live:** realtime reloads re-render the open panel (scroll position kept; a playing voice note keeps playing).
 - **No read / unread** state.
+- **Scrollbar** only while the cursor is over the panel (Uda, 2 Dec 2026); thin, `#C2CCDB` thumb. With a classic scrollbar (mouse, Windows) it sits in the panel's right padding so the cards keep 366px.
 - **Data:** built from what the dashboard already loaded (`S.shots`, `S.comments`), no extra query. Only orders on my board (`S.projects`).
 
 ## Event card (Figma 701:7378)

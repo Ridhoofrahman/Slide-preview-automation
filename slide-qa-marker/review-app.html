@@ -1201,6 +1201,15 @@
   .ac-chev:focus-visible, .ac-ev:focus-visible, .ac-more:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .ac-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .ac-list ol { display: contents; list-style: none; margin: 0; padding: 0; }
+  /* Scrollbar only while the cursor is over the panel (Uda, 2026-12-02); thin, divider/default thumb (Builder DS has no scrollbar).
+     Its space stays reserved, so nothing shifts when it appears. */
+  .ac-list { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .ac-panel:hover .ac-list, .ac-panel:focus-within .ac-list { scrollbar-color: #C2CCDB transparent; }
+  @supports not (scrollbar-color: auto) {   /* older Safari */
+    .ac-list::-webkit-scrollbar { width: 6px; }
+    .ac-list::-webkit-scrollbar-thumb { border-radius: 3px; background: transparent; }
+    .ac-panel:hover .ac-list::-webkit-scrollbar-thumb, .ac-panel:focus-within .ac-list::-webkit-scrollbar-thumb { background: #C2CCDB; }
+  }
   .ac-empty { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 40px; }
   .ac-empty img { width: 140px; height: 97px; display: block; }
   .ac-empty p { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; text-align: center; }   /* text/caption */
@@ -2515,6 +2524,8 @@ function renderActivity() {
     box.append(more);
   }
   box.scrollTop = top;
+  // A classic scrollbar (mouse, Windows) takes width: move it into the panel's right padding so the cards keep their Figma width
+  box.style.marginRight = ""; const gutter = box.offsetWidth - box.clientWidth; if (gutter > 0) box.style.marginRight = -Math.min(gutter, 12) + "px";
 }
 
 // ---- Assign slides (DM splits an order between designers)
