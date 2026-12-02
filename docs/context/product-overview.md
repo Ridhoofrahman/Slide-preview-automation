@@ -21,11 +21,13 @@
 2. The designer opens the deck, types the Order ID, and sends slides one by one (Mark ready).
 3. The DM reviews in the dashboard: comments, Approve / Request change.
 4. The designer uploads new versions where needed.
-5. All approved: the DM compiles in PowerPoint and saves to Google Drive.
+5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.76**:
+- Panel **v2.78**:
+  - slide previews as JPG on Drive (v2.78, 2 Dec): mock data only; needs the `drive-upload` redeploy;
+  - compile in the customer's file (v2.77, 2 Dec): built and tested with mock data only, waiting for a real PowerPoint test;
   - hyperlink check v2.75, live since 1 Dec;
   - Temporary DM, 1–2 Dec; SQL and the `drive-upload` redeploy still to be confirmed on live.
 - Designers can open the dashboard (Distribution, read-only).

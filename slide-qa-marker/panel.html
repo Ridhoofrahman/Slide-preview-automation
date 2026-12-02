@@ -306,8 +306,8 @@
   .cp-head { display: flex; flex-direction: column; padding: 12px 20px; background: #EEF2F8; }   /* elevation/sunken */
   .cp-kicker { margin: 0; font-size: 12px; line-height: 16px; color: #6A7389; }
   .cp-order { margin: 0; font-size: 20px; line-height: 32px; font-weight: 500; color: #1A1F2E; }
-  .cp-body { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 72px; }
-  .cp-flow { display: flex; flex-direction: column; gap: 16px; }
+  .cp-body { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 12px 20px 20px; background: #EEF2F8; }   /* elevation/sunken (Figma 1410:62419) */
+  .cp-flow { display: flex; flex-direction: column; gap: 20px; }
   .cp-flow[hidden], .dv[hidden], .dv-done[hidden] { display: none; }
   .cp-steps { display: flex; flex-direction: column; gap: 2px; }
   .cp-step { display: flex; gap: 10px; align-items: stretch; }
@@ -336,6 +336,25 @@
   .cp-secondary { border: 1px solid #DDE4EE; background: #FFFFFF; color: #454C63; box-shadow: var(--sh-xs); }
   .cp-secondary:hover { background: #F7F9FC; }   /* background/neutral/hover */
   .cp-primary:focus-visible, .cp-secondary:focus-visible, .cp-act:focus-visible, .dv-icobtn:focus-visible, .dv-info:focus-visible, .dv-small:focus-visible, .dv-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Compile into the customer's file (v2.77, Figma 1385:59954): bar "Compile slides" in the dock (DMs only) and on top of the compile view */
+  .cbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 33px; padding: 8px 20px; border: 0; border-top: 1px solid #DDE4EE; background: #F7F9FC; font: 400 12px/16px var(--font); color: #6A7389; cursor: pointer; text-align: left; }
+  .cbar[hidden] { display: none; }
+  .dock > .cbar { border-top: 0; }   /* the dock draws the line above it */
+  .cbar.top { border-bottom: 1px solid #DDE4EE; }
+  .cbar:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
+  .cbar-l { font-weight: 500; white-space: nowrap; }
+  .cbar-r { min-width: 0; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .cbar-r svg { width: 16px; height: 16px; flex: none; display: block; }
+  .cbar-r.ok { color: #0C7F49; font-weight: 500; }   /* text/color/success */
+  .cp-title { margin: 0; font: 500 16px/24px var(--font); color: #1B212C; }   /* text-base/Medium, text/title */
+  .cp-txt p.cp-strong { font-weight: 500; }
+  .cp-txt p.cp-sub { margin-top: 8px; color: #6A7389; }
+  .cp-rows { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .cp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+  .cp-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6A7389; }
+  .cp-row .vl { flex: none; max-width: 60%; text-align: right; color: #454C63; overflow-wrap: anywhere; }
+  .cp-btns { display: flex; flex-direction: column; gap: 12px; }
+  .cp-btns > button[hidden] { display: none; }
   /* Drive form (D1-D7, D10, D11) */
   .dv { display: flex; flex-direction: column; gap: 20px; }
   .dv-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
@@ -387,12 +406,21 @@
   @media (prefers-reduced-motion: reduce) { .dv-bar-track { animation-duration: 2s; } }
   /* Uploaded (D8-D10a) */
   .dv-done { display: flex; flex-direction: column; gap: 20px; }
+  .dv, .dv-done { margin-top: 8px; }   /* Drive form and done screen start 20px below the bar (compile steps 12px) */
   .dv-done-text { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
   .dv-done-text strong { font-weight: 500; }
-  .dv-banner { padding: 10px 12px; border: 1px solid #7ED9A8; border-radius: 8px; background: #E6F7EE; }   /* outline/soft/success, background/accent/soft/success */
-  .dv-banner a { font-size: 14px; line-height: 20px; color: #0C7F49; text-decoration: none; overflow-wrap: anywhere; }
-  .dv-banner a:hover { text-decoration: underline; text-underline-position: from-font; }
   .dv-row { display: flex; gap: 12px; align-items: center; }
+  /* Done screen links (Figma 1434:62940): "File link" and "JPG link" cards */
+  .dv-done > div.dv-card { padding: 10px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #F7F9FC; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }   /* outline/soft/neutral, background/accent/soft/neutral */
+  .dv-done > div.dv-card[hidden] { display: none; }
+  .dv-card-t { margin: 0; font: 500 14px/20px var(--font); color: #454C63; }
+  .dv-card a { font-size: 14px; line-height: 20px; color: #2557D4; text-decoration: none; overflow-wrap: anywhere; }   /* text/color/brand */
+  .dv-card a:hover { text-decoration: underline; text-underline-position: from-font; }
+  .dv-card a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .dv-card .dv-row[hidden] { display: none; }
+  .dv-prev-msg { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: #6A7389; overflow-wrap: anywhere; }
+  .dv-prev-msg svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+  .dv-prev-msg.err { color: #D62020; }   /* text/color/danger */
   .dv-small { height: 32px; padding: 6px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: var(--sh-xs); font: 500 14px/20px var(--font); color: #454C63; cursor: pointer; }
   .dv-small:hover { background: #F7F9FC; }
   .dv-ghost { height: 32px; padding: 0; border: 0; background: none; font: 500 14px/20px var(--font); color: #454C63; cursor: pointer; }
@@ -685,11 +713,13 @@
     <footer class="foot og-foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
   </section>
   <section id="compileView" class="compile-gate" hidden aria-labelledby="cpOrder">
-    <header class="cp-head"><p class="cp-kicker">Compile order</p><h1 class="cp-order" id="cpOrder"></h1></header>
+    <header class="cp-head"><p class="cp-kicker">Order ID</p><h1 class="cp-order" id="cpOrder"></h1></header>
+    <button type="button" class="cbar top" id="cpBar" aria-expanded="true" hidden><span class="cbar-l">Compile slides</span><span class="cbar-r"></span></button>
     <div class="cp-body">
       <div class="cp-flow" id="cpFlow">
+        <h2 class="cp-title" id="cpTitle" hidden></h2>
         <div class="cp-steps" id="cpSteps" role="status" aria-live="polite"></div>
-        <button id="cpBtn" type="button" hidden></button>
+        <div class="cp-btns"><button id="cpBtn" type="button" hidden></button><button id="cpBtn2" type="button" class="cp-secondary" hidden></button></div>
       </div>
       <div class="dv" id="dv" hidden>
         <h2 class="dv-title">Get it ready for Google Drive</h2>
@@ -718,10 +748,13 @@
       <div class="dv-done" id="dvDone" hidden>
         <h2 class="dv-title" id="dvDoneTitle" tabindex="-1">🎉 All done!</h2>
         <p class="dv-done-text" id="dvDoneText"></p>
-        <div class="dv-banner"><a id="dvLink" target="_blank" rel="noopener"></a></div>
-        <div class="dv-row"><button id="dvCopy" class="dv-small" type="button">Copy link</button><button id="dvReplace" class="dv-ghost" type="button">Replace file</button></div>
+        <div class="dv-card"><p class="dv-card-t">File link</p><a id="dvLink" target="_blank" rel="noopener"></a>
+          <div class="dv-row"><button id="dvCopy" class="dv-small" type="button">Copy link</button><button id="dvReplace" class="dv-ghost" type="button">Replace file</button></div></div>
+        <div class="dv-card" id="dvPrev" hidden><p class="dv-card-t">JPG link</p><div id="dvPrevBody" role="status" aria-live="polite"></div>
+          <div class="dv-row" id="dvPrevRow" hidden><button id="dvPrevBtn" class="dv-small" type="button"></button></div></div>
       </div>
     </div>
+    <footer class="foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
     <div class="dv-bar" id="dvBar" hidden><div class="dv-bar-row"><span id="dvBarText"></span><span id="dvBarPct"></span></div><div class="dv-bar-track" role="progressbar" aria-label="Upload progress"></div></div>
   </section>
   <section id="appView" hidden>
@@ -800,6 +833,7 @@
         <button class="summary-toggle" id="summaryToggle" aria-expanded="false" aria-controls="summaryGrid"><span id="summaryText"></span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="summary-grid" id="summaryGrid" hidden></div>
       </section>
+      <button type="button" class="cbar" id="cbar" aria-expanded="false" hidden><span class="cbar-l">Compile slides</span><span class="cbar-r" id="cbarR" role="status"></span></button>
       <section class="cmp" id="cmp" hidden aria-label="Compare with original">
         <div class="cmp-head"><button type="button" class="cmp-toggle" id="cmpToggle"><span class="cmp-title">Compare original</span><span class="cmp-file" id="cmpFileName"></span></button><button type="button" class="cmp-icon" id="cmpIcon"></button></div>
         <div class="cmp-progress" id="cmpProgress" role="progressbar" aria-label="Checking the slide" hidden></div>
@@ -814,7 +848,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.76";
+const APP_VERSION = "2.78";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -895,14 +929,21 @@ async function slideExport(id) {
 // "Number slides from" (Design > Slide Size): PowerPoint shows slide 1 of the file as this number, and so do the DM's
 // positions. Office.js has no property for it, but a one-slide export keeps presentation.xml's firstSlideNum (checked on
 // Mac and Windows, also before saving). Absent = 1. Any failure leaves the number as it was (1 = before v2.66) silently.
-async function firstNumFrom(b64) {
+// presentation.xml of an exported .pptx: first slide number and slide size (EMU), or null
+async function presInfo(b64) {
   try {
     if (!b64) return null;
     if (!window.JSZip) await needJSZip();
     const z = await window.JSZip.loadAsync(b64, { base64: true }), f = z.file("ppt/presentation.xml"); if (!f) return null;
-    const m = (await f.async("string")).match(/\sfirstSlideNum="(\d+)"/);
-    const v = m ? +m[1] : 1; return v >= 1 && v < 10000 ? v : null;
+    const x = await f.async("string"), m = x.match(/\sfirstSlideNum="(\d+)"/), sz = x.match(/<p:sldSz\b[^>]*\bcx="(\d+)"[^>]*\bcy="(\d+)"/);
+    const v = m ? +m[1] : 1;
+    return { first: v >= 1 && v < 10000 ? v : null, cx: sz ? +sz[1] : 0, cy: sz ? +sz[2] : 0 };
   } catch (e) { return null; }
+}
+async function firstNumFrom(b64) {
+  const p = await presInfo(b64); if (!p) return null;
+  if (p.cx) S.fileSz = { cx: p.cx, cy: p.cy };   // the open file's slide size, for the compile check
+  return p.first;
 }
 // Once per file open, in the background: export one slide and read its number. Never blocks; gives up after 15 s.
 async function readFirstNum() {
@@ -1196,7 +1237,8 @@ function render() {
   $("notMine").hidden = true;
   const iAmAssigned = S.assignLoaded && (S.mySlides || []).length > 0;
   const isWorking = docStore.get("slideqa.workfile") === orderKey();
-  const idClash = clash && !iAmAssigned;   // genuinely a different deck (handled at the order step for assigned designers)
+  // genuinely a different deck (handled at the order step for assigned designers). Not for DMs: they open the customer's file to compile (v2.77)
+  const idClash = clash && !iAmAssigned && !S.isDM;
   $("idError").hidden = !idClash;
   if (idClash) {
     btn.hidden = true; upd.hidden = true; cancel.hidden = true;
@@ -1215,10 +1257,11 @@ function render() {
   $("actions").hidden = btn.hidden && upd.hidden && cancel.hidden && !$("msg").textContent;
   // Compare with original: on my slides; switching slides collapses the bar (the original stays connected)
   // Only before sending (new slide, or preparing the next version); once sent, the bar is hidden
-  const cmpShow = !!cur && (mine || !!alt) && !idClash && (v.mode === "notsent" || v.mode === "update");
+  const cmpShow = !!cur && (mine || !!alt) && !idClash && !S.isDM && (v.mode === "notsent" || v.mode === "update");   // not for DMs (Uda, 2026-12-02)
   if (CMP.open && cur && CMP.slideId !== cur.id) cmpCollapse();
   renderCmp(cmpShow);
   renderFile();
+  renderCbar();
 
   // Feedback on the sent version
   const fb = $("feedback"), list = $("comments");
@@ -1954,8 +1997,8 @@ async function enterApp(user, team) {
   $("loginView").hidden = true;
   const comp = await detectCompile();   // a starter file from the dashboard's "Compile order"
   if (comp) { enterCompile(comp); return; }
-  const dvSaved = deliverySaved();   // a compiled file opened again: straight to its Drive upload (DMs)
-  if (dvSaved && await isDm()) { enterCompile({ order: dvSaved.order, starterId: null, delivery: true }); return; }
+  const dvSaved = deliverySaved();   // a compiled starter opened again: straight to its Drive upload (DMs). Customer files compiled in place (v2.77) open the app.
+  if (dvSaved && !compiledMark() && await isDm()) { enterCompile({ order: dvSaved.order, starterId: null, delivery: true }); return; }
   if (!docStore.get("slideqa.orderSet")) await askOrder();
   doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
   $("idBack").onclick = forgetOrder;
@@ -1963,6 +2006,7 @@ async function enterApp(user, team) {
     Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, debounce(refreshDeck, 250));
     S.handlerAdded = true;
   }
+  S.isDM = await isDm();   // DMs and active temporary DMs: compile bar, no clash banner, no Compare (v2.77)
   await refreshDeck();
   readFirstNum();   // background; re-maps and re-renders if the file doesn't start at slide 1
   try { await loadReviews(); } catch (e) { say($("msg"), "Couldn't load review status: " + e.message, "err"); }
@@ -1972,6 +2016,7 @@ async function enterApp(user, team) {
   applyWorkingMap();
   render();
   subscribe();
+  if (S.isDM) { cbarLoad(); setInterval(() => { if (!document.hidden && !CB.busy && $("compileView").hidden) cbarLoad(); }, 30000); }
   setInterval(() => { if (!document.hidden) refreshReviewsSoon(); }, 20000);
   // Keep the live preview fresh while a new version is being prepared
   setInterval(() => { const c = currentSlide(); if (!document.hidden && c && viewFor(c).mode === "update" && !S.busy) renderThumb(); }, 5000);
@@ -2240,7 +2285,7 @@ const CP_SVG = {"slide":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" f
   "spinner":"<svg class=\"cp-spin\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><mask id=\"cpSpinMask\" style=\"mask-type:alpha\" maskUnits=\"userSpaceOnUse\" x=\"3\" y=\"3\" width=\"14\" height=\"14\"><path d=\"M10 3.39453C13.6277 3.39453 16.5684 6.35181 16.5684 10C16.5684 13.6482 13.6277 16.6055 10 16.6055C6.37225 16.6055 3.43164 13.6482 3.43164 10C3.43164 6.35181 6.37225 3.39453 10 3.39453ZM10 6.08496C7.84965 6.08496 6.10645 7.83753 6.10645 10C6.10645 12.1625 7.84965 13.915 10 13.915C12.1504 13.915 13.8936 12.1625 13.8936 10C13.8936 7.83753 12.1504 6.08496 10 6.08496Z\" fill=\"#CB202D\"/></mask><g mask=\"url(#cpSpinMask)\"><g clip-path=\"url(#cpSpinClip)\"><g transform=\"matrix(0 0.00732394 -0.00728291 0 9.99971 9.99997)\"><foreignObject x=\"-1137.31\" y=\"-1137.31\" width=\"2274.62\" height=\"2274.62\"><div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"background:conic-gradient(from 90deg,rgba(255,255,255,1) 0deg,rgba(255,255,255,0) 360deg);height:100%;width:100%\"></div></foreignObject></g></g><ellipse cx=\"10.0068\" cy=\"15.2605\" rx=\"1.35154\" ry=\"1.35915\" fill=\"white\"/></g><defs><clipPath id=\"cpSpinClip\"><rect x=\"2.7168\" y=\"2.67603\" width=\"14.5658\" height=\"14.6479\"/></clipPath></defs></svg>"};
 const CP_STEP1 = { icon: "slide", text: "All approved slides will go into this file" };
 // Figma 784:2369 C1-C8: a short timeline of steps; the last one shows the current state
-function cpShow(steps, problems, btn) {
+function cpShow(steps, problems, btn, btn2) {
   const box = $("cpSteps"); box.innerHTML = "";
   steps.forEach((st, i) => {
     const last = i === steps.length - 1, row = document.createElement("div");
@@ -2251,7 +2296,13 @@ function cpShow(steps, problems, btn) {
     rail.append(ico);
     if (!last) { const l = document.createElement("span"); l.className = "cp-line"; rail.append(l); }
     const txt = document.createElement("div"); txt.className = "cp-txt";
-    const p = document.createElement("p"); p.textContent = st.text; txt.append(p);
+    const p = document.createElement("p"); p.textContent = st.text; if (st.strong) p.className = "cp-strong"; txt.append(p);
+    if (st.rows && st.rows.length) {
+      const rows = document.createElement("div"); rows.className = "cp-rows";
+      st.rows.forEach(([nm, vl]) => { const r = document.createElement("div"); r.className = "cp-row"; const a = document.createElement("span"); a.className = "nm"; a.textContent = nm; a.title = nm; const b = document.createElement("span"); b.className = "vl"; b.textContent = vl; r.append(a, b); rows.append(r); });
+      txt.append(rows);
+    }
+    (st.subs || []).forEach((t) => { const q = document.createElement("p"); q.className = "cp-sub"; q.textContent = t; txt.append(q); });
     if (st.action) { const b = document.createElement("button"); b.type = "button"; b.className = "cp-act"; b.textContent = st.action.label; b.onclick = st.action.fn; txt.append(b); }
     row.append(rail, txt); box.append(row);
   });
@@ -2263,6 +2314,8 @@ function cpShow(steps, problems, btn) {
   }
   const b = $("cpBtn"); b.hidden = !btn;
   if (btn) { b.className = btn.secondary ? "cp-secondary" : "cp-primary"; b.textContent = btn.label; b.onclick = btn.fn; b.disabled = false; }
+  const b2 = $("cpBtn2"); b2.hidden = !btn2;
+  if (btn2) { b2.textContent = btn2.label; b2.onclick = btn2.fn; }
 }
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 function cpCount(items) {
@@ -2272,7 +2325,9 @@ function cpCount(items) {
 async function enterCompile(comp) {
   CP.order = comp.order; CP.starterId = comp.starterId; CP.done = 0; CP.lastId = comp.starterId;
   doneLoading(); $("orderView").hidden = true; $("appView").hidden = true; $("compileView").hidden = false;
-  $("cpOrder").textContent = "#" + CP.order;
+  $("cpOrder").textContent = "#" + CP.order; $("cpBar").hidden = true; $("cpTitle").hidden = true;
+  document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = displayName(S.user); });
+  document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = S.myTeam || ""; });
   $("cpFlow").hidden = false; $("dv").hidden = true; $("dvDone").hidden = true;
   showDashboardLink(S.user);
   cpShow([CP_STEP1, { icon: "loader", spin: true, text: "Checking the slides…" }]);
@@ -2358,12 +2413,243 @@ async function runCompile() {
   } finally { CP.busy = false; }
 }
 
+/* ---------- Compile into the customer's file (v2.77, Figma 1385:59954) ----------
+   One flow for every stage. The DM opens the customer's latest file (the original for a First Draft, the customer's returned
+   file for a revision) and clicks the "Compile slides" bar. Slideshot replaces only the positions assigned in the current
+   stage with their latest approved version (bucket slide-files); every other slide stays as it is. Alternatives go at the
+   end. Position N = slide N of the file ("Number slides from" counted). The file remembers it was compiled (document
+   setting slideshot.compiled = {order, stage, at, alts}); compiling again first removes the alternatives it added. */
+const CB = { plan: null, err: false, loaded: false, busy: false, done: 0, targets: null, altIds: null, ids: [], cache: {}, again: false };
+const CB_SVG = {
+  rotate: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 1.6)" d="M0.825 6.025C0.8 6.25 0.6 6.425 0.4 6.4C0.175 6.375 0 6.2 0.025 5.975C0.125 4.475 0.725 3.025 1.875 1.875C3.125 0.625 4.775 0 6.4 0C8.175 0 9.85 0.725 11.075 2.025L12 3V0.4C12 0.175 12.175 0 12.4 0C12.625 0 12.8 0.175 12.8 0.4V4C12.8 4.225 12.625 4.4 12.4 4.4H8.8C8.575 4.4 8.4 4.225 8.4 4C8.4 3.775 8.575 3.6 8.8 3.6H11.475L10.5 2.575C9.425 1.45 7.950 0.8 6.4 0.8C4.975 0.8 3.525 1.35 2.45 2.45C1.45 3.45 0.9 4.725 0.825 6.025ZM12 6.775C12 6.55 12.2 6.375 12.425 6.4C12.625 6.425 12.8 6.6 12.775 6.825C12.675 8.325 12.075 9.775 10.925 10.925C9.675 12.175 8.05 12.8 6.4 12.8C4.625 12.8 2.95 12.075 1.725 10.775L0.8 9.8V12.4C0.8 12.625 0.625 12.8 0.4 12.8C0.175 12.8 0 12.625 0 12.4V8.8C0 8.575 0.175 8.4 0.4 8.4H4C4.225 8.4 4.4 8.575 4.4 8.8C4.4 9.025 4.225 9.2 4 9.2H1.325L2.3 10.225C3.375 11.375 4.85 12 6.4 12C7.825 12 9.275 11.45 10.35 10.35C11.35 9.375 11.9 8.075 12 6.775Z" fill="#5C6480"/></svg>',
+  tree: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 3.2)" d="M4 0.8H1.2C0.975 0.8 0.8 0.975 0.8 1.2V3C0.8 3.225 0.975 3.4 1.2 3.4H4C4.225 3.4 4.4 3.225 4.4 3V1.2C4.4 0.975 4.225 0.8 4 0.8ZM1.2 0H4C4.675 0 5.2 0.55 5.2 1.2V3C5.2 3.675 4.675 4.2 4 4.2H1.2C0.55 4.2 0 3.675 0 3V1.2C0 0.55 0.55 0 1.2 0ZM4 6.2H1.2C0.975 6.2 0.8 6.375 0.8 6.6V8.4C0.8 8.625 0.975 8.8 1.2 8.8H4C4.225 8.8 4.4 8.625 4.4 8.4V6.6C4.4 6.375 4.225 6.2 4 6.2ZM1.2 5.4H4C4.675 5.4 5.2 5.950 5.2 6.6V8.4C5.2 9.075 4.675 9.6 4 9.6H1.2C0.55 9.6 0 9.075 0 8.4V6.6C0 5.95 0.55 5.4 1.2 5.4ZM7.4 0.8C7.3 0.8 7.2 0.9 7.2 1V1.4C7.2 1.5 7.3 1.6 7.4 1.6H11.8C11.9 1.6 12 1.5 12 1.4V1C12 0.9 11.9 0.8 11.8 0.8H7.4ZM6.4 1C6.4 0.45 6.85 0 7.4 0H11.8C12.35 0 12.8 0.45 12.8 1V1.4C12.8 1.95 12.35 2.4 11.8 2.4H7.4C6.85 2.4 6.4 1.95 6.4 1.4V1ZM11.8 4.4H7.4C7.3 4.4 7.2 4.5 7.2 4.6V5C7.2 5.1 7.3 5.2 7.4 5.2H11.8C11.9 5.2 12 5.1 12 5V4.6C12 4.5 11.9 4.4 11.8 4.4ZM7.4 3.6H11.8C12.35 3.6 12.8 4.05 12.8 4.6V5C12.8 5.55 12.35 6 11.8 6H7.4C6.85 6 6.4 5.55 6.4 5V4.6C6.4 4.05 6.85 3.6 7.4 3.6ZM7.4 8C7.3 8 7.2 8.1 7.2 8.2V8.6C7.2 8.7 7.3 8.8 7.4 8.8H11.8C11.9 8.8 12 8.7 12 8.6V8.2C12 8.1 11.9 8 11.8 8H7.4ZM6.4 8.2C6.4 7.65 6.85 7.2 7.4 7.2H11.8C12.35 7.2 12.8 7.65 12.8 8.2V8.6C12.8 9.15 12.35 9.6 11.8 9.6H7.4C6.85 9.6 6.4 9.15 6.4 8.6V8.2Z" fill="#5C6480"/></svg>',
+  arrow: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 3.205)" d="M12.6688 5.06003L8.27096 9.45788C8.12103 9.6328 7.87116 9.6328 7.72123 9.45788C7.5713 9.30795 7.5713 9.05808 7.72123 8.90815L11.4194 5.18497H0.399805C0.174915 5.18497 0 5.01005 0 4.78516C0 4.56027 0.174915 4.38536 0.399805 4.38536H11.4194L7.72123 0.662177C7.5713 0.51225 7.5713 0.262372 7.72123 0.112445C7.87116 -0.0374817 8.12103 -0.0374817 8.27096 0.112445L12.6688 4.5103C12.8437 4.66022 12.8437 4.9101 12.6688 5.06003Z" fill="#12A45F"/></svg>',
+  chevup: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M13.1335 11.0382C13.3492 11.2539 13.6989 11.2539 13.9146 11.0382C14.1303 10.8224 14.1303 10.4728 13.9146 10.257L8.78113 5.12356C8.34969 4.69216 7.65031 4.69216 7.21887 5.12356L2.0854 10.257C1.86968 10.4728 1.86968 10.8224 2.0854 11.0382C2.30113 11.2539 2.65081 11.2539 2.86654 11.0382L8 5.90469L13.1335 11.0382Z" fill="#5C6480"/></svg>'
+};
+Object.assign(CP_SVG, { rotate: CB_SVG.rotate, tree: CB_SVG.tree });
+function compiledMark() { try { const v = docStore.get("slideshot.compiled"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && o.order ? o : null; } catch (e) { return null; } }
+const fmtWhen = (at) => { try { return new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return ""; } };
+const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); return f(z.cx) + " × " + f(z.cy) + " in"; };
+// What the current stage needs: its assigned positions, the latest sent slide for each, its alternatives, and what blocks compiling
+async function stagePlan(order) {
+  const [sh, fi, as, dl] = await Promise.all([
+    S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project").ilike("project", "%" + order + "%").limit(3000),
+    S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
+    S.sb.from("slide_assignments").select("*").ilike("order_key", "%" + order + "%"),
+    S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order)]);
+  if (sh.error) throw sh.error;
+  if (as.error) throw as.error;
+  const rows = currentStageRows((as.data || []).filter((a) => orderId(a.order_key) === order));
+  const stage = (rows.find((a) => a.stage) || {}).stage || "First Draft", si = stageIndex(stage);
+  // A slide counts for this stage when it was sent after the order's last Drive upload of an earlier stage (none: every slide counts)
+  const since = ((dl && !dl.error && dl.data) || []).filter((d) => { const i = stageIndex(d.stage); return i >= 0 && i < si; }).map((d) => String(d.uploaded_at || "")).sort().pop() || "";
+  const fresh = (r) => !since || String(r.created_at) > since;
+  const latest = {}, first = {};
+  (sh.data || []).filter((r) => orderId(r.project) === order).forEach((r) => { const k = r.file_key + "|" + r.slide_id;
+    if (!latest[k] || r.version > latest[k].version) latest[k] = r;
+    if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
+  const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
+  const all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
+  const owner = {}; rows.forEach((a) => (a.slides || []).forEach((n) => { owner[n] = a; }));
+  const positions = Object.keys(owner).map(Number).sort((a, b) => a - b);
+  const problems = [], items = [];
+  const check = (r) => {
+    if (r.status !== "approved") problems.push("Slide " + r.label + " (" + r.designer + ") " + (STATUS_TEXT[r.status] || "is " + r.status) + ".");
+    else if (!r.file) problems.push("Slide " + r.label + " (" + r.designer + ") isn't saved for compile. Ask them to open it in Slideshot and click Retry.");
+    else if (r.file.version < r.version) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file is v" + r.file.version + ", the approved slide is v" + r.version + ". Ask them to open it in Slideshot and click Retry.");
+  };
+  positions.forEach((n) => {
+    const a = owner[n], c = all.filter((r) => !r.alternative_of && r.slide_number === n && fresh(r)).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+    if (!c.length) { problems.push("Slide " + n + " (" + a.assignee_name + ") isn't sent yet" + (since ? " for " + stage : "") + "."); items.push({ n, a, r: null }); return; }
+    if (c.length > 1) problems.push("Slide " + n + " was sent twice (" + c.map((r) => r.designer).join(", ") + "). Delete one on the dashboard.");
+    c[0].label = String(n); items.push({ n, a, r: c[0] }); check(c[0]);
+  });
+  // Alternatives of this stage's slides: labels 1a, 1b… in order of first send (as on the dashboard)
+  const altAll = all.filter((r) => r.alternative_of).sort((x, y) => x.alternative_of - y.alternative_of || x.first.localeCompare(y.first));
+  const cnt = {}; altAll.forEach((r) => { const k = (cnt[r.alternative_of] = (cnt[r.alternative_of] || 0) + 1); r.label = r.alternative_of + String.fromCharCode(96 + Math.min(26, k)); });
+  const alts = altAll.filter((r) => owner[r.alternative_of] && fresh(r));
+  alts.forEach(check);
+  const ok = (r) => !!r && r.status === "approved";
+  // One row per designer, in order of their first slide: "1–4", "5, 12, 5a"
+  const lo = (a) => Math.min(...((a.slides || []).length ? a.slides : [1e9]));
+  const people = rows.filter((a) => (a.slides || []).length).sort((x, y) => lo(x) - lo(y)).map((a) =>
+    [a.assignee_name + (a.assignee_team ? "_" + a.assignee_team : ""), [rangesText(a.slides.slice().sort((x, y) => x - y))].concat(alts.filter((r) => r.designer_id === a.assignee_id).map((r) => r.label)).join(", ")]);
+  return { order, stage, since, positions, items, alts, people, problems: [...new Set(problems)],
+    approved: items.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + alts.length, maxPos: positions.length ? positions[positions.length - 1] : 0 };
+}
+// The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
+async function cbarLoad() {
+  if (!S.isDM || CB.busy) return;
+  const order = orderKey();
+  if (!/^\d+$/.test(order)) { CB.plan = null; CB.loaded = true; renderCbar(); return; }
+  try { CB.plan = await stagePlan(order); CB.err = false; } catch (e) { CB.err = true; console.warn("Slideshot compile bar:", e); }
+  CB.loaded = true; renderCbar();
+}
+function renderCbar() {
+  const b = $("cbar"); if (!b) return;
+  const p = CB.plan, show = !!S.isDM && (!CB.loaded || CB.err || !!(p && p.total));
+  b.hidden = !show; if (!show) return;
+  let icon = "", text, ok = false;
+  const mk = compiledMark();
+  if (!CB.loaded) { icon = CP_SVG.loader.replace("<svg ", '<svg class="cp-spin" '); text = "Loading slides…"; }
+  else if (!p) text = "Couldn't load the slides";
+  else if (mk && mk.order === p.order && mk.stage === p.stage) { icon = CP_SVG.done; text = "Compiled"; ok = true; }
+  else if (!p.problems.length) { icon = CB_SVG.arrow; text = "Ready to compile"; ok = true; }
+  else text = p.approved + "/" + p.total + " slides approved";
+  const r = $("cbarR"); r.className = "cbar-r" + (ok ? " ok" : ""); r.innerHTML = icon;
+  const sp = document.createElement("span"); sp.textContent = text; r.append(sp);
+  b.onclick = openStageCompile;
+}
+function openStageCompile() {
+  $("appView").hidden = true; $("compileView").hidden = false;
+  $("cpOrder").textContent = "#" + orderKey();
+  const bar = $("cpBar"); bar.hidden = false; bar.querySelector(".cbar-r").innerHTML = CB_SVG.chevup; bar.onclick = closeStageCompile;
+  $("cpFlow").hidden = false; $("dv").hidden = true; $("dvDone").hidden = true;
+  window.scrollTo(0, 0); CB.again = false;
+  stageCheck();
+}
+function closeStageCompile() {
+  if (CB.busy || DV.busy) return;   // not in the middle of replacing or uploading
+  $("compileView").hidden = true; $("appView").hidden = false;
+  refreshDeck(); renderCbar(); cbarLoad();
+  try { $("cbar").focus({ preventScroll: true }); } catch (e) {}
+}
+async function deckIds() {
+  let ids = [];
+  await PowerPoint.run(async (ctx) => { const sl = ctx.presentation.slides; sl.load("items/id"); await ctx.sync(); ids = sl.items.map((x) => x.id); });
+  return ids;
+}
+// One saved slide file as base64; keeps only the last one (the size check's download is reused for the first slide)
+async function fileB64(path, label) {
+  if (CB.cache[path]) return CB.cache[path];
+  const dl = await S.sb.storage.from("slide-files").download(path);
+  if (dl.error) throw new Error("couldn't download slide " + label + " (" + (dl.error.message || dl.error) + ")");
+  const b = await blobToB64(dl.data); CB.cache = { [path]: b }; return b;
+}
+// Same slide size, or PowerPoint resizes every inserted slide (white titles turned black on a 20 × 11.25 in deck, 2026-11-24)
+async function sizeProblem(p) {
+  try {
+    if (!S.fileSz && CB.ids[0]) await firstNumFrom(await Promise.race([slideExport(CB.ids[0]), new Promise((r) => setTimeout(() => r(null), 15000))]));
+    const it = p.items.find((i) => i.r && i.r.file) || (p.alts[0] ? { r: p.alts[0] } : null);
+    if (!it || !S.fileSz) return "";
+    const q = await presInfo(await fileB64(it.r.file.storage_path, it.r.label));
+    if (!q || !q.cx || (Math.abs(q.cx - S.fileSz.cx) < 9144 && Math.abs(q.cy - S.fileSz.cy) < 9144)) return "";
+    return "This file's slides are " + inchesText(S.fileSz) + ", the approved slides " + inchesText(q) + ". PowerPoint would resize them. Open the customer's latest file, then try again.";
+  } catch (e) { return ""; }
+}
+const SG1 = { icon: "history", text: "Approved slides will go into this file" };
+function sg2(p) {
+  const other = Math.max(0, CB.ids.length - p.positions.length);
+  return { icon: "rotate", text: "Slides on this file will be replaced with the approved slides", subs: other ? ["The other " + (other === 1 ? "slide stays as it is." : other + " slides stay as they are.")] : [] };
+}
+const sg3 = (p) => ({ icon: "tree", text: "Approved slides", strong: true, rows: p.people, subs: p.alts.length ? ["+" + plural(p.alts.length, "alternative slide") + " at the end"] : [] });
+async function stageCheck() {
+  const t = $("cpTitle"); t.hidden = false; t.textContent = "Compile " + ((CB.plan && CB.plan.stage) || "slides");
+  cpShow([SG1, { icon: "loader", spin: true, text: "Checking the slides…" }]);
+  const again = { label: "Check again", fn: stageCheck };
+  let p;
+  try { p = CB.plan = await stagePlan(orderKey()); CB.err = false; CB.loaded = true; CB.ids = await deckIds(); }
+  catch (e) { cpShow([SG1, { icon: "triangle", kind: "err", text: "Couldn't load this order: " + (e.message || e) + ".", action: again }]); return; }
+  t.textContent = "Compile " + p.stage;
+  if (!p.total) { cpShow([SG1, { icon: "triangle", kind: "err", text: "No slides are assigned for " + p.stage + " yet.", action: again }]); return; }
+  if (p.problems.length) { cpShow([SG1, { icon: "triangle", kind: "err", text: "Not ready yet. Every slide must be approved and saved for compile.", action: again }], p.problems); return; }
+  // The open file must be the whole deck: position N = slide N of this file
+  const first = S.firstNum || 1, last = first + CB.ids.length - 1;
+  if (p.positions.length && p.maxPos > last) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file has " + plural(CB.ids.length, "slide") + ", but " + p.stage + " goes up to slide " + p.maxPos + ". Open the customer's latest file, then try again.", action: again }]); return; }
+  if (p.positions.length && p.positions[0] < first) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file starts at slide " + first + ", but " + p.stage + " includes slide " + p.positions[0] + ". Open the customer's latest file, then try again.", action: again }]); return; }
+  const sz = await sizeProblem(p);
+  if (sz) { cpShow([SG1, { icon: "triangle", kind: "err", text: sz, action: again }]); return; }
+  const mk = compiledMark();
+  if (mk && mk.order === p.order && mk.stage === p.stage && !CB.again) {
+    cpShow([SG1, sg2(p), sg3(p), { icon: "done", text: "This file was compiled for " + p.stage + (mk.at ? " on " + fmtWhen(mk.at) : "") + "." }], null,
+      { label: "Continue to upload", fn: stageToDrive }, { label: "Replace again", fn: () => { CB.again = true; stageConfirm(); } });
+    return;
+  }
+  stageConfirm();
+}
+function stageConfirm() {
+  const p = CB.plan, n = p.positions.length;
+  CB.done = 0; CB.targets = null;
+  cpShow([SG1, sg2(p), sg3(p)], null, { label: n ? "Replace " + plural(n, "slide") : "Add " + plural(p.alts.length, "slide"), fn: runStage });
+}
+// Insert the approved slide right after the old one, then delete the old one. Checks the count so nothing else is deleted.
+async function replaceSlide(oldId, b64) {
+  await PowerPoint.run(async (ctx) => {
+    const sl = ctx.presentation.slides; sl.load("items/id"); await ctx.sync();
+    const before = sl.items.map((x) => x.id);
+    if (!before.includes(oldId)) throw new Error("a slide of this file was removed while compiling; check the file, then try again");
+    ctx.presentation.insertSlidesFromBase64(b64, { formatting: "KeepSourceFormatting", targetSlideId: oldId });
+    await ctx.sync();
+    const now = ctx.presentation.slides; now.load("items/id"); await ctx.sync();
+    const at = now.items.findIndex((x) => x.id === oldId), added = now.items[at + 1];
+    if (at < 0 || now.items.length !== before.length + 1 || !added || before.includes(added.id)) throw new Error("the slide wasn't added");
+    now.getItem(oldId).delete(); await ctx.sync();
+  });
+}
+async function appendSlide(b64) {
+  let id = null;
+  await PowerPoint.run(async (ctx) => {
+    const sl = ctx.presentation.slides; sl.load("items/id"); await ctx.sync();
+    const before = sl.items.map((x) => x.id);
+    ctx.presentation.insertSlidesFromBase64(b64, { formatting: "KeepSourceFormatting", targetSlideId: before[before.length - 1] });
+    await ctx.sync();
+    const now = ctx.presentation.slides; now.load("items/id"); await ctx.sync();
+    const added = now.items.find((x) => !before.includes(x.id));
+    if (!added) throw new Error("the alternative slide wasn't added");
+    id = added.id;
+  });
+  return id;
+}
+async function runStage() {
+  if (CB.busy || !CB.plan) return;
+  CB.busy = true;
+  const p = CB.plan, reps = p.items, alts = p.alts, total = reps.length + alts.length, head = [SG1, sg2(p), sg3(p)];
+  const step = (i) => i < reps.length ? "Replacing slide " + (i + 1) + " of " + reps.length : "Adding alternative slide " + (i - reps.length + 1) + " of " + alts.length;
+  try {
+    if (!CB.targets) {
+      // Compiling again: first take out the alternatives this file got last time
+      const mk = compiledMark();
+      if (mk && mk.order === p.order && Array.isArray(mk.alts) && mk.alts.length) {
+        const have = await deckIds(), gone = mk.alts.filter((id) => have.includes(id));
+        if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
+        docStore.set("slideshot.compiled", JSON.stringify(Object.assign({}, mk, { alts: [] })));
+      }
+      const ids = await deckIds(), first = S.firstNum || 1;
+      CB.targets = reps.map((it) => ids[it.n - first]);
+      if (CB.targets.some((x) => !x)) { CB.targets = null; throw new Error("this file has fewer slides than " + p.stage + " needs"); }
+      CB.altIds = [];
+    }
+    for (let i = CB.done; i < total; i++) {
+      cpShow(head.concat([{ icon: "loader", spin: true, text: step(i) }]));
+      const r = i < reps.length ? reps[i].r : alts[i - reps.length];
+      const b64 = await fileB64(r.file.storage_path, r.label);
+      if (i < reps.length) await replaceSlide(CB.targets[i], b64);
+      else CB.altIds.push(await appendSlide(b64));
+      CB.done = i + 1;
+    }
+    docStore.set("slideshot.compiled", JSON.stringify({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds }));
+    CB.cache = {}; CB.again = false; CB.targets = null;
+    cpShow(head.concat([{ icon: "done", text: "Completed. The slides have been updated with the approved versions." }]), null, { label: "Continue to upload", fn: stageToDrive });
+  } catch (e) {
+    console.warn("Slideshot compile:", e);
+    const nx = CB.done < reps.length ? "slide " + reps[CB.done].n : "alternative " + ((alts[CB.done - reps.length] || {}).label || "");
+    cpShow(head.concat([{ icon: "triangle", kind: "err", text: "Stopped after " + CB.done + " of " + total + ": " + (e.message || e) + "." }]), null,
+      { secondary: true, label: "Try again (continue from " + nx + ")", fn: runStage });
+  } finally { CB.busy = false; }
+}
+// Continue to upload: the Drive form (D-series) with this stage preselected
+function stageToDrive() {
+  const p = CB.plan, saved = deliverySaved() || {}, same = saved.order === p.order;
+  docStore.set("slideshot.delivery", JSON.stringify(same && saved.stage === p.stage ? saved : { order: p.order, stage: p.stage, name: same ? saved.name : undefined }));
+  enterDelivery(p.order);
+}
+
 /* ---------- Final file on Google Drive (phase 3) ----------
    After compiling (or when a compiled file is opened again) the DM picks the stage and the file name; the panel reads the
    whole open file (getFileAsync, 4 MB slices) and sends it to the Edge Function drive-upload's one-time upload URL.
    Drive: <order>/<stage>/<order>_<name>_<stage>.pptx, shared with everyone at 24Slides. The same stage again replaces it. */
 const STAGES = ["Sample Draft", "First Draft"].concat([...Array(10)].map((_, i) => "Revision " + (i + 1)));
-const DV = { order: null, busy: false, fonts: null, list: [], last: null };
+const DV = { order: null, busy: false, fonts: null, list: [], last: null, prev: null };
 function deliverySaved() { try { const v = docStore.get("slideshot.delivery"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && /^\d+$/.test(String(o.order || "")) ? o : null; } catch (e) { return null; } }
 // public.is_dm() also counts an active temporary DM (sql/temp-dms.sql); the table check is the fallback
 async function isDm() {
@@ -2387,6 +2673,7 @@ function dvShowDone(d, replaced) {
   const t = $("dvDoneText"), b = document.createElement("strong"); b.textContent = d.fileName;
   t.textContent = "The "; t.append(b, document.createTextNode(replaced ? " has been replaced. Anyone at 24Slides can open the link." : " is uploaded and ready to share. Anyone at 24Slides can open the link."));
   $("dvLink").href = d.link; $("dvLink").textContent = d.link; $("dvCopy").textContent = "Copy link";
+  dvPrevShow();
 }
 async function enterDelivery(order) {
   DV.order = order; DV.last = null;
@@ -2416,12 +2703,13 @@ async function enterDelivery(order) {
   $("dvFontsBtn").onclick = () => { if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { DV.fonts = null; cmpPut("fonts:" + order, null); dvFontsShow(); } else $("dvFontsFile").click(); };
   $("dvFontsFile").onchange = () => dvFontsChoose($("dvFontsFile").files[0]);
   DV.fonts = await cmpGet("fonts:" + order); dvFontsShow();
+  DV.prev = saved.previews && saved.previews.link ? saved.previews : null;
   if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx" });
   else dvShowForm();
 }
-function copyLink(text) {
+function copyLink(text, btn) {
   if (!text) return;
-  const done = () => { $("dvCopy").textContent = "Copied"; setTimeout(() => { $("dvCopy").textContent = "Copy link"; }, 1500); };
+  const b = btn || $("dvCopy"), done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy link"; }, 1500); };
   const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
@@ -2451,10 +2739,10 @@ async function driveCall(action, body) {
   if (!r.ok || j.error) throw new Error(j.error || "HTTP " + r.status);
   return j;
 }
-function drivePut(url, blob, onPct) {
+function drivePut(url, blob, onPct, type) {
   if (window.__drivePut) return window.__drivePut(url, blob, onPct);   // dev mock
   return new Promise((ok, fail) => {
-    const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("Content-Type", PPTX_MIME);
+    const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("Content-Type", type || PPTX_MIME);
     x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(e.loaded / e.total); };
     x.onload = () => { if (x.status >= 200 && x.status < 300) { try { return ok(JSON.parse(x.responseText)); } catch (e) {} } fail(new Error("Drive upload " + x.status)); };
     x.onerror = () => fail(new Error("the upload was interrupted (check your connection)"));
@@ -2573,13 +2861,78 @@ async function uploadFinal() {
     DV.list = DV.list.filter((d) => d.stage !== stage).concat([{ stage, name, link: fin.link }]);
     const opt = [...$("dvStage").options].find((o) => o.value === stage); if (opt) opt.textContent = stage + " · uploaded";
     dvLock(false);
+    DV.prev = null;
     dvShowDone({ stage, name, link: fin.link, fileName: fin.name }, st.replacing);
     $("dvDoneTitle").focus({ preventScroll: true });
+    runPreviews(stage);   // the link is ready now; the JPGs follow (never undoes the upload)
   } catch (e) {
     console.warn("Slideshot drive upload:", e);
     dvLock(false);
     const f = $("dvFail"); f.innerHTML = CP_SVG.excl; const sp = document.createElement("span"); sp.textContent = "Not uploaded: " + (e.message || e) + ". Try again."; f.append(sp); f.hidden = false;
   }
+}
+
+// ---- Slide previews (tester request, 2 Dec 2026; v2.78): after the final file, a JPG of every slide goes to
+// <order>/<stage>/Preview Slides/<order>_Slide 01.jpg (numbers as PowerPoint shows them). Same names replace the old JPGs
+// (same links); JPGs of slides that are gone go to the trash. A failure never undoes the final file: Try again.
+const PREVIEW_WIDTH = 1920;
+async function slideJpeg(id) {
+  const b64 = await slideImage(id, PREVIEW_WIDTH);
+  if (!b64) throw new Error("PowerPoint didn't give a picture of the slide");
+  const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext("2d"); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+  return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("couldn't make a JPG"))), "image/jpeg", 0.9));
+}
+async function uploadPreviews(order, stage) {
+  const ids = await deckIds(), n = ids.length, first = S.firstNum || 1, w = Math.max(2, String(first + n - 1).length);
+  if (!n) throw new Error("this file has no slides");
+  const jpgs = [];
+  for (let i = 0; i < n; i++) {
+    dvBar("Making slide previews " + (i + 1) + "/" + n, i / n);
+    jpgs.push({ name: order + "_Slide " + String(first + i).padStart(w, "0") + ".jpg", blob: await slideJpeg(ids[i]) });
+  }
+  dvBar("Uploading slide previews 0/" + n, 0);
+  let st;
+  try { st = await driveCall("previews", { order, stage, files: jpgs.map((j) => ({ name: j.name, size: j.blob.size })) }); }
+  catch (e) { if (/unknown action/i.test(e.message || "")) throw new Error("the Drive upload function needs an update"); throw e; }
+  const url = {}; (st.uploads || []).forEach((u) => { url[u.name] = u.uploadUrl; });
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (next < n) {
+      const j = jpgs[next++];
+      if (!url[j.name]) throw new Error("no upload link for " + j.name);
+      await drivePut(url[j.name], j.blob, () => {}, "image/jpeg");
+      done++; dvBar("Uploading slide previews " + done + "/" + n, done / n);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  return { count: n, link: st.folderLink };
+}
+function dvPrevShow() {
+  const card = $("dvPrev"), body = $("dvPrevBody"), row = $("dvPrevRow"), btn = $("dvPrevBtn"), p = DV.prev;
+  card.hidden = !p; body.innerHTML = ""; row.hidden = true;
+  if (!p) return;
+  const msg = (icon, text, err) => { const m = document.createElement("p"); m.className = "dv-prev-msg" + (err ? " err" : ""); if (icon) m.innerHTML = icon; const sp = document.createElement("span"); sp.textContent = text; m.append(sp); body.append(m); return m; };
+  if (p.busy) { msg(CP_SVG.loader, "Uploading the slide JPGs\u2026").firstChild.classList.add("cp-spin"); return; }
+  row.hidden = false;
+  if (p.err) { msg("", "Not uploaded: " + p.err + ".", true); btn.textContent = "Try again"; btn.onclick = () => runPreviews(p.stage); return; }
+  const a = document.createElement("a"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = p.link;
+  a.title = plural(p.count, "slide") + " in Preview Slides"; body.append(a);
+  btn.textContent = "Copy link"; btn.onclick = () => copyLink(p.link, btn);
+}
+async function runPreviews(stage) {
+  if (DV.busy) return;
+  DV.busy = true; DV.prev = { busy: true, stage }; dvPrevShow(); $("dvReplace").disabled = true;
+  try {
+    const r = await uploadPreviews(DV.order, stage);
+    DV.prev = { count: r.count, link: r.link, stage };
+    const saved = deliverySaved();
+    if (saved && saved.order === DV.order && saved.stage === stage) docStore.set("slideshot.delivery", JSON.stringify(Object.assign({}, saved, { previews: DV.prev })));
+  } catch (e) {
+    console.warn("Slideshot slide previews:", e);
+    DV.prev = { err: e.message || String(e), stage };
+  } finally { DV.busy = false; $("dvBar").hidden = true; $("dvReplace").disabled = false; dvPrevShow(); }
 }
 
 // The dock and the footer both draw a top line: when nothing else in the dock is shown, keep only one

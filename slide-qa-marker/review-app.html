@@ -1568,18 +1568,20 @@ function projectProgress(p) {
 // Final file on Google Drive for an order (latest stage uploaded), if any
 const finalFile = (p) => (S.deliveries || {})[orderId(p.name || p.key)] || null;
 // Short message at the bottom of the page (role=status, so screen readers hear it too)
-function toast(msg) {
+function toast(msg, ms) {
   let t = document.getElementById("toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.append(t); }
   t.textContent = msg; clearTimeout(toast.timer);
   requestAnimationFrame(() => t.classList.add("show"));
-  toast.timer = setTimeout(() => t.classList.remove("show"), 2500);
+  toast.timer = setTimeout(() => t.classList.remove("show"), ms || 2500);
 }
 function copyText(text, onDone) {
   const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); try { document.execCommand("copy"); if (onDone) onDone(); } catch (e) {} t.remove(); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { if (onDone) onDone(); }, fallback); else fallback();
 }
 // Compile: every slide on the review page, alternatives included, must be approved (the panel checks again, with files)
+// Since 2026-12-02 (panel v2.77) the DM compiles in the customer's latest file from the panel; the buttons here only say how
+const COMPILE_HINT = "Open the customer's latest file in PowerPoint, then click Compile slides in Slideshot.";
 const allSlidesApproved = (p) => !!p && p.slides.length > 0 && p.slides.every((s) => s.status === "approved");
 // "Compile order": a starter .pptx (assets/compile-starter.pptx with the order number filled in). Opened in PowerPoint,
 // Slideshot reads "Compile Order #N" from its first slide and adds the saved slide files (panel: enterCompile).
@@ -1778,7 +1780,7 @@ function cardMenu(p, anchor) {
   const item = (label, fn, opts = {}) => { const b = el("button", "bd-menuitem" + (opts.danger ? " danger" : ""), label); b.setAttribute("role", "menuitem"); b.disabled = !!opts.disabled; if (opts.title) b.title = opts.title; b.onclick = (e) => { e.stopPropagation(); m.remove(); fn(); }; m.append(b); };
   const fin = finalFile(p);
   if (fin) item("Copy final file link (" + fin.stage + ")", () => copyText(fin.link, () => toast("Link to " + (fin.stage === "First Draft" ? "the First Draft" : fin.stage) + " copied")), { title: fin.file_name });
-  item("Compile order", () => downloadCompileStarter(p), { disabled: !allSlidesApproved(p), title: allSlidesApproved(p) ? "Download a file that compiles this order in PowerPoint" : "Available when every slide is approved" });
+  item("Compile order", () => toast(COMPILE_HINT, 6000), { disabled: !allSlidesApproved(p), title: allSlidesApproved(p) ? COMPILE_HINT : "Available when every slide is approved" });
   if (canAssign()) item("Assign order", () => openAssign(p.key));
   if (canManage()) item("Delete order", () => askDeleteProject(p.key), { danger: true });
   const card = anchor.closest(".bd-card") || anchor.parentElement;
@@ -2644,7 +2646,7 @@ function renderHeaderState(proj) {
   const done = !!proj && allSlidesApproved(proj), fin = proj && finalFile(proj);
   $("rvCompileGroup").hidden = !done; $("rvProgress").hidden = done;
   if (proj) $("rvCompile").dataset.key = proj.key;
-  $("rvCompile").title = "Download a file that compiles this order in PowerPoint";
+  $("rvCompile").title = COMPILE_HINT;
   $("rvFinal").hidden = !fin;
   if (fin) { $("rvFinal").dataset.link = fin.link; $("rvFinal").dataset.stage = fin.stage; $("rvFinal").title = "Copy final link \u2014 " + fin.stage + ": " + fin.file_name + (fin.uploaded_by_name ? " (uploaded by " + fin.uploaded_by_name + ")" : ""); }
   if (proj && !done) {
@@ -3417,7 +3419,7 @@ async function enter(user, team) {
   $("railNext").onclick = () => { $("rvRail").scrollBy({ left: 3 * 165 }); };
   $("rvRail").addEventListener("scroll", updateRailArrows, { passive: true });
   $("rvFinal").onclick = () => { const b = $("rvFinal"); copyText(b.dataset.link, () => toast("Link to " + (b.dataset.stage === "First Draft" ? "the First Draft" : b.dataset.stage || "the final file") + " copied")); };
-  $("rvCompile").onclick = () => { const p = S.projects[$("rvCompile").dataset.key]; if (p) downloadCompileStarter(p); };
+  $("rvCompile").onclick = () => toast(COMPILE_HINT, 6000);
   $("rvAdjust").onclick = () => openAssign(S.project, "Adjust slide distribution");
   // Zoom: the magnifier shows or hides the zoom control
   const zoomShow = (on) => { $("zoomPop").hidden = !on; $("zoomToggle").setAttribute("aria-pressed", String(on)); $("zoomToggle").setAttribute("aria-expanded", String(on)); if (on) applyView(); };

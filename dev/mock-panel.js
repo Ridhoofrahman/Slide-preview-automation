@@ -34,16 +34,35 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.slide_assignments=[{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:cm==='blocked'?[1,3,6]:[1,3]},{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-rio',assignee_name:'Rio',assignee_team:'Cascade',slides:[2]}];
  db.slide_shots.forEach(r=>{if(!(cm==='blocked'&&r.slide_id==='slide-2'))db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000})});
 }}
-// Drive (phase 3): ?drive=fail makes the upload fail; ?delivery=1 = a compiled file opened again (needs dm=1)
+// ?stage=ready|notready|short|rev|again (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
+// (its slide ids don't match the sent ones); First Draft: Anwar 1-4, Ridho 5 and 12 (+ alternative 5a). rev = Revision 1 (Anwar 2-3)
+// after a First Draft upload; short = the file has only 10 slides; again = this file was compiled for First Draft before.
+{const sm=qs.get('stage');if(sm){
+ ids.splice(0,ids.length,...[...Array(sm==='short'?10:12)].map((_,i)=>'cust'+(i+1)+'#'+(i+1)));
+ const S=(num,des,o)=>Object.assign({id:'st'+des+num+(o&&o.v||1),file_key:'fk-'+des+':u-'+des,slide_id:'d-'+des+'-'+num,project:'Order #45236',slide_number:num,alternative_of:null,designer:des==='anwar'?'Anwar':'Ridho',designer_id:'u-'+des,team:'Cosmic',status:'approved',version:1,image_path:'p',created_at:iso(40),total_slides:12},o||{});
+ const rows=(st,a,r)=>[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-anwar',assignee_name:'Anwar',assignee_team:'Cosmic',slides:a,stage:st},...(r?[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-ridho',assignee_name:'Ridho',assignee_team:'Cosmic',slides:r,stage:st}]:[])];
+ db.slide_assignments=rows('First Draft',[1,2,3,4],[5,12]);
+ db.slide_shots.push(S(1,'anwar'),S(2,'anwar'),S(3,'anwar',sm==='notready'?{status:'ready'}:{}),S(4,'anwar'),S(5,'ridho'),S(5,'ridho',{slide_id:'d-ridho-5a',alternative_of:5,created_at:iso(35)}));
+ if(sm!=='notready')db.slide_shots.push(S(12,'ridho'));
+ if(sm==='rev'){db.slide_shots.forEach(r=>{r.created_at=iso(300)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]));
+  db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(200)});
+  db.slide_shots.push(S(2,'anwar',{id:'r2',version:2,created_at:iso(30)}),S(3,'anwar',{id:'r3',version:2,created_at:iso(20)}));}
+ if(sm==='again')settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'First Draft',at:iso(90),alts:[]});
+ const lat={};db.slide_shots.forEach(r=>{const k=r.file_key+'|'+r.slide_id;if(!lat[k]||r.version>lat[k].version)lat[k]=r});
+ Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));
+ db.profiles.push({user_id:'u-anwar',name:'Anwar',team:'Cosmic'},{user_id:'u-ridho',name:'Ridho',team:'Cosmic'});
+ }}
+// Drive (phase 3): ?drive=fail makes the upload fail (prevfail: only the slide previews, prevold: drive-upload not redeployed yet); ?delivery=1 = a compiled file opened again (needs dm=1)
 {const dm=qs.get('drive'),files={};
  if(qs.get('delivery')){ids.splice(3);settings['slideshot.delivery']=JSON.stringify({order:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock1/view'});settings['slideqa.orderSet']='';db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock1/view',uploaded_at:iso(60)});}
  window.__readFile=(onPct)=>new Promise(ok=>{let i=0;const iv=setInterval(()=>{onPct(++i/4);if(i===4){clearInterval(iv);ok(new Blob([new Uint8Array(3*1048576)]))}},120)});
  window.__driveCall=async(action,b)=>{await new Promise(r=>setTimeout(r,150));
   if(action==='start'){const fn=b.order+'_'+b.name+'_'+b.stage+'.pptx',k=b.order+'/'+b.stage;const rep=!!files[k]&&files[k].fn===fn;files[k]=files[k]&&rep?files[k]:{id:'mock'+Math.random().toString(36).slice(2,8),fn};return{uploadUrl:'mock:'+k,fileName:fn,path:k+'/'+fn,replacing:rep}}
+  if(action==='previews'){if(dm==='prevold')return Promise.reject(new Error('unknown action'));return{folderLink:'https://drive.google.com/drive/folders/mockprev',uploads:b.files.map(f=>({name:f.name,uploadUrl:'mockjpg:'+f.name})),removed:0}}
   if(action==='finish'){const f=Object.values(files).find(x=>x.id===b.fileId);const link='https://drive.google.com/file/d/'+b.fileId+'/view';const i=db.deliveries.findIndex(d=>d.order_key===b.order&&d.stage===b.stage);const row={order_key:b.order,stage:b.stage,name:b.name,link,uploaded_at:new Date().toISOString()};if(i>=0)db.deliveries[i]=row;else db.deliveries.push(row);return{link,name:f.fn}}};
- window.__drivePut=(url,blob,onPct)=>new Promise((ok,fail)=>{let i=0;const iv=setInterval(()=>{onPct(++i/5);if(i===5){clearInterval(iv);if(dm==='fail')fail(new Error('the upload was interrupted (check your connection)'));else ok({id:files[url.slice(5)].id})}},150)});}
+ window.__drivePut=(url,blob,onPct)=>url.startsWith('mockjpg:')?new Promise((ok,fail)=>setTimeout(()=>dm==='prevfail'?fail(new Error('Drive upload 503')):ok({id:'j'+Math.random().toString(36).slice(2,8)}),120)):new Promise((ok,fail)=>{let i=0;const iv=setInterval(()=>{onPct(++i/5);if(i===5){clearInterval(iv);if(dm==='fail')fail(new Error('the upload was interrupted (check your connection)'));else ok({id:files[url.slice(5)].id})}},150)});}
 // Slide files: seeded shots count as saved unless ?file=missing; uploads take ~1.5 s (?file=slow: 6 s, ?file=fail: always fail)
-{const fm=qs.get('file');if(fm!=='missing')db.slide_shots.forEach(r=>db.slide_files.push({file_key:r.file_key,slide_id:r.slide_id,version:r.version,size_bytes:2400000}));
+{const fm=qs.get('file');if(fm!=='missing'&&!qs.get('stage'))db.slide_shots.forEach(r=>db.slide_files.push({file_key:r.file_key,slide_id:r.slide_id,version:r.version,size_bytes:2400000}));
  window.__slidePut=(path,blob,onPct,job)=>new Promise((ok,fail)=>{const total=fm==='slow'?6000:1500;let t=0;const iv=setInterval(()=>{if(job.aborted){clearInterval(iv);const e=new Error('aborted');e.aborted=true;return fail(e)}t+=150;onPct(Math.min(99,Math.round(t/total*100)));if(t>=total){clearInterval(iv);if(fm==='fail'){const e=new Error('Storage 500: mock');e.status=500;fail(e)}else ok()}},150)});}
 function q(t){let f=[],op='select',payload=null;const o={select(){return o},order(){return o},limit(){return o},upsert(p){op='upsert';payload=p;return o},update(){op='update';return o},in(k,v){f.push(r=>v.includes(r[k]));return o},neq(k,v){f.push(r=>r[k]!==v);return o},gte(){return o},lt(){o._n=1;return o},eq(k,v){f.push(r=>r[k]===v);return o},ilike(k,v){const re=new RegExp('^'+String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$','i');f.push(r=>re.test(String(r[k]||'')));return o},insert(p){op='insert';payload=p;return o},single(){o._one=1;return o},maybeSingle(){o._one=1;return o},
  then(r){let d=o._n?[]:db[t].filter(x=>f.every(g=>g(x)));if(op==='upsert'){const x=payload;const i=db[t].findIndex(y=>y.file_key===x.file_key&&y.slide_id===x.slide_id);if(i>=0)db[t][i]=x;else db[t].push(x);d=[x]}if(op==='insert'){const rows=(Array.isArray(payload)?payload:[payload]).map(x=>({id:'i'+Math.random(),created_at:new Date().toISOString(),designer_id:user.id,status:'ready',...x}));db[t].push(...rows);d=rows}r({data:o._one?(d[0]||null):d,error:null})}};return o}

@@ -34,6 +34,11 @@
 - No starter download.
 - The Compile bar is DM-only and shows progress before every slide is approved.
 - The confirm screen uses stage-neutral copy (`{stage}`, per-designer ranges).
+- Bar label **Compile slides**; button **Continue to upload** (Uda, 2 Dec 2026).
+- Slide previews (Uda, 2 Dec 2026): every slide of the final file as JPG, in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg`, made automatically with Upload to Drive; re-uploading replaces them.
+- A slide counts for a stage when it was sent after the order's last Drive upload of an earlier stage.
+- The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
+- DMs don't see Compare original, nor the "Order ID has already been used" banner (they open the customer's file to compile).
 - No "work on a copy" banner.
 
 ## Temporary DM

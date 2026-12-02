@@ -5,13 +5,13 @@
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
   - confirm `drive-upload` was redeployed;
   - test with a real designer account.
-- **New compile flow:** final Figma design.
+- **Compile in the customer's file (v2.77):** test in real PowerPoint, Mac and Windows (a First Draft and a revision; a customer deck with its own master).
+- **Slide previews (v2.78):** redeploy `drive-upload` (new action `previews`), then test an upload: JPGs in `Preview Slides`, colleagues can open them, Replace file replaces them.
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 ## To build (agreed)
-- **Compile in the customer's file:** see `features/compile-and-drive.md`.
 - **Stage-aware positions:** earlier-stage slides don't lock current-stage positions.
 - **Working-file detection:**
   - a file with at least as many slides as the highest assigned position is the full deck;

@@ -11,6 +11,11 @@
 //   check                                   is everything set up? returns the Shared Drive's name
 //   start  {order, stage, name, size}       returns {uploadUrl, fileName, path, replacing}
 //   finish {fileId, order, stage, name}     shares the file, records it in public.deliveries, returns {link, name}
+//   previews {order, stage, files: [{name, size}]}
+//                                           JPG of every slide in <order>/<stage>/Preview Slides/ (tester request, 2 Dec 2026):
+//                                           returns {folderLink, uploads: [{name, uploadUrl}]}; a file with the same name is
+//                                           replaced (same link), older JPGs not in the list are moved to the trash, and the
+//                                           folder is shared with the domain (its files inherit that).
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   GOOGLE_SA_KEY     the whole service-account JSON key (paste it as is)
@@ -29,6 +34,8 @@ const DOMAIN = Deno.env.get("DRIVE_DOMAIN") || "24slides.com";
 const ORIGINS = ["https://ridhoofrahman.github.io"];
 const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 const FOLDER = "application/vnd.google-apps.folder";
+const JPEG = "image/jpeg";
+const PREVIEWS = "Preview Slides";
 const API = "https://www.googleapis.com/drive/v3";
 const ALL = "supportsAllDrives=true";
 
@@ -160,6 +167,41 @@ Deno.serve(async (req) => {
           if (error) console.error("drive-upload: deliveries not recorded:", error);
         }
         return reply({ link, name: f.name });
+      }
+      case "previews": {
+        const order = String(b.order || ""), stage = String(b.stage || "");
+        if (!/^\d{3,9}$/.test(order)) return reply({ error: "Order number should be digits only." }, 400);
+        if (!/^(Sample Draft|First Draft|Revision \d{1,2})$/.test(stage)) return reply({ error: "Stage should be Sample Draft, First Draft or Revision N." }, 400);
+        const files = Array.isArray(b.files) ? (b.files as Record<string, unknown>[]) : [];
+        const nameRe = new RegExp("^" + order + "_Slide \\d{1,4}\\.jpg$");
+        if (!files.length || files.length > 400) return reply({ error: "Send 1 to 400 slide previews." }, 400);
+        for (const f of files) if (!nameRe.test(String(f.name || "")) || !(Number(f.size) > 0) || Number(f.size) > 30 * 1048576) return reply({ error: "Bad preview file: " + String(f.name || "") }, 400);
+        const dir = await folder(PREVIEWS, await folder(stage, await folder(order, PARENT_ID)));
+        await drive(`/files/${dir}/permissions?${ALL}`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "domain", domain: DOMAIN, role: "reader", allowFileDiscovery: false }) });
+        // What's already there (one page is enough for a deck)
+        const query = `'${dir}' in parents and trashed = false`;
+        const have: { id: string; name: string; mimeType: string }[] = ((await (await drive(`/files?${ALL}&includeItemsFromAllDrives=true&corpora=drive&driveId=${DRIVE_ID}&pageSize=1000&fields=files(id,name,mimeType)&q=${encodeURIComponent(query)}`)).json()).files) || [];
+        const byName: Record<string, string> = {}; have.forEach((f) => { byName[f.name] = f.id; });
+        const want = new Set(files.map((f) => String(f.name)));
+        const origin = req.headers.get("origin") || ORIGINS[0];
+        const one = async (f: Record<string, unknown>) => {
+          const name = String(f.name), size = String(Number(f.size)), id = byName[name];
+          const h = { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": JPEG, "X-Upload-Content-Length": size, Origin: origin };
+          const r = id
+            ? await drive(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=resumable&${ALL}&fields=id,name`, { method: "PATCH", headers: h, body: "{}" })
+            : await drive(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&${ALL}&fields=id,name`, { method: "POST", headers: h, body: JSON.stringify({ name, parents: [dir], mimeType: JPEG }) });
+          const uploadUrl = r.headers.get("location");
+          if (!uploadUrl) throw new Error("Drive didn't return an upload URL for " + name);
+          return { name, uploadUrl };
+        };
+        // A few at a time: one Drive call per file
+        const uploads: { name: string; uploadUrl: string }[] = [];
+        for (let i = 0; i < files.length; i += 8) uploads.push(...(await Promise.all(files.slice(i, i + 8).map(one))));
+        // Slides that are gone (the deck got shorter): their old JPGs go to the trash
+        const old = have.filter((f) => f.mimeType === JPEG && nameRe.test(f.name) && !want.has(f.name));
+        await Promise.all(old.map((f) => drive(`/files/${f.id}?${ALL}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch((e) => console.error("drive-upload: trash", f.name, e))));
+        return reply({ folderLink: `https://drive.google.com/drive/folders/${dir}`, uploads, removed: old.length });
       }
       default: return reply({ error: "unknown action" }, 400);
     }
