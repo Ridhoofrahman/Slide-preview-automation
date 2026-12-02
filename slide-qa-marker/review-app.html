@@ -2828,8 +2828,9 @@ function renderHeaderState(proj) {
   renderDoneBanner(proj);
 }
 // "All slides approved" banner (Figma 1488:67469 / 1488:67471): bottom of the review panel while every slide of the
-// order is approved. Closing it is remembered per order and slide count (a new slide that gets approved shows it again);
-// confetti plays once per order and slide count, never under reduced motion. localStorage qa.allApproved.
+// order is approved. Closing it and the confetti are remembered per order and slide count, until the order is seen
+// not fully approved again (an approval cancelled, a new slide): the next all-approved shows both again. Never under
+// reduced motion. localStorage qa.allApproved.
 const DONE_KEY = "qa.allApproved";
 function doneStore() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function doneSave(o) { try { const k = Object.keys(o); k.slice(0, Math.max(0, k.length - 200)).forEach((x) => delete o[x]); localStorage.setItem(DONE_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -2838,6 +2839,11 @@ function renderDoneBanner(proj) {
   const done = !!proj && !S.viewer && allSlidesApproved(proj);
   const sig = done ? proj.key + ":" + proj.slides.length : "";
   const st = done ? doneStore()[sig] || {} : {};
+  if (!done && proj && !S.viewer && proj.slides.length) {   // not all approved (e.g. one approval cancelled): forget closed/confetti, so the next 5/5 shows both again
+    const all = doneStore(), pre = proj.key + ":"; let hit = false;
+    Object.keys(all).forEach((k) => { if (k.startsWith(pre)) { delete all[k]; hit = true; } });
+    if (hit) doneSave(all);
+  }
   if (!done || st.closed) { box.hidden = true; box.dataset.sig = ""; return; }
   const n = proj.slides.length;
   $("rvDoneText").textContent = n + (n === 1 ? " slide has" : " slides have") + " been approved and ready for you to compile";

@@ -9,7 +9,7 @@
   - comment pins and voice notes;
   - details: fonts (text under 10pt is flagged) and speaker notes;
   - older versions are read-only.
-- **All slides approved** (2 Dec 2026, Figma 1488:67293, 1488:67471): the header keeps the progress ring as a full green circle (no Compile slides button). A green banner at the bottom of the panel says "n slides have been approved and ready for you to compile", with confetti the first time; **What's next?** shows the three steps to compile in the add-in; × closes it for that order (it comes back when a new slide is approved). The final file link is copied from the order card's menu.
+- **All slides approved** (2 Dec 2026, Figma 1488:67293, 1488:67471): the header keeps the progress ring as a full green circle (no Compile slides button). A green banner at the bottom of the panel says "n slides have been approved and ready for you to compile", with confetti the first time; **What's next?** shows the three steps to compile in the add-in; × closes it for that order. When the order stops being fully approved (an approval cancelled, a new slide) and then gets there again, the banner and confetti come back. The final file link is copied from the order card's menu.
 
 ## Rules
 - **Tag team:** each DM decides only on their own team's slides.
