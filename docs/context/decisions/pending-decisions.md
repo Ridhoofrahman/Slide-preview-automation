@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- Deleted-order banner (v2.80): test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
   - confirm `drive-upload` was redeployed;

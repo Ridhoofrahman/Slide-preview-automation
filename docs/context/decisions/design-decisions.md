@@ -13,6 +13,7 @@
 - Distribution is per stage; only the latest stage counts.
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8.
 - Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version.
+- A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
 
 ## Access
 - Sign in with Slack.

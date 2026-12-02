@@ -5,6 +5,7 @@
 - The order must be distributed first.
 - The choice is saved inside the .pptx (document settings).
 - **Same Order ID, different deck:** the banner "Order ID has already been used" has **Go back** (v2.72), which clears the saved order and asks again.
+- Deleted order: if the saved order no longer exists, the panel clears it and asks again, with the banner 'This file is linked to Order ID #{id}, which no longer exists. Enter a new Order ID for this deck.' (v2.80). A failed check keeps the order.
 
 ## Header and tags
 - Header: Order ID, and Slide N (or "Slide 9 → Slide 4" when moved), plus a status tag.

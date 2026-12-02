@@ -294,6 +294,10 @@
   /* Banner with an action (Builder DS Banner, danger): text, then "Go back" in the same colour */
   div.id-error { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #FFB0B0; }   /* Go back under the text (Uda, 2026-12-01) */
   div.id-error p { margin: 0; }
+  /* Order step: the saved order no longer exists (Builder DS Banner, information; v2.80) */
+  .og-gone { padding: 10px 12px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; }   /* outline/soft/information, background/accent/soft/information */
+  .og-gone[hidden] { display: none; }
+  .og-gone p { margin: 0; font-size: 14px; line-height: 20px; color: #6035C4; overflow-wrap: anywhere; }   /* text/color/information */
   .id-back { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #D62020; cursor: pointer; }
   .id-back:hover { text-decoration: underline; }
   .id-back:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 2px; }
@@ -662,6 +666,7 @@
         <h1>Which order is this?</h1>
         <p class="order-sub">Make sure you type the correct order ID as seen in the order page at the Inner Platform</p>
       </div>
+      <div class="og-gone" id="orderGone" role="status" hidden><p id="orderGoneText"></p></div>
       <label class="field og-field"><span class="field-label">Order ID</span><input id="orderInput" inputmode="numeric" autocomplete="off" placeholder="#123456" aria-describedby="orderInputError"><span class="field-error" id="orderInputError" aria-live="polite"></span></label>
       <div class="work-note" id="orderWork" hidden><p class="wc-title" id="orderWorkTitle"></p><p class="wc-body">You're building these slides in a new file. We'll place them into the positions your DM assigned you. You can adjust the order later.</p></div>
       <button id="orderBtn" class="primary og-btn" type="submit">Continue</button>
@@ -849,7 +854,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.79";
+const APP_VERSION = "2.80";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2001,6 +2006,11 @@ async function enterApp(user, team) {
   const dvSaved = deliverySaved();   // a compiled starter opened again: straight to its Drive upload (DMs). Customer files compiled in place (v2.77) open the app.
   if (dvSaved && !compiledMark() && await isDm()) { enterCompile({ order: dvSaved.order, starterId: null, delivery: true }); return; }
   if (!docStore.get("slideqa.orderSet")) await askOrder();
+  else {
+    // The saved order was deleted (dashboard or 30-day retention): clear it and ask again instead of "Not to work" everywhere
+    const gone = await savedOrderGone();
+    if (gone) { clearSavedOrder(); await askOrder(gone); }
+  }
   doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
   $("idBack").onclick = forgetOrder;
   if (!S.handlerAdded) {
@@ -2035,16 +2045,36 @@ function hashAsYouType(input) {
     if (/^\d/.test(v)) { const pos = input.selectionStart; input.value = "#" + v; try { input.setSelectionRange(pos + 1, pos + 1); } catch (e) {} }
   });
 }
+// The saved order still exists when it has slide_assignments rows. Returns its id when the query worked and found nothing;
+// any error (network, sign-in) returns null, so the saved order is kept as it is.
+async function savedOrderGone() {
+  try {
+    const id = orderKey(); if (!id) return null;
+    const keys = [...new Set([id, "order #" + id, (projectName() || "").trim().toLowerCase()])];
+    const r = await S.sb.from("slide_assignments").select("order_key").in("order_key", keys).limit(1);
+    if (r.error || !Array.isArray(r.data)) return null;
+    return r.data.length ? null : id;
+  } catch (e) { return null; }
+}
+const ORDER_KEYS = ["slideqa.orderSet", "slideqa.project", "slideqa.workfile", "slideqa.map", "slideqa.alt"];
+function clearSavedOrder() {
+  const st = Office.context.document.settings;
+  ORDER_KEYS.forEach((k) => { try { st.remove(k); } catch (e) {} });
+  try { st.saveAsync(() => {}); } catch (e) {}
+}
 // "Go back" on the clash banner: forget this file's order (and the positions tied to it), then start again at "Which order is this?"
 function forgetOrder() {
   const st = Office.context.document.settings;
-  ["slideqa.orderSet", "slideqa.project", "slideqa.workfile", "slideqa.map", "slideqa.alt"].forEach((k) => { try { st.remove(k); } catch (e) {} });
+  ORDER_KEYS.forEach((k) => { try { st.remove(k); } catch (e) {} });
   $("idBack").disabled = true;
   st.saveAsync(() => location.reload());
 }
-function askOrder() {
+// goneId: the file's saved order was deleted (by a DM or the 30-day retention), so the step says which one (v2.80)
+function askOrder(goneId) {
   return new Promise((resolve) => {
     doneLoading(); $("appView").hidden = true; $("orderView").hidden = false;
+    $("orderGone").hidden = !goneId;
+    if (goneId) $("orderGoneText").textContent = "This file is linked to Order ID #" + goneId + ", which no longer exists. Enter a new Order ID for this deck.";
     document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = displayName(S.user); });
     document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = S.myTeam || ""; });
     showDashboardLink(S.user);   // Open dashboard from the first step: designers check what they're assigned before typing the order (v2.74)
@@ -2083,6 +2113,7 @@ function askOrder() {
       }
       docStore.set("slideqa.project", order); docStore.set("slideqa.orderSet", "1");
       docStore.set("slideqa.workfile", $("orderWork").hidden ? "" : orderId(order));
+      $("orderGone").hidden = true;
       resolve();
     };
   });

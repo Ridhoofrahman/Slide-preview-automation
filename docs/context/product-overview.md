@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.79**:
+- Panel **v2.80**:
+  - a deck whose saved order was deleted asks for the Order ID again, with a banner (v2.80);
   - Compare original available to DMs again (v2.79);
   - slide previews as JPG on Drive (v2.78, 2 Dec): mock data only; needs the `drive-upload` redeploy;
   - compile in the customer's file (v2.77, 2 Dec): built and tested with mock data only, waiting for a real PowerPoint test;
