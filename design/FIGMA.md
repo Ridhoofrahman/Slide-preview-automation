@@ -23,7 +23,7 @@ Pages: **Review page**, **Review page (as built)**, **From Paper** (copies of tw
 | 112:1499 | Board frames |
 | 701:7378 | **Activity event** component set (page Review page): Type = Sent / Approved / Changes requested / Comment / Voice note / Sent to customer × State Default / Hover; booleans Note (Sent), Quote, Pin. Built 2026-11-23 from the code as the base for Uda's redesign |
 | 702:7251 | Activity · all states: every sentence variation, panel normal (day groups), panel empty, behaviour notes |
-| 1440:63800 | Side nav with the **Activity** button (third item after a dot divider, `list-timeline`) |
+| 1440:63800 | Side nav (Distribution, Assigned orders). The **Activity** button moved to the bottom card above the photo: 1440:63801 (2026-12-02) |
 | 1440:66675 | **Activity panel** (2026-12-02): 400 wide, header with the date row (chevrons, calendar, "Today, 6 Oct 2026"), events. Built |
 | 1440:66770 | Activity panel · **empty** (sleeping calendar, "New activity will appear here"). Built |
 | 1440:66131 | Activity panel in place over the Distribution page (position only) |
