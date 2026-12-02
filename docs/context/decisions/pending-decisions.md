@@ -2,7 +2,7 @@
 
 ## Waiting on Uda
 - **Drive file name messages (v2.84):** test in real PowerPoint (`drive-upload` with the 180-character limit redeployed by Uda, 2 Dec 2026).
-- **Replace own sent slide (v2.82):** test in real PowerPoint.
+- **Replace own sent slide / pasted-over deck (v2.85):** test in real PowerPoint.
 - **Temporary DM go-live:**
   - confirm `sql/temp-dms.sql`, then `sql/temp-dm-notify.sql`, ran on live;
   - test with a real designer account.
@@ -22,6 +22,7 @@
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
+- **Pilot (#354336):** designer pasted a reworked deck over the original; slides lost their positions. Fixed in v2.85. Workaround used: a new order.
 - **Parked:** "Assigned to you" missing on slide 8 (a designer assigned 8–10). Likely cause: a different file copy plus accepting the purple working-file note. Other designers are fine.
 - **Windows sideload via the registry installer** doesn't show the add-in. Rollout goes through M365 (IT) anyway.
 - **30-day retention** deletes the slide files of idle orders. Drive finals stay; a possible fallback source for compile.

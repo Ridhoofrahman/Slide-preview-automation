@@ -24,7 +24,8 @@
 - Lets a slide be sent as another order position.
 - Positions held by another sent slide are disabled.
 - A sent slide can move with its next version.
-- A designer can replace their own sent slide with a different slide (e.g. pasted from another file): pick its position, labelled 'replaces your sent slide'; it is sent as the next version (v2.82). Positions sent by other designers stay locked.
+- A designer can replace their own sent slide with a different slide (e.g. pasted from another file): pick its position, labelled 'replaces your sent slide'; it is sent as the next version (v2.82). If a designer's sent slide is no longer in the file, its position is free and the slide now in that place takes it as the next version (v2.85). Positions sent by other designers stay locked.
+  - Only sent slides from this same file free their position; slides the designer sent from another working file keep theirs.
 
 ## Alternatives and working files
 - **Alternative slides:** send a slide as an alternative of slide N (labelled 1a, 1b); they go at the end of the deck.

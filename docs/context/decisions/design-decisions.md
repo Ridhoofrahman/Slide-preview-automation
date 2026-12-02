@@ -12,7 +12,7 @@
 - Order identity = order number. Revisions keep the same ID as their First Draft (Inner Platform).
 - Distribution is per stage; only the latest stage counts.
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8.
-- Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version. A designer may replace their own sent slide with another slide; it becomes the next version of that position.
+- Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version. A designer may replace their own sent slide with another slide; it becomes the next version of that position. A designer's sent slide that is no longer in the file frees its position. Other designers' positions stay locked.
 - A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
 
 ## Access

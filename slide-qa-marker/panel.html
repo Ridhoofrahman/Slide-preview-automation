@@ -855,7 +855,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.84";
+const APP_VERSION = "2.85";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1454,7 +1454,19 @@ function mapPositions() {
     const h = Object.keys(sentAt).filter((id) => id !== x.id && sentAt[id] === m);
     if (h.length && h.every((id) => mySentAt(id, m))) { S.replacing[x.id] = h[0]; h.forEach((id) => { delete sentAt[id]; }); }
   });
-  S.gaveUp = new Set([...(S.replacedIds || []), ...Object.values(S.replacing)]);
+  // Rule B (v2.85, pilot order #354336: reworked slides pasted over the deck, old slides deleted): a position held only
+  // by a sent slide of mine from THIS file that is no longer in the file is free; the slide that lands there takes it
+  // over as the next version. Only this file's slides (S.latest): my sent slides from another working file keep theirs.
+  const orphan = {};   // position -> my old slide id (gone from the file)
+  Object.keys(sentAt).forEach((id) => {
+    if (mine.has(id) || !mySentAt(id, sentAt[id])) return;
+    const pos = sentAt[id];
+    if (Object.keys(sentAt).some((o) => o !== id && sentAt[o] === pos && !(!mine.has(o) && mySentAt(o, pos)))) return;   // someone else holds it too: locked
+    if (!orphan[pos] || ((S.latest[id] || {}).version || 0) > ((S.latest[orphan[pos]] || {}).version || 0)) orphan[pos] = id;
+  });
+  Object.keys(sentAt).forEach((id) => { if (orphan[sentAt[id]] && !mine.has(id)) delete sentAt[id]; });
+  S.gaveUp = new Set([...(S.replacedIds || []), ...Object.values(S.replacing), ...Object.values(orphan)]);
+  const takeOver = () => S.slides.forEach((x) => { if (x.n && orphan[x.n] && !S.replacing[x.id]) S.replacing[x.id] = orphan[x.n]; });
   // Positions held by sent slides. A sent slide of mine that's being moved gives its old place up.
   const held = {};   // position -> slide_id
   Object.keys(sentAt).forEach((id) => {
@@ -1473,6 +1485,7 @@ function mapPositions() {
     const free = slots.filter((n) => !used.has(n));
     S.slides.forEach((x) => { if (x.n == null && S.gaveUp.has(x.id)) x.n = 0; });   // replaced by another slide: "Not to work"
     S.slides.forEach((x) => { if (x.n == null) { x.n = free.shift() || 0; if (x.n) used.add(x.n); } });
+    takeOver();
     return;
   }
   // 3b) original deck: the rest keep their own position; if it's taken, use one a moved slide left free
@@ -1483,7 +1496,7 @@ function mapPositions() {
     if (S.gaveUp.has(x.id)) { x.n = 0; return; }   // replaced by another slide and its own place is taken: "Not to work"
     const v = vacated.find((y) => !used.has(y)); x.n = v || 0; if (v) used.add(v);
   });
-  void mine;
+  takeOver();
 }
 // ---- alternative slides: an extra slide sent as an alternative of one of my assigned slides
 function savedAlts() { try { return JSON.parse(docStore.get("slideqa.alt") || "{}"); } catch (e) { return {}; } }

@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.84**:
+- Panel **v2.85**:
+  - a sent slide of mine that is no longer in the file frees its position; the slide now there takes it as the next version (v2.85, pilot order #354336);
   - Drive file name: up to 180 characters with its own message; a leading order number is removed (v2.84, pilot order #354336);
   - Compare original stays available after sending (Waiting for review, Change needed, Approved) (v2.83);
   - a designer can replace their own sent slide with a different slide; it is sent as the next version of that position (v2.82, pilot bug on order #354336);
