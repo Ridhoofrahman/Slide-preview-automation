@@ -855,7 +855,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.82";
+const APP_VERSION = "2.83";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1263,8 +1263,9 @@ function render() {
   if ($("altBtn").hidden && S.closeAltPop) S.closeAltPop();
   $("actions").hidden = btn.hidden && upd.hidden && cancel.hidden && !$("msg").textContent;
   // Compare with original: on my slides; switching slides collapses the bar (the original stays connected)
-  // Only before sending (new slide, or preparing the next version); once sent, the bar is hidden
-  const cmpShow = !!cur && (mine || !!alt) && !idClash && (v.mode === "notsent" || v.mode === "update");   // DMs too (Uda, 2026-12-02, v2.79)
+  // Before and after sending (v2.83): not sent, preparing the next version, and sent (Waiting for review, Change needed, Approved),
+  // so designers can re-check before a new version. Moved slides compare with the original at their order position (cur.n)
+  const cmpShow = !!cur && (mine || !!alt) && !idClash && (v.mode === "notsent" || v.mode === "update" || v.mode === "locked");   // DMs too (Uda, 2026-12-02, v2.79)
   if (CMP.open && cur && CMP.slideId !== cur.id) cmpCollapse();
   renderCmp(cmpShow);
   renderFile();

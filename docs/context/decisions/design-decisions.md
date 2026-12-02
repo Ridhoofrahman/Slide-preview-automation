@@ -29,6 +29,7 @@
 - No Ignore button.
 - Categories + location in the titles.
 - Hyperlinks count (missing / changed).
+- Available before and after sending (all statuses), 2 Dec 2026.
 
 ## Compile
 - **One flow for every stage:** the DM opens the customer's latest file (always downloaded from the Inner Platform) and Slideshot replaces only the stage's approved slides.

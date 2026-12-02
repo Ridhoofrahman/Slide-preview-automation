@@ -6,6 +6,7 @@
 - **Running a check:** opening the bar checks the active slide; so does **Check again**.
   - Switching slides closes the bar; the original stays connected.
   - The × (remove the original) shows only while the bar is open.
+- **After sending:** the bar stays available for sent slides (Waiting for review, Change needed, Approved), so designers can re-check before sending a new version. Moved slides compare against the original at their order position.
 - **What it compares:**
   - the original slide at the **same order position**;
   - **exact match** (only layout whitespace is ignored);

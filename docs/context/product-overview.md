@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.82**:
+- Panel **v2.83**:
+  - Compare original stays available after sending (Waiting for review, Change needed, Approved) (v2.83);
   - a designer can replace their own sent slide with a different slide; it is sent as the next version of that position (v2.82, pilot bug on order #354336);
   - Embedded fonts step removed from the Drive form (v2.81);
   - a deck whose saved order was deleted asks for the Order ID again, with a banner (v2.80);
