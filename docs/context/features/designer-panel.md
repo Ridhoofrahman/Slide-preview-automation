@@ -19,6 +19,7 @@
 - **Mark slide N ready for review** sends the image and the slide .pptx ("Sending file… n%" → "File sent!").
 - **Note for the DM:** pen icon, added before sending.
 - **New versions:** "Upload the latest version" → "Send vN". Older versions stay visible to the DM.
+- **Version numbers continue across files** (v2.87): a send continues the position's series, after its highest version and its number of sends, so a revision done in another file doesn't restart at v1 (First Draft v1-v3 in file A + v1 in file B → the next send is v5). The panel shows the same labels as the dashboard.
 
 ## Change slide position
 - Lets a slide be sent as another order position.

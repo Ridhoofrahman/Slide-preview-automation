@@ -7,6 +7,7 @@
 <link rel="icon" href="assets/icon-32.png?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="positions.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Vampiro+One&display=swap" rel="stylesheet">
@@ -1585,6 +1586,8 @@ const $ = (id) => document.getElementById(id);
 const keyOf = (s) => s.file_key + "|" + s.slide_id;
 // The review key a shot is listed under (a replaced slide's versions sit under the slide that replaced it)
 const slideKeyOf = (s) => (S.keyFor && S.keyFor[s.id]) || keyOf(s);
+// Version label inside the position's series (v2.87): v1…vN by created_at, across files
+const verLabel = (s) => "v" + SlidePositions.label(S.versions[slideKeyOf(s)] || [s], s);
 // Assigning and adjusting: DMs and a temporary DM (who stands in when the DM is out, Uda 2026-12-01); designers only view
 const canAssign = () => !S.viewer;
 // Deleting (orders, slides, housekeeping): real DMs only
@@ -1726,26 +1729,18 @@ async function cleanupOldProjects() {
   await S.sb.from("project_status").delete().in("key", keys);
 }
 function buildIndex() {
-  S.versions = {};
-  S.shots.forEach((s) => { (S.versions[keyOf(s)] = S.versions[keyOf(s)] || []).push(s); });
-  Object.values(S.versions).forEach((a) => a.sort((x, y) => y.version - x.version));
-  // Replace own sent slide (panel v2.82): a designer may send a different slide (new slide id) at a position they
-  // already sent; it carries the next version. Merge the old slide's versions under the new one, so the position
-  // shows once with its versions in order. Old duplicates (same version, or another designer) are left alone.
+  // One position = one slide across files (panel v2.87, positions.js): a slide superseded at its position (same designer,
+  // or sent before the order's current stage was assigned) joins the slide that holds the position now, so the strip
+  // shows one card with every version, v1…vN by created_at. Stage start = first created_at of the current stage's rows.
+  const starts = {}, owners = {};   // owners: "order|position" -> assignee id in the current stage
   {
-    const heads = Object.entries(S.versions).filter(([, a]) => !a[0].alternative_of && a[0].slide_number);
-    heads.forEach(([k, a]) => {
-      const r = a[0], pk = (r.project || "").trim().toLowerCase();
-      const q = heads.filter(([k2, b]) => k2 !== k && S.versions[k2] && (b[0].project || "").trim().toLowerCase() === pk && b[0].slide_number === r.slide_number
-        && (b[0].designer_id && r.designer_id ? b[0].designer_id === r.designer_id : b[0].designer === r.designer)
-        && b[0].version > r.version && String(b[0].created_at || "") > String(r.created_at || ""))
-        .sort((x, y) => String(y[1][0].created_at || "").localeCompare(String(x[1][0].created_at || "")))[0];
-      if (!q || !S.versions[k]) return;
-      S.versions[q[0]] = q[1].concat(a).sort((x, y) => y.version - x.version || String(y.created_at || "").localeCompare(String(x.created_at || "")));
-      q[1] = S.versions[q[0]];
-      delete S.versions[k];
-    });
+    const by = {}; Object.values(S.assignments || {}).flat().forEach((a) => { const id = orderId(a.order_name || a.order_key); (by[id] = by[id] || []).push(a); });
+    Object.entries(by).forEach(([id, rows]) => { const cur = currentStageRows(rows); starts[id] = cur.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
+      cur.forEach((a) => (a.slides || []).forEach((n) => { owners[id + "|" + n] = a.assignee_id; })); });
   }
+  S.stageStarts = starts;
+  const g = SlidePositions.groups(S.shots, (id) => starts[id] || "", (id, n) => owners[id + "|" + n] || null);
+  S.versions = g.groups;
   S.keyFor = {}; Object.entries(S.versions).forEach(([k, a]) => a.forEach((s) => { S.keyFor[s.id] = k; }));
   S.projects = {};
   Object.values(S.versions).forEach((a) => {
@@ -2515,7 +2510,7 @@ function actEvents() {
   shots.forEach((x) => {
     const what = x.alternative_of ? "an alternative of slide " + x.alternative_of : "slide " + x.slide_number;
     ev.push({ t: x.created_at, kind: "sent", shot: x, note: (x.note || "").trim(),
-      parts: [[who(x.designer), 1], [" sent " + (x.version > 1 ? "v" + x.version + " of " : "") + what + " of ", 0], [order(x) + ((x.note || "").trim() ? " with note" : ""), 1]] });
+      parts: [[who(x.designer), 1], [" sent " + (verLabel(x) !== "v1" ? verLabel(x) + " of " : "") + what + " of ", 0], [order(x) + ((x.note || "").trim() ? " with note" : ""), 1]] });
     if (x.reviewed_at && (x.status === "approved" || x.status === "changes"))
       ev.push({ t: x.reviewed_at, kind: x.status, shot: x,
         parts: [[who(x.reviewed_by), 1], [(x.status === "approved" ? " approved slide " : " requested changes on slide ") + slideLabel(x) + " of ", 0], [order(x), 1]] });
@@ -2731,8 +2726,13 @@ async function saveAssign() {
     // Replace only this stage's rows (and, when adjusting, the stage being edited); other stages stay as history
     const keys = [...new Set([key, "order #" + key, name.toLowerCase(), S.project || ""].filter(Boolean))];
     const orig = $("assignDialog").dataset.origStage || "", editing = $("asOrder").readOnly;
-    const found = await S.sb.from("slide_assignments").select("id,stage").in("order_key", keys); if (found.error) throw found.error;
-    const ids = (found.data || []).filter((x) => (x.stage || "") === stage || (editing && (x.stage || "") === orig) || (!x.stage && !(found.data || []).some((y) => y.stage))).map((x) => x.id).filter(Boolean);
+    const found = await S.sb.from("slide_assignments").select("id,stage,created_at").in("order_key", keys); if (found.error) throw found.error;
+    const gone = (found.data || []).filter((x) => (x.stage || "") === stage || (editing && (x.stage || "") === orig) || (!x.stage && !(found.data || []).some((y) => y.stage)));
+    const ids = gone.map((x) => x.id).filter(Boolean);
+    // Panel v2.86: a stage starts when it was first assigned (compile counts slides sent after that). Adjusting the same
+    // stage re-creates its rows, so they keep the old rows' created_at and the stage start doesn't move.
+    const started = gone.filter((x) => (x.stage || "") === stage && x.created_at).map((x) => String(x.created_at)).sort()[0];
+    if (started) rows.forEach((x) => { x.created_at = started; });
     if (ids.length) { const del = await S.sb.from("slide_assignments").delete().in("id", ids); if (del.error) throw del.error; }
     let ins = await S.sb.from("slide_assignments").insert(rows), lite = false;
     if (ins.error && /column|schema cache/i.test(ins.error.message || "") && ASSIGN_EXTRA.some((c) => (ins.error.message || "").includes(c))) {
@@ -2922,11 +2922,11 @@ async function renderReview() {
   const proj = S.projects[(shot.project || "").trim().toLowerCase()];
   renderHeaderState(proj);
   const sel = $("versionSelect"); sel.innerHTML = "";
-  vers.forEach((v) => { const o = el("option", "", "v" + v.version); o.value = v.id; if (v.id === shot.id) o.selected = true; sel.append(o); });
+  vers.forEach((v) => { const o = el("option", "", verLabel(v)); o.value = v.id; if (v.id === shot.id) o.selected = true; sel.append(o); });
   $("versionWrap").hidden = vers.length < 2;
   // Older version: a purple banner in the panel points to the latest one
   $("olderBanner").hidden = isLatest;
-  $("olderText").textContent = "v" + latest.version + " is available";
+  $("olderText").textContent = verLabel(latest) + " is available";
 
   // Panel title: Order ID, slide number and status
   const oid = orderId(shot.project);
@@ -2956,7 +2956,7 @@ async function renderReview() {
 
   renderRail();
   if (S.lastScrollKey !== S.slideKey) { $("rvWork").scrollTop = 0; $("rvStripWrap").classList.remove("stuck"); S.lastScrollKey = S.slideKey; }
-  const img = $("rvImg"); img.alt = "Slide " + slideLabel(shot) + ", version " + shot.version;
+  const img = $("rvImg"); img.alt = "Slide " + slideLabel(shot) + ", version " + verLabel(shot).slice(1);
   try { await ensureUrls([shot]); } catch (e) {}
   if (img.src !== urlFor(shot)) img.src = urlFor(shot);
 

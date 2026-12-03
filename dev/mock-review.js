@@ -54,6 +54,17 @@ db.temp_dms=[];
 if(new URLSearchParams(location.search).get('tdm')||VIEWER==='temp'){const at=(d,hh)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(hh,0,0,0);return x.toISOString()};const hr=new Date().getHours();
  db.temp_dms.push({id:'t1',user_id:'uBudi',name:'Budi',team:'Cascade',starts_at:at(0,Math.max(0,hr-1)),ends_at:at(0,Math.min(23,hr+3)),note:'Approve the Northwind slides first, the customer is waiting.',created_by:'dm1'},
   {id:'t2',user_id:'uRama',name:'Rama',team:'Cascade',starts_at:at(1,13),ends_at:at(1,17),note:null,created_by:'dm1'});}
+// ?xfile=1 (v2.87, pilot #354513): order #354513, Bela's First Draft in file A (slide 4 up to v3), Revision 1 (slides 2, 4) from
+// file B with the same slide ids, versions restarted at v1. ?xfile=twice: Kevin also sent slide 4 in Revision 1.
+{const XF=new URLSearchParams(location.search).get('xfile');if(XF){const P='Order #354513';
+ const R=(id,fk,num,ver,mins,status,des)=>Object.assign(shot(P,num,'sid'+num,'a',status||'approved',mins,'Cascade',des||'Bela'),{id,file_key:fk,version:ver});
+ for(let k=1;k<=5;k++)db.slide_shots.push(R('A'+k,'fkA',k,1,800-k));
+ db.slide_shots.push(R('A4v2','fkA',4,2,700),R('A4v3','fkA',4,3,600),R('B2','fkB',2,1,150,'approved'),R('B4','fkB',4,1,140,'ready'));
+ if(XF==='moved')db.slide_shots.push(Object.assign(R('K4','fkK',4,1,100,'approved','Kevin'),{slide_id:'kevin4',designer_id:'uKevin'}));
+ if(XF==='twice')db.slide_shots.push(Object.assign(R('K4','fkK',4,1,100,'ready','Kevin'),{slide_id:'kevin4'}));
+ const A=(st,sl,mins)=>({order_key:'354513',order_name:P,assignee_id:'uBela',assignee_name:'Bela',assignee_team:'Cascade',slides:sl,stage:st,created_by:'dm1',created_team:'Cascade',created_at:iso(mins)});
+ db.slide_assignments.push(A('First Draft',[1,2,3,4,5],900),A('Revision 1',XF==='moved'?[2]:[2,4],250));
+ if(XF==='moved')db.slide_assignments.push(Object.assign(A('Revision 1',[4],250),{assignee_id:'uKevin',assignee_name:'Kevin'}));}}
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
 // ?act=1: Activity panel events today (sent with note, v2, alternative, approved, changes, comment with pin, voice note) and yesterday;
 // ?act=empty: nothing happened today (everything is 2+ days old); &actopen=1 opens the panel after load (for screenshots)

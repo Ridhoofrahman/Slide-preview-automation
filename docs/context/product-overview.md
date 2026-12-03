@@ -25,7 +25,9 @@
 6. The DM copies the link for the PM.
 
 ## Status (2 Dec 2026)
-- Panel **v2.85**:
+- Panel **v2.87**:
+  - one position = one slide across files: a revision sent from another file replaces the older sends on the dashboard, in counts and in compile; version numbers continue across files (v2.87, pilot order #354513);
+  - compile counts a slide for a stage when it was sent after the stage was assigned (a late First Draft upload no longer hides the revision slides); a warning before uploading a revision the file isn't compiled for (v2.86, pilot order #354513);
   - a sent slide of mine that is no longer in the file frees its position; the slide now there takes it as the next version (v2.85, pilot order #354336);
   - Drive file name: up to 180 characters with its own message; a leading order number is removed (v2.84, pilot order #354336);
   - Compare original stays available after sending (Waiting for review, Change needed, Approved) (v2.83);

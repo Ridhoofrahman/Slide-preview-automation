@@ -24,6 +24,19 @@ if(st==='seed'){db.slide_shots.push({id:'a8',file_key:'fk-1234:u-bela',slide_id:
 // ?replace=1 (v2.82): Bela sent slide 8 (v1) and Kevin sent his own slide at position 3, so 3 stays locked for Bela.
 // window.__pasteOver(8) replaces file slide 8 with a pasted slide (new slide id), as a designer would.
 if(qs.get('replace')){db.slide_shots.push({id:'r8',file_key:'fk-1234:u-bela',slide_id:ids[7],project:'Order #45236',slide_number:8,designer:'Bela',designer_id:'u-bela',team:'Cascade',status:'changes',version:1,image_path:'p',created_at:iso(20),total_slides:10},{id:'k3',file_key:'fk-9:u-kevin',slide_id:'kevin-3',project:'Order #45236',slide_number:3,designer:'Kevin',designer_id:'u-kevin',team:'Cascade',status:'ready',version:1,image_path:'p',created_at:iso(15),total_slides:10});}
+// ?xfile=1 (v2.87, pilot #354513): Bela did the First Draft in file A (fk-A; slide 4 up to v3) and Revision 1 (slides 2, 4)
+// in this file (fk-1234) with the same slide ids; versions restarted at v1 here. ?xfile=twice: Kevin also sent slide 4 in Revision 1.
+if(qs.get('xfile')){const R=(o)=>Object.assign({project:'Order #45236',alternative_of:null,designer:'Bela',designer_id:'u-bela',team:'Cascade',status:'approved',image_path:'p',total_slides:10},o);
+ db.slide_assignments=[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[1,2,3,4,5,6],stage:'First Draft',created_at:iso(900)},
+  {order_key:'45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[2,4],stage:'Revision 1',created_at:iso(250)}];
+ [1,2,3,4,5,6].forEach(k=>db.slide_shots.push(R({id:'A'+k+'v1',file_key:'fk-A:u-bela',slide_id:ids[k-1],slide_number:k,version:1,created_at:iso(800-k)})));
+ db.slide_shots.push(R({id:'A4v2',file_key:'fk-A:u-bela',slide_id:ids[3],slide_number:4,version:2,created_at:iso(700)}),R({id:'A4v3',file_key:'fk-A:u-bela',slide_id:ids[3],slide_number:4,version:3,created_at:iso(600)}));
+ db.slide_shots.push(R({id:'B2v1',file_key:'fk-1234:u-bela',slide_id:ids[1],slide_number:2,version:1,created_at:iso(150)}),R({id:'B4v1',file_key:'fk-1234:u-bela',slide_id:ids[3],slide_number:4,version:1,created_at:iso(140)}));
+ if(qs.get('xfile')==='moved'){db.slide_assignments[1].slides=[2];db.slide_assignments.push({order_key:'45236',order_name:'Order #45236',assignee_id:'u-kevin',assignee_name:'Kevin',assignee_team:'Cascade',slides:[4],stage:'Revision 1',created_at:iso(250)});db.slide_shots.push(R({id:'K4',file_key:'fk-9:u-kevin',slide_id:'kevin-4',slide_number:4,version:1,designer:'Kevin',designer_id:'u-kevin',created_at:iso(100)}));}
+ if(qs.get('xfile')==='twice')db.slide_shots.push(R({id:'K4',file_key:'fk-9:u-kevin',slide_id:'kevin-4',slide_number:4,version:1,designer:'Kevin',designer_id:'u-kevin',created_at:iso(100)}));
+ db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Deck',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(60)});
+ const lat={};db.slide_shots.forEach(r=>{const k=r.file_key+'|'+r.slide_id;if(!lat[k]||r.version>lat[k].version)lat[k]=r});
+ Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));}
 window.__db=db;window.__pasteOver=(k)=>{const old=ids[k-1];ids.splice(k-1,1,'pasted'+k+'#'+Math.random().toString(36).slice(2,6));return old;};
 if(st==='changes'){db.slide_shots.push({id:'s1',file_key:'fk-1234:u-bela',slide_id:ids[0],project:'Order #45236',slide_number:1,designer:'Bela',designer_id:'u-bela',status:'changes',reviewed_by:'Habillian B Putro',reviewed_at:iso(4),version:1,image_path:'p',created_at:iso(5),total_slides:5});db.shot_comments.push({id:'c1',shot_id:'s1',author:'Habillian B Putro',author_id:'u-dm',body:'Make the title bigger and align the chart to the left.',x:0.6,y:0.4,resolved:false,created_at:iso(4)});}
 if(st==='approved')db.slide_shots.push({id:'s1',file_key:'fk-1234:u-bela',slide_id:ids[0],project:'Order #45236',slide_number:1,designer:'Bela',designer_id:'u-bela',status:'approved',reviewed_by:'Habillian B Putro',reviewed_at:iso(4),version:1,image_path:'p',created_at:iso(5),total_slides:5});
@@ -55,6 +68,11 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  if(sm==='rev'){db.slide_shots.forEach(r=>{r.created_at=iso(300)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]));
   db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(200)});
   db.slide_shots.push(S(2,'anwar',{id:'r2',version:2,created_at:iso(30)}),S(3,'anwar',{id:'r3',version:2,created_at:iso(20)}));}
+ // late (v2.86, pilot #354513): Revision 1 assigned 250 min ago, revised slides sent from another working file 150/120 min ago,
+ // the First Draft uploaded to Drive only 60 min ago. ?stage=late&rowsat=0 = rows without created_at (falls back to the upload).
+ if(sm==='late'){db.slide_shots.forEach(r=>{r.created_at=iso(400)});db.slide_assignments.forEach(a=>{a.created_at=iso(500)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]).map(a=>Object.assign(a,qs.get('rowsat')==='0'?{}:{created_at:iso(250)})));
+  db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(60)});
+  db.slide_shots.push(S(2,'anwar',{id:'r2',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-2',version:1,created_at:iso(150)}),S(3,'anwar',{id:'r3',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-3',version:1,created_at:iso(120)}));}
  if(sm==='again')settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'First Draft',at:iso(90),alts:[]});
  const lat={};db.slide_shots.forEach(r=>{const k=r.file_key+'|'+r.slide_id;if(!lat[k]||r.version>lat[k].version)lat[k]=r});
  Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));

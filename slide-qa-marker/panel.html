@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="slide-details.js"></script>
 <script src="config.js"></script>
+<script src="positions.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Vampiro+One&display=swap" rel="stylesheet">
@@ -402,6 +403,10 @@
   .dv-fail { display: flex; gap: 4px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 20px; color: #D62020; }
   .dv-fail svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
   .dv-fail[hidden] { display: none; }
+  /* v2.86: uploading a revision that this file isn't compiled for (no Figma yet; yellow = .msg.warn) */
+  .dv-warn { display: flex; flex-direction: column; gap: 12px; }
+  .dv-warn[hidden], .dv-actions[hidden] { display: none; }
+  .dv-warn .msg.warn { margin: 0; font-size: 14px; line-height: 20px; }
   /* Bottom progress while uploading (D7) */
   .dv-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #F7F9FC; z-index: 4; }
   .dv-bar[hidden] { display: none; }
@@ -746,7 +751,14 @@
           </div>
           <input type="file" id="dvFontsFile" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
         </div>
-        <div class="dv-actions">
+        <div class="dv-warn" id="dvWarn" hidden>
+          <p class="msg warn" id="dvWarnText" role="alert"></p>
+          <div class="dv-actions">
+            <button id="dvWarnCompile" class="cp-primary" type="button">Compile first</button>
+            <button id="dvWarnGo" class="cp-secondary" type="button">Upload anyway</button>
+          </div>
+        </div>
+        <div class="dv-actions" id="dvActions">
           <button id="dvBtn" class="cp-primary" type="button">Upload to Drive</button>
           <button id="dvCancel" class="cp-secondary" type="button" hidden>Cancel</button>
         </div>
@@ -855,7 +867,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.85";
+const APP_VERSION = "2.87";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1007,8 +1019,10 @@ async function loadAssignments() {
   const data = currentStageRows(res.data || []);
   // Slides already sent under this order number, to spot a different deck using the same number
   const names = [...new Set([projectName(), "Order #" + id, "#" + id, id, ...data.map((a) => a.order_name)])];
-  const sent = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,alternative_of,created_at").in("project", names).limit(1000);
+  const sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id").in("project", names).limit(1000);
   S.orderShots = sent.error ? [] : sent.data;
+  // The current stage started when it was first assigned (v2.87: older sends at a position give way to newer ones)
+  S.stageStart = data.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
   S.assignLoaded = true;
   if (data.length && data[0].order_name && data[0].order_name !== projectName()) docStore.set("slideqa.project", data[0].order_name);
   S.assign = {}; S.mySlides = [];
@@ -1195,7 +1209,7 @@ function render() {
   // Version badge only matters once there's more than one version
   const showBadge = locked;   // Figma: "v1 sent, 5 min ago" on every sent slide
   $("sentBadge").hidden = !showBadge;
-  if (showBadge) $("sentBadge").textContent = "v" + shot.version + " sent, " + ago(shot.created_at);
+  if (showBadge) $("sentBadge").textContent = verLabel(shot) + " sent, " + ago(shot.created_at);
   $("refreshBtn").hidden = v.mode !== "update";
   const justSent = !!(cur && S.justSent[cur.id] && Date.now() - S.justSent[cur.id] < 2600);
   $("sentOverlay").hidden = !justSent;
@@ -1231,7 +1245,7 @@ function render() {
   const canPrimary = v.mode === "notsent" || v.mode === "update";
   btn.hidden = !canPrimary;
   btn.disabled = !canPrimary || S.busy || !S.canImage;
-  btn.textContent = v.mode === "update" ? "Send v" + (shot.version + 1) + " for review" : alt ? "Send as alternative of slide " + alt : cur ? "Mark slide " + cur.local + " ready for review" : "Select a slide";
+  btn.textContent = v.mode === "update" ? "Send v" + nextVersion(cur) + " for review" : alt ? "Send as alternative of slide " + alt : cur ? "Mark slide " + cur.local + " ready for review" : "Select a slide";
   cancel.hidden = v.mode !== "update"; cancel.disabled = S.busy;
   upd.hidden = !(locked && shot.status !== "approved");
   // Once the DM has distributed the order, only your own slides can be sent
@@ -1278,7 +1292,7 @@ function render() {
   if (locked && cs.length) {
     $("feedbackTitle").textContent = "Feedback (" + cs.length + ")";
     const m = $("feedbackMeta"); m.innerHTML = "";
-    const ver = document.createElement("span"); ver.className = "ver"; ver.textContent = "v" + shot.version; m.append(ver);
+    const ver = document.createElement("span"); ver.className = "ver"; ver.textContent = verLabel(shot); m.append(ver);
     if (shot.reviewed_by) { const dot = document.createElement("span"); dot.className = "dot"; const by = document.createElement("span"); by.className = "by"; by.title = "Reviewed by " + shot.reviewed_by; by.textContent = "Reviewed by " + shot.reviewed_by; m.append(dot, by); }
     let pinNo = 0;
     cs.forEach((c) => {
@@ -1396,39 +1410,59 @@ async function refreshDeck() {
 /* ---------- actions ---------- */
 
 // ---- working file: map local slides to the order positions the DM assigned me
-// Where each slide currently sits in the order = the position of its latest sent version (what the DM sees)
+// Every send of this order we know of: the order's rows (any file, any designer) plus this file's latest rows
+function orderRows() {
+  const by = {}; (S.orderShots || []).forEach((r) => { by[r.id || (r.file_key + "|" + r.slide_id + "|" + r.version)] = r; });
+  Object.values(S.latest || {}).forEach((r) => { by[r.id || (r.file_key + "|" + r.slide_id + "|" + r.version)] = r; });
+  return Object.values(by);
+}
+const myFileKeys = () => new Set([fileKey(), baseFileKey()]);
+// Where each slide currently sits in the order = the position of its latest sent version (what the DM sees).
+// v2.87 (positions.js): one position = one slide across files; a send superseded at its position (same designer, or
+// sent before the current stage was assigned) holds nothing. This file's rows win when another file has the same slide id.
 function sentPositions() {
-  const latest = {};
-  (S.orderShots || []).filter((r) => !r.alternative_of).forEach((r) => { const k = r.slide_id; if (!latest[k] || (r.version || 0) > (latest[k].version || 0)) latest[k] = r; });
-  Object.values(S.latest || {}).filter((r) => !r.alternative_of).forEach((r) => { const k = r.slide_id; if (!latest[k] || (r.version || 0) >= (latest[k].version || 0)) latest[k] = r; });
-  const byId = {}; Object.values(latest).forEach((r) => { if (r.slide_number) byId[r.slide_id] = r.slide_number; });
-  // Replace own sent slide (v2.82): a slide of mine that a newer slide of mine replaced gives its position up
-  S.replacedIds = new Set([...replacedRows(Object.values(S.latest || {}))].map((r) => r.slide_id));
-  S.replacedIds.forEach((id) => { delete byId[id]; });
+  const latest = Object.values(SlidePositions.latestBySlide(orderRows())), sup = replacedRows(latest), mineFk = myFileKeys();
+  const byId = {};
+  latest.filter((r) => !sup.has(r) && !r.alternative_of && r.slide_number).sort((x, y) => (mineFk.has(x.file_key) ? 1 : 0) - (mineFk.has(y.file_key) ? 1 : 0) || String(x.created_at).localeCompare(String(y.created_at)))
+    .forEach((r) => { byId[r.slide_id] = r.slide_number; });
+  // A slide of mine (this file) that a newer send took over gives its position up
+  S.replacedIds = new Set(latest.filter((r) => sup.has(r) && mineFk.has(r.file_key) && (S.latest || {})[r.slide_id] === r).map((r) => r.slide_id));
   return byId;   // slide_id -> position
 }
-// Replace own sent slide (v2.82): rows = latest shot per slide. A row is replaced when another slide of the same designer
-// was sent at the same position later, with a higher version (it was sent as the next version of that position).
-// Old duplicates (same version) are not replaced: they stay visible as "sent twice".
-const sameDesigner = (q, r) => (q.designer_id && r.designer_id ? q.designer_id === r.designer_id : q.designer === r.designer);
-function replacedRows(rows) {
-  const out = new Set();
-  rows.forEach((r) => {
-    if (r.alternative_of || !r.slide_number) return;
-    if (rows.some((q) => q !== r && !q.alternative_of && q.slide_number === r.slide_number && sameDesigner(q, r)
-      && (q.version || 0) > (r.version || 0) && String(q.created_at || "") > String(r.created_at || ""))) out.add(r);
-  });
-  return out;
-}
+// rows = latest shot per slide. The rows that no longer hold their position (positions.js, v2.87): a newer send at the same
+// position by the same designer (any file), or any newer send when the row was sent before the current stage was assigned.
+const sameDesigner = (q, r) => SlidePositions.sameDesigner(q, r);
+// Who the position is assigned to now (current stage): their newer send takes over from another designer's
+const panelAssignee = (o, n) => ((S.assign || {})[n] || {}).assignee_id || null;
+function replacedRows(rows, stageStart, assigneeOf) { return SlidePositions.superseded(rows, stageStart == null ? S.stageStart || "" : stageStart, assigneeOf || panelAssignee); }
 // A position held by a sent slide of mine (that slide can be replaced by another slide of mine)
 function mySentAt(id, pos) { const r = (S.latest || {})[id]; return !!r && !r.alternative_of && r.slide_number === pos && !(S.replacedIds || new Set()).has(id); }
 // The shot that counts for a slide in this file: none when another slide of mine took its position over
 function myShot(x) { return x && !(S.gaveUp && S.gaveUp.has(x.id)) ? (S.latest || {})[x.id] || null : null; }
-// Version of the next send: after this slide's own versions and, when it replaces my sent slide, after that slide's
+// Version of the next send (v2.87): continues the position's series across files, after the highest version and after the
+// number of sends, so it matches the dashboard's label (First Draft v1-v3 in file A + v1 in file B → the next is v5).
+// The series = this slide's own sends, the slide it replaces, and the slide holding its position when this send supersedes it.
+// Version label of a sent row in its position's series (as on the dashboard): v1…vN by created_at, across files
+function verLabel(shot) {
+  try { const g = SlidePositions.groups(orderRows(), S.stageStart || "", panelAssignee), k = g.keyFor[shot.id], grp = k && g.groups[k];
+    return "v" + (grp ? SlidePositions.label(grp, grp.find((r) => r.id === shot.id) || shot) : shot.version); } catch (e) { return "v" + shot.version; }
+}
 function nextVersion(x) {
   if (!x) return 1;
-  const own = ((S.latest || {})[x.id] || {}).version || 0, old = ((S.latest || {})[(S.replacing || {})[x.id]] || {}).version || 0;
-  return Math.max(own, old) + 1;
+  const fk = ((S.latest || {})[x.id] || {}).file_key || fileKey(), rows = orderRows();
+  const mineOf = (id) => rows.filter((r) => r.slide_id === id && (r.file_key === fk || myFileKeys().has(r.file_key)));
+  let join = mineOf(x.id).concat((S.replacing || {})[x.id] ? mineOf(S.replacing[x.id]) : []);
+  const pos = x.alt ? 0 : x.n;
+  if (pos) {
+    const me = { designer_id: S.user && S.user.id, designer: S.user ? displayName(S.user) : "" }, start = S.stageStart || "";
+    const assignedToMe = panelAssignee("", pos) === me.designer_id;
+    Object.values(SlidePositions.groups(rows, start, panelAssignee).groups).forEach((g) => {
+      const w = g[0];
+      if (!w || w.alternative_of || w.slide_number !== pos) return;
+      if (SlidePositions.sameDesigner(w, me) || (start && String(w.created_at) < start) || assignedToMe || g.some((r) => r.slide_id === x.id && r.file_key === fk)) join = join.concat(g);
+    });
+  }
+  return SlidePositions.nextVersion(join);
 }
 function applyWorkingMap() {
   if (!S.slides) return;
@@ -2435,7 +2469,7 @@ async function compilePlan(order) {
     if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
   const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
   let all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
-  const replaced = replacedRows(all); all = all.filter((r) => !replaced.has(r));   // a designer replaced their own sent slide
+  const replaced = replacedRows(all, ""); all = all.filter((r) => !replaced.has(r));   // a designer replaced their own sent slide
   const normal = all.filter((r) => !r.alternative_of).sort((a, b) => a.slide_number - b.slide_number || a.first.localeCompare(b.first));
   const alts = all.filter((r) => r.alternative_of).sort((a, b) => a.alternative_of - b.alternative_of || a.first.localeCompare(b.first));
   const altCount = {}; alts.forEach((r) => { const n = (altCount[r.alternative_of] = (altCount[r.alternative_of] || 0) + 1); r.label = r.alternative_of + String.fromCharCode(96 + Math.min(26, n)); });
@@ -2527,8 +2561,15 @@ async function stagePlan(order) {
   if (as.error) throw as.error;
   const rows = currentStageRows((as.data || []).filter((a) => orderId(a.order_key) === order));
   const stage = (rows.find((a) => a.stage) || {}).stage || "First Draft", si = stageIndex(stage);
-  // A slide counts for this stage when it was sent after the order's last Drive upload of an earlier stage (none: every slide counts)
-  const since = ((dl && !dl.error && dl.data) || []).filter((d) => { const i = stageIndex(d.stage); return i >= 0 && i < si; }).map((d) => String(d.uploaded_at || "")).sort().pop() || "";
+  // A slide counts for this stage when it was sent after the stage started (v2.86, pilot order #354513: the First Draft was
+  // uploaded to Drive after the Revision 1 slides were sent, so "after the last earlier upload" dropped every revised slide).
+  // Start = the earlier of: when the stage was first assigned (its rows' created_at; the dashboard keeps it when adjusting)
+  // and the last Drive upload of an earlier stage. No earlier stage at all: every slide counts.
+  const ordRows = (as.data || []).filter((a) => orderId(a.order_key) === order);
+  const upTo = ((dl && !dl.error && dl.data) || []).filter((d) => { const i = stageIndex(d.stage); return i >= 0 && i < si; }).map((d) => String(d.uploaded_at || "")).filter(Boolean).sort().pop() || "";
+  const earlier = !!upTo || ordRows.some((a) => a.stage && stageIndex(a.stage) >= 0 && stageIndex(a.stage) < si);
+  const assigned = rows.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
+  const since = !earlier ? "" : [assigned, upTo].filter(Boolean).sort()[0] || "";
   const fresh = (r) => !since || String(r.created_at) > since;
   const latest = {}, first = {};
   (sh.data || []).filter((r) => orderId(r.project) === order).forEach((r) => { const k = r.file_key + "|" + r.slide_id;
@@ -2536,8 +2577,8 @@ async function stagePlan(order) {
     if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
   const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
   let all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
-  const replaced = replacedRows(all); all = all.filter((r) => !replaced.has(r));   // a designer replaced their own sent slide
   const owner = {}; rows.forEach((a) => (a.slides || []).forEach((n) => { owner[n] = a; }));
+  const replaced = replacedRows(all, assigned, (o, n) => (owner[n] || {}).assignee_id || null); all = all.filter((r) => !replaced.has(r));   // one position = one slide across files (v2.87)
   const positions = Object.keys(owner).map(Number).sort((a, b) => a - b);
   const problems = [], items = [];
   const check = (r) => {
@@ -2607,11 +2648,13 @@ async function deckIds() {
   return ids;
 }
 // One saved slide file as base64; keeps only the last one (the size check's download is reused for the first slide)
-async function fileB64(path, label) {
-  if (CB.cache[path]) return CB.cache[path];
+// The cache key includes the version (v2.86): v2 overwrites v1 at the same path, so a path alone could hand back v1.
+async function fileB64(path, label, version) {
+  const key = path + "#v" + (version || 0);
+  if (CB.cache[key]) return CB.cache[key];
   const dl = await S.sb.storage.from("slide-files").download(path);
   if (dl.error) throw new Error("couldn't download slide " + label + " (" + (dl.error.message || dl.error) + ")");
-  const b = await blobToB64(dl.data); CB.cache = { [path]: b }; return b;
+  const b = await blobToB64(dl.data); CB.cache = { [key]: b }; return b;
 }
 // Same slide size, or PowerPoint resizes every inserted slide (white titles turned black on a 20 × 11.25 in deck, 2026-11-24)
 async function sizeProblem(p) {
@@ -2619,7 +2662,7 @@ async function sizeProblem(p) {
     if (!S.fileSz && CB.ids[0]) await firstNumFrom(await Promise.race([slideExport(CB.ids[0]), new Promise((r) => setTimeout(() => r(null), 15000))]));
     const it = p.items.find((i) => i.r && i.r.file) || (p.alts[0] ? { r: p.alts[0] } : null);
     if (!it || !S.fileSz) return "";
-    const q = await presInfo(await fileB64(it.r.file.storage_path, it.r.label));
+    const q = await presInfo(await fileB64(it.r.file.storage_path, it.r.label, it.r.file.version));
     if (!q || !q.cx || (Math.abs(q.cx - S.fileSz.cx) < 9144 && Math.abs(q.cy - S.fileSz.cy) < 9144)) return "";
     return "This file's slides are " + inchesText(S.fileSz) + ", the approved slides " + inchesText(q) + ". PowerPoint would resize them. Open the customer's latest file, then try again.";
   } catch (e) { return ""; }
@@ -2709,7 +2752,7 @@ async function runStage() {
     for (let i = CB.done; i < total; i++) {
       cpShow(head.concat([{ icon: "loader", spin: true, text: step(i) }]));
       const r = i < reps.length ? reps[i].r : alts[i - reps.length];
-      const b64 = await fileB64(r.file.storage_path, r.label);
+      const b64 = await fileB64(r.file.storage_path, r.label, r.file.version);
       if (i < reps.length) await replaceSlide(CB.targets[i], b64);
       else CB.altIds.push(await appendSlide(b64));
       CB.done = i + 1;
@@ -2756,13 +2799,22 @@ function dvCleanName(name, order) {
 const dvName = () => dvCleanName($("dvName").value);
 const dvFileName = () => DV.order + "_" + (dvName() || "Name") + "_" + $("dvStage").value + ".pptx";
 function dvPreview() { $("dvPreview").textContent = dvName() ? dvFileName() : ""; }
+// Warning instead of the buttons: this file isn't compiled for the revision being uploaded (null hides it)
+function dvWarn(stage) {
+  $("dvWarn").hidden = !stage; $("dvActions").hidden = !!stage;
+  if (!stage) return;
+  $("dvWarnText").textContent = "This file isn't compiled for " + stage + " yet. Compile it first, or upload anyway.";
+  $("dvWarnCompile").onclick = () => { dvWarn(null); openStageCompile(); };
+  $("dvWarnGo").onclick = () => { DV.anyway = true; uploadFinal(); };
+  $("dvWarnCompile").focus();
+}
 function dvNameError(msg) { $("dvNameError").textContent = msg || ""; $("dvName").setAttribute("aria-invalid", msg ? "true" : "false"); }
 const dvUploaded = (stage) => DV.list.some((d) => d.stage === stage && d.link);
 function dvBtnLabel() { if (!DV.busy) $("dvBtn").textContent = dvUploaded($("dvStage").value) ? "Replace with this file" : "Upload to Drive"; }
 // D1-D7, D10, D11: the form
 function dvShowForm() {
   $("cpFlow").hidden = true; $("dvDone").hidden = true; $("dv").hidden = false; $("dvFail").hidden = true;
-  $("dvCancel").hidden = !DV.last; dvBtnLabel(); dvPreview();
+  $("dvCancel").hidden = !DV.last; dvWarn(null); dvBtnLabel(); dvPreview();
 }
 // D8-D10a: uploaded, with the link
 function dvShowDone(d, replaced) {
@@ -2791,8 +2843,9 @@ async function enterDelivery(order) {
   sel.value = saved.stage || (STAGES.indexOf(dm) > top ? dm : top < 0 ? "First Draft" : STAGES[Math.min(STAGES.length - 1, top + 1)]);
   $("dvName").value = dvCleanName(saved.name || (list[0] && list[0].name) || "", order);
   dvNameError("");
-  sel.onchange = () => { dvBtnLabel(); dvPreview(); };
-  $("dvName").oninput = () => { dvNameError(""); dvPreview(); };
+  sel.onchange = () => { dvWarn(null); dvBtnLabel(); dvPreview(); };
+  $("dvName").oninput = () => { dvWarn(null); dvNameError(""); dvPreview(); };
+  dvWarn(null);
   $("dvBtn").onclick = uploadFinal;
   $("dvCancel").onclick = () => { if (DV.last) dvShowDone(DV.last); };
   $("dvCopy").onclick = () => copyLink(DV.last && DV.last.link);
@@ -2947,6 +3000,10 @@ async function uploadFinal() {
   if (!name) { dvNameError("Enter the file name"); $("dvName").focus(); return; }
   if (/[\\/:*?"<>|]/.test(name)) { dvNameError("Don't use \\ / : * ? \" < > |"); $("dvName").focus(); return; }
   if (name.length > DV_NAME_MAX) { dvNameError("Use " + DV_NAME_MAX + " characters or fewer."); $("dvName").focus(); return; }
+  // v2.86 (pilot order #354513: Revision 1 was uploaded without compiling, so it equalled the First Draft)
+  const mk = compiledMark();
+  if (/^Revision/.test(stage) && !DV.anyway && !(mk && mk.order === DV.order && mk.stage === stage)) { dvWarn(stage); return; }
+  DV.anyway = false; dvWarn(null);
   dvLock(true); $("dvFail").hidden = true;
   try {
     dvBar("Reading the file…", 0);

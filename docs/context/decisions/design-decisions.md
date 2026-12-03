@@ -13,6 +13,7 @@
 - Distribution is per stage; only the latest stage counts.
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8.
 - Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version. A designer may replace their own sent slide with another slide; it becomes the next version of that position. A designer's sent slide that is no longer in the file frees its position. Other designers' positions stay locked.
+- One position = one slide across files: the newest send replaces the same designer's older sends and sends from earlier stages; versions continue across files (v2.87). When the DM moves a position to another designer mid-stage, the new assignee's send takes over and the earlier designer's stays as history. Two designers at one position within the current stage are otherwise still "sent twice".
 - A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
 
 ## Access
@@ -40,7 +41,8 @@
 - Bar label **Compile slides**; button **Continue to upload** (Uda, 2 Dec 2026).
 - Slide previews (Uda, 2 Dec 2026): every slide of the final file as JPG, in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg`, made automatically with Upload to Drive; re-uploading replaces them.
 - Drive file names: up to 180 characters; a leading order number is removed.
-- A slide counts for a stage when it was sent after the order's last Drive upload of an earlier stage.
+- A slide counts for a stage when it was sent after the stage started: the earlier of when it was first assigned and the last Drive upload of an earlier stage (v2.86). A late upload of an earlier stage never changes which slides belong to the current stage.
+- Uploading a Revision that the open file isn't compiled for shows a warning with Compile first / Upload anyway (v2.86).
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).
 - No "work on a copy" banner.

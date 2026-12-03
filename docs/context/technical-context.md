@@ -8,10 +8,11 @@
 
 | File | Role |
 |---|---|
-| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 2.85) |
+| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 2.87) |
 | `review-app.html` | The dashboard |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |
+| `positions.js` | Which sent slide holds an order position (`SlidePositions`), shared by panel and dashboard (v2.87) |
 | `taskpane.html`, `review.html` | Loaders with cache-busting; don't edit |
 | `manifest.xml` | v1.0.4.0 |
 | `install/install-mac.sh`, `install/install-windows.ps1` | One-line installers |
