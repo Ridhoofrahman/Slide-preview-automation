@@ -2847,7 +2847,7 @@ function renderDoneBanner(proj) {
   }
   if (!done || st.closed) { box.hidden = true; box.dataset.sig = ""; return; }
   const n = proj.slides.length;
-  $("rvDoneText").textContent = n + (n === 1 ? " slide has" : " slides have") + " been approved and ready for you to compile";
+  $("rvDoneText").textContent = n === 1 ? "The slide is approved and ready to compile." : "All " + n + " slides are approved and ready to compile.";
   if (box.dataset.sig !== sig) { $("rvDoneSteps").hidden = true; $("rvDoneNext").setAttribute("aria-expanded", "false"); }
   box.dataset.sig = sig; box.hidden = false;
   if (!st.party) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { party: Date.now() }); doneSave(all); celebrate(box); }
