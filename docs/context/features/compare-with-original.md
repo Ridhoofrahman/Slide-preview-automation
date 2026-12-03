@@ -17,6 +17,7 @@
   - side by side with the difference highlighted;
   - the bullseye selects the text on the slide (none for notes);
   - copy on missing rows (the icon turns into a check for ~1.5 s).
+- **Colours (v2.89):** the bar is `background/neutral/default` (white), hover `background/neutral/hover` (#F7F9FC); the open content is `elevation/sunken` (#EEF2F8) with white tables; feather and Check again hover `background/accent/soft/brand` (#EEF4FF) with the icon in `icon/brand` (#3B74F5).
 - **Status:** "N differences found" / "Text matches the original". **Never blocks sending.** No Ignore button.
 
 ## Hyperlinks (patch v2.75, handed over 1 Dec)

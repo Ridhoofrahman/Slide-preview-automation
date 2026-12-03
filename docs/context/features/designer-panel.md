@@ -34,6 +34,7 @@
   - **Known flaw:** detection uses slide IDs, and a second Continue on the purple note means "yes". See pending decisions.
 
 ## Footer, numbering and feedback
+- **Dock colours** (v2.89): the bars at the bottom (file status, Compile slides, Compare original) and the footer are white (`background/neutral/default`); clickable bars hover `background/neutral/hover`.
 - **Footer** (click opens a menu): name/team, Open dashboard (every member since v2.73; also on the order step since v2.74), version, Sign out.
 - **Slide numbering** follows "Number slides from" (since v2.66).
 - **Feedback:** the DM's pins and comments show in the panel. Slack notifies the designer.

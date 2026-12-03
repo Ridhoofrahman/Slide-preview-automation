@@ -121,7 +121,7 @@
   .msg.warn { margin-top: 16px; padding: 10px 12px; border: 1px solid var(--yellow-bd); border-radius: 8px; background: var(--yellow-bg); color: var(--yellow-fg); }
   /* Slide file for compile: a quiet status row under the actions (text-xs/Regular, text/subtle) */
   /* Sending the slide file (Figma 864:18880 sending, 864:19086 failed): a bar at the top of the dock */
-  .sbar { background: #F7F9FC; transition: opacity .4s ease-out; }   /* elevation/secondary */
+  .sbar { background: #FFFFFF; transition: opacity .4s ease-out; }   /* background/neutral/default (v2.89) */
   .sbar[hidden] { display: none; }
   .sbar.fade { opacity: 0; }
   .sbar-row { display: flex; align-items: center; gap: 8px; padding: 8px 20px; font-size: 12px; line-height: 16px; font-weight: 500; color: #6A7389; }   /* text-xs/Medium, text/caption */
@@ -325,6 +325,7 @@
   .cp-txt p { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
   .cp-step.err .cp-txt p { color: #D62020; }   /* text/color/danger */
   .cp-step.ok .cp-txt p { color: #0C7F49; }    /* text/color/success */
+  .cp-step.warn .cp-txt p:first-child { color: var(--yellow-fg); }   /* v2.88: base-file warning (add-in warning text) */
   .cp-act { height: 32px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 14px/20px var(--font); color: #D62020; }
   .cp-act:hover { text-decoration: underline; text-underline-position: from-font; }
   .cp-problems { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
@@ -342,7 +343,8 @@
   .cp-secondary:hover { background: #F7F9FC; }   /* background/neutral/hover */
   .cp-primary:focus-visible, .cp-secondary:focus-visible, .cp-act:focus-visible, .dv-icobtn:focus-visible, .dv-info:focus-visible, .dv-small:focus-visible, .dv-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* Compile into the customer's file (v2.77, Figma 1385:59954): bar "Compile slides" in the dock (DMs only) and on top of the compile view */
-  .cbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 33px; padding: 8px 20px; border: 0; border-top: 1px solid #DDE4EE; background: #F7F9FC; font: 400 12px/16px var(--font); color: #6A7389; cursor: pointer; text-align: left; }
+  .cbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 33px; padding: 8px 20px; border: 0; border-top: 1px solid #DDE4EE; background: #FFFFFF; font: 400 12px/16px var(--font); color: #6A7389; cursor: pointer; text-align: left; transition: background-color .12s ease-out; }   /* background/neutral/default (v2.89) */
+  .cbar:hover { background: #F7F9FC; }   /* background/neutral/hover */
   .cbar[hidden] { display: none; }
   .dock > .cbar { border-top: 0; }   /* the dock draws the line above it */
   .cbar:not([hidden]) + .cmp { border-top: 1px solid #DDE4EE; }   /* Compile bar above Compare original (DMs): one line between the rows */
@@ -487,7 +489,7 @@
   .og-band-svg { width: 100%; height: 152px; display: block; }
   .og-wordmark { width: 79px; height: 13px; display: block; }
   /* ===== Footer (Figma 412:11104): "Name  Team", click to open "Open dashboard  v2.34 • Sign out" ===== */
-  .foot { display: block; padding: 0; font-size: 12px; line-height: 16px; color: #6A7389; background: #F7F9FC; border-top: 1px solid #DDE4EE; }
+  .foot { display: block; padding: 0; font-size: 12px; line-height: 16px; color: #6A7389; background: #FFFFFF; border-top: 1px solid #DDE4EE; }
   .foot-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; padding: 8px 20px; border: 0; background: none; text-align: left; font-family: var(--font); font-size: 12px; line-height: 16px; font-weight: 400; color: #6A7389; cursor: pointer; }
   .foot-top:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
   .foot-name { font-weight: 500; }
@@ -547,7 +549,9 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .cmp { display: flex; flex-direction: column; background: #FFFFFF; min-height: 0; }
   .cmp[hidden] { display: none; }
-  .cmp-head { flex: none; display: flex; align-items: center; gap: 16px; padding: 8px 20px; background: #F7F9FC; }
+  .cmp-head { flex: none; display: flex; align-items: center; gap: 16px; padding: 8px 20px; background: #FFFFFF; transition: background-color .12s ease-out; }   /* background/neutral/default (v2.89) */
+  .cmp-head:hover { background: #F7F9FC; }   /* background/neutral/hover */
+  @media (prefers-reduced-motion: reduce) { .cbar, .cmp-head { transition: none; } }
   .cmp-toggle { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; border: 0; background: none; font-family: var(--font); font-size: 12px; line-height: 16px; color: #6A7389; cursor: pointer; text-align: left; }
   .cmp-title { flex: none; font-weight: 500; }
   .cmp-file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
@@ -559,7 +563,7 @@
   .cmp-progress { flex: none; height: 6px; background: #2557D4 repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px); background-size: 17px 17px; animation: cmp-stripes .6s linear infinite; }
   @keyframes cmp-stripes { to { background-position: 17px 0; } }
   @media (prefers-reduced-motion: reduce) { .cmp-progress { animation: none; } }
-  .cmp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 20px; }
+  .cmp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 20px; background: #EEF2F8; }   /* elevation/sunken (v2.89) */
   .cmp-status { flex: none; display: flex; align-items: center; gap: 8px; min-height: 16px; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; }
   .cmp-status .cmp-dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #E09600; }
   .cmp-status.ok .cmp-dot { background: #12A45F; }
@@ -571,7 +575,7 @@
   .cmp-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
   .cmp-sec { display: flex; flex-direction: column; gap: 8px; }
   .cmp-sec h3 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; }
-  .cmp-table { border: 1px solid #DDE4EE; border-radius: 4px; overflow: hidden; }
+  .cmp-table { border: 1px solid #DDE4EE; border-radius: 4px; overflow: hidden; background: #FFFFFF; }   /* rows stay white on the sunken body */
   .cmp-row.cmp-label { background: #F7F9FC; }   /* header row: elevation/secondary (Figma 606:6445) */
   .cmp-row { display: flex; align-items: stretch; }
   .cmp-row + .cmp-row { border-top: 1px solid #DDE4EE; }
@@ -593,7 +597,7 @@
   .cmp-status { position: relative; }
   .cmp-ib { flex: none; position: relative; width: 24px; height: 24px; padding: 4px; border: 0; border-radius: 6px; background: none; color: #5C6480; cursor: pointer; display: grid; place-items: center; }
   .cmp-ib svg { width: 16px; height: 16px; display: block; }
-  .cmp-ib:hover { background: #F7F9FC; }
+  .cmp-ib:hover { background: #EEF4FF; color: #3B74F5; }   /* background/accent/soft/brand + icon/brand (v2.89) */
   .cmp-ib + .cmp-ib { margin-left: -4px; }   /* 4px between the two buttons (the row gap is 8px) */
   .cmp-ib.active { color: #3B74F5; }   /* icon/brand: at least one of B I U S is checked */
   .cmp-ib.on { background: #FFFFFF; box-shadow: var(--sh-xs), 0 0 0 3px rgba(163,173,194,.5); }
@@ -867,7 +871,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.87";
+const APP_VERSION = "2.89";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2402,6 +2406,7 @@ const CP_SVG = {"slide":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" f
   "excl":"<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8.0001 2.4001C4.9001 2.4001 2.4001 4.9001 2.4001 8.0001C2.4001 11.1001 4.9001 13.6001 8.0001 13.6001C11.1001 13.6001 13.6001 11.1001 13.6001 8.0001C13.6001 4.9001 11.1001 2.4001 8.0001 2.4001ZM8.0001 14.4001C4.4751 14.4001 1.6001 11.5251 1.6001 8.0001C1.6001 4.4751 4.4751 1.6001 8.0001 1.6001C11.5251 1.6001 14.4001 4.4751 14.4001 8.0001C14.4001 11.5251 11.5251 14.4001 8.0001 14.4001ZM8.0001 5.2001C8.2251 5.2001 8.4001 5.3751 8.4001 5.6001V8.8001C8.4001 9.0251 8.2251 9.2001 8.0001 9.2001C7.7751 9.2001 7.6001 9.0251 7.6001 8.8001V5.6001C7.6001 5.3751 7.7751 5.2001 8.0001 5.2001ZM8.5001 10.4251C8.5001 10.7001 8.2751 10.9251 8.0001 10.9251C7.7251 10.9251 7.5001 10.7001 7.5001 10.4251C7.5001 10.1501 7.7251 9.9251 8.0001 9.9251C8.2751 9.9251 8.5001 10.1501 8.5001 10.4251Z\" fill=\"#F23B3B\"/></svg>",
   "hook":"<svg width=\"8\" height=\"11\" viewBox=\"0 0 8 11\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0.5 0V6.5C0.5 8.70914 2.29086 10.5 4.5 10.5H7.5\" stroke-linecap=\"round\" stroke=\"#A3ADC2\"/></svg>",
   "spinner":"<svg class=\"cp-spin\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><mask id=\"cpSpinMask\" style=\"mask-type:alpha\" maskUnits=\"userSpaceOnUse\" x=\"3\" y=\"3\" width=\"14\" height=\"14\"><path d=\"M10 3.39453C13.6277 3.39453 16.5684 6.35181 16.5684 10C16.5684 13.6482 13.6277 16.6055 10 16.6055C6.37225 16.6055 3.43164 13.6482 3.43164 10C3.43164 6.35181 6.37225 3.39453 10 3.39453ZM10 6.08496C7.84965 6.08496 6.10645 7.83753 6.10645 10C6.10645 12.1625 7.84965 13.915 10 13.915C12.1504 13.915 13.8936 12.1625 13.8936 10C13.8936 7.83753 12.1504 6.08496 10 6.08496Z\" fill=\"#CB202D\"/></mask><g mask=\"url(#cpSpinMask)\"><g clip-path=\"url(#cpSpinClip)\"><g transform=\"matrix(0 0.00732394 -0.00728291 0 9.99971 9.99997)\"><foreignObject x=\"-1137.31\" y=\"-1137.31\" width=\"2274.62\" height=\"2274.62\"><div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"background:conic-gradient(from 90deg,rgba(255,255,255,1) 0deg,rgba(255,255,255,0) 360deg);height:100%;width:100%\"></div></foreignObject></g></g><ellipse cx=\"10.0068\" cy=\"15.2605\" rx=\"1.35154\" ry=\"1.35915\" fill=\"white\"/></g><defs><clipPath id=\"cpSpinClip\"><rect x=\"2.7168\" y=\"2.67603\" width=\"14.5658\" height=\"14.6479\"/></clipPath></defs></svg>"};
+CP_SVG.triangleWarn = CP_SVG.triangle.replace(/#F23B3B/g, "#E09600");   // v2.88 base-file warning (background/warning)
 const CP_STEP1 = { icon: "slide", text: "All approved slides will go into this file" };
 // Figma 784:2369 C1-C8: a short timeline of steps; the last one shows the current state
 function cpShow(steps, problems, btn, btn2) {
@@ -2664,7 +2669,7 @@ async function sizeProblem(p) {
     if (!it || !S.fileSz) return "";
     const q = await presInfo(await fileB64(it.r.file.storage_path, it.r.label, it.r.file.version));
     if (!q || !q.cx || (Math.abs(q.cx - S.fileSz.cx) < 9144 && Math.abs(q.cy - S.fileSz.cy) < 9144)) return "";
-    return "This file's slides are " + inchesText(S.fileSz) + ", the approved slides " + inchesText(q) + ". PowerPoint would resize them. Open the customer's latest file, then try again.";
+    return "This file's slides are " + inchesText(S.fileSz) + ", the approved slides " + inchesText(q) + ". PowerPoint would resize them. " + baseFileHint(p.stage) + ", then try again.";
   } catch (e) { return ""; }
 }
 const SG1 = { icon: "history", text: "Approved slides will go into this file" };
@@ -2685,8 +2690,8 @@ async function stageCheck() {
   if (p.problems.length) { cpShow([SG1, { icon: "triangle", kind: "err", text: "Not ready yet. Every slide must be approved and saved for compile.", action: again }], p.problems); return; }
   // The open file must be the whole deck: position N = slide N of this file
   const first = S.firstNum || 1, last = first + CB.ids.length - 1;
-  if (p.positions.length && p.maxPos > last) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file has " + plural(CB.ids.length, "slide") + ", but " + p.stage + " goes up to slide " + p.maxPos + ". Open the customer's latest file, then try again.", action: again }]); return; }
-  if (p.positions.length && p.positions[0] < first) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file starts at slide " + first + ", but " + p.stage + " includes slide " + p.positions[0] + ". Open the customer's latest file, then try again.", action: again }]); return; }
+  if (p.positions.length && p.maxPos > last) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file has " + plural(CB.ids.length, "slide") + ", but " + p.stage + " goes up to slide " + p.maxPos + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
+  if (p.positions.length && p.positions[0] < first) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file starts at slide " + first + ", but " + p.stage + " includes slide " + p.positions[0] + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
   const sz = await sizeProblem(p);
   if (sz) { cpShow([SG1, { icon: "triangle", kind: "err", text: sz, action: again }]); return; }
   const mk = compiledMark();
@@ -2697,10 +2702,22 @@ async function stageCheck() {
   }
   stageConfirm();
 }
+// Which file to compile in (v2.88, pilot order #354513): compile replaces slides in the open file, so a revision needs the
+// file the customer got last (or sent back), not their original deck
+const baseFileHint = (stage) => stageIndex(stage) >= 2 ? "Open the file you sent the customer last (or the one they sent back)" : "Open the customer's original file";
+// A revision compiled in a file Slideshot never compiled or uploaded for this order (e.g. the customer's original deck):
+// warn, don't block (a file the customer sent back may have lost the mark)
+function baseWarning(p) {
+  if (stageIndex(p.stage) < 2) return null;
+  const mk = compiledMark(), dv = deliverySaved() || {};
+  if ((mk && mk.order === p.order) || (dv.order === p.order && dv.link)) return null;
+  return { icon: "triangleWarn", kind: "warn", text: "This file doesn't look like the one you sent the customer last.",
+    subs: ["For " + p.stage + ", open the file you sent the customer last (or the one they sent back). Slides that aren't replaced stay as they are in this file."] };
+}
 function stageConfirm() {
-  const p = CB.plan, n = p.positions.length;
+  const p = CB.plan, n = p.positions.length, w = baseWarning(p);
   CB.done = 0; CB.targets = null;
-  cpShow([SG1, sg2(p), sg3(p)], null, { label: n ? "Replace " + plural(n, "slide") : "Add " + plural(p.alts.length, "slide"), fn: runStage });
+  cpShow([SG1, sg2(p), sg3(p)].concat(w ? [w] : []), null, { label: n ? "Replace " + plural(n, "slide") : "Add " + plural(p.alts.length, "slide"), fn: runStage });
 }
 // Insert the approved slide right after the old one, then delete the old one. Checks the count so nothing else is deleted.
 async function replaceSlide(oldId, b64) {

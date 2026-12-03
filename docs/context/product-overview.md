@@ -24,8 +24,10 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (2 Dec 2026)
-- Panel **v2.87**:
+## Status (3 Dec 2026)
+- Panel **v2.89**:
+  - lighter dock: Compare original, Compile slides, file status and footer on `background/neutral/default` (white) with a `background/neutral/hover` hover; the open Compare original sits on `elevation/sunken` with white tables; feather and Check again hover on `background/accent/soft/brand` with an `icon/brand` icon (v2.89);
+  - compile tells which file to open per stage (original for a First Draft, the file sent last for a revision) and warns when a revision is compiled in a file Slideshot never compiled or uploaded (v2.88, pilot order #354513);
   - one position = one slide across files: a revision sent from another file replaces the older sends on the dashboard, in counts and in compile; version numbers continue across files (v2.87, pilot order #354513);
   - compile counts a slide for a stage when it was sent after the stage was assigned (a late First Draft upload no longer hides the revision slides); a warning before uploading a revision the file isn't compiled for (v2.86, pilot order #354513);
   - a sent slide of mine that is no longer in the file frees its position; the slide now there takes it as the next version (v2.85, pilot order #354336);

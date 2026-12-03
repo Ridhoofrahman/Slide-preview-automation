@@ -33,7 +33,7 @@
 - Available before and after sending (all statuses), 2 Dec 2026.
 
 ## Compile
-- **One flow for every stage:** the DM opens the customer's latest file (always downloaded from the Inner Platform) and Slideshot replaces only the stage's approved slides.
+- **One flow for every stage:** the DM opens the file to compile in and Slideshot replaces only the stage's approved slides: the customer's original for a First Draft, the file sent to the customer last (or sent back) for a revision (v2.88: copy per stage; a non-blocking warning when a revision is compiled in a file Slideshot never compiled or uploaded for the order).
 - No starter download.
 - The Compile bar is DM-only and shows progress before every slide is approved.
 - The confirm screen uses stage-neutral copy (`{stage}`, per-designer ranges).

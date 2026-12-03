@@ -2,7 +2,8 @@
 
 ## Today (v2.77, built 2 Dec 2026; Figma 1385:59954)
 One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot testers (2 Dec 2026): works.
-1. The DM opens the **customer's latest file** (from the Inner Platform): the original for a First Draft, the customer's returned file for a revision. Home → Slideshot, "Which order is this?" the first time.
+1. The DM opens the file to compile in (compile replaces slides in the open file): the **customer's original file** for a First Draft (or Sample Draft); for a revision, **the file sent to the customer last** (or the one they sent back). Home → Slideshot, "Which order is this?" the first time.
+   - v2.88 (pilot order #354513): the old wording "the customer's latest file" was read as the original deck, so a Revision 1 compile would have kept 7 undesigned slides. The copy is now per stage (dashboard What's next? and compile hint, panel error messages), and compiling a revision in a file Slideshot never compiled or uploaded for this order (no `slideshot.compiled` / `slideshot.delivery` with a link) shows a yellow warning step: "This file doesn't look like the one you sent the customer last." It doesn't block: a file the customer sent back may have lost the mark.
 2. **Compile bar** above the footer, DMs and active Temporary DMs only (designers never see it):
    - "Loading slides…", then "9/12 slides approved" (current-stage positions + their alternatives), then **Ready to compile** (green arrow), or **Compiled** once this file was compiled for the current stage;
    - refreshes every 30 s while the panel is open.
@@ -16,7 +17,7 @@ One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot tes
 7. **Done:** "Completed. The slides have been updated with the approved versions." → **Continue to upload** (the Drive form, stage preselected). The file stores `slideshot.compiled` = {order, stage, at, alts}. Reopening shows "Compiled"; the compile view then says "This file was compiled for {stage} on …" with Continue to upload / **Replace again** (which first removes the alternatives it added last time).
    - Uploading a **Revision** stage that this file isn't compiled for shows a warning instead of the buttons: "This file isn't compiled for {stage} yet. Compile it first, or upload anyway." with **Compile first** / **Upload anyway** (v2.86). First Draft and Sample Draft don't warn.
    - File name: up to 180 characters, no \ / : * ? " < > | (each rule has its own message). A leading order number is removed, since Slideshot adds it (v2.84).
-8. **Dashboard:** no starter download. "Compile order" (card menu) shows a hint: "Open the customer's latest file in PowerPoint, then click Compile slides in Slideshot." The review header has no Compile button since 2 Dec 2026: the "All slides approved" banner's What's next? lists the steps.
+8. **Dashboard:** no starter download. "Compile order" (card menu) shows a hint per stage: "Open the customer's original file in PowerPoint…" (First Draft) or "Open the file you sent the customer last (or the one they sent back) in PowerPoint…" (revisions), v2.88. The review header has no Compile button since 2 Dec 2026: the "All slides approved" banner's What's next? lists the steps.
 9. Old starter files ("Compile Order #N" slide) still compile the old way, for files downloaded before v2.77.
 
 Also in v2.77: on the customer's file, DMs don't see the "Order ID has already been used" banner (the slide ids differ by design). Compare original was hidden for DMs in v2.77 and is back in v2.79 (Uda, 2 Dec 2026): same rules as for designers (own or alternative slides, before sending).

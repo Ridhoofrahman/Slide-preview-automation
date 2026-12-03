@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Compile base file (v2.88):** check the stage-specific copy and the warning when Danny compiles Revision 1 in the right file (the warning may show if that file was compiled with the old starter flow).
 - **Revision compile (v2.86) and one slide per position (v2.87):** retest with Danny (order #354513: the strip shows one card per revised slide; compile Revision 1 in the First Draft file, then upload Revision 1 again).
 - **Drive file name messages (v2.84):** test in real PowerPoint (`drive-upload` with the 180-character limit redeployed by Uda, 2 Dec 2026).
 - **Temporary DM go-live:**
@@ -22,7 +23,7 @@
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
-- **Pilot (#354513):** revision sent from another file showed every revised slide twice. Fixed in v2.87.
+- **Pilot (#354513):** revision sent from another file showed every revised slide twice. Fixed in v2.87. Confirmed by Danny on 3 Dec 2026 after reloading the dashboard (one card per position). His compile screen also showed Revision 1 with Ria's slides 2, 4, 6, 8, 10 (v2.86 works); he had opened the customer's original deck, not the First Draft, so the other 7 slides would have stayed undesigned.
 - **Pilot (#354513):** Revision 1 upload equalled the First Draft. Cause: First Draft uploaded after the revision slides were sent, so none counted for Revision 1; Revision 1 was uploaded without a compile. Fixed in v2.86.
 - **Open (found with #354513):** the compile always uses the order's current stage. Once a revision is assigned, an earlier stage (e.g. a late First Draft) can't be compiled on its own any more.
 - **Pilot (#354336):** designer pasted a reworked deck over the original; slides lost their positions. Fixed in v2.85; tested by Uda in real PowerPoint on 2 Dec 2026 (order #456654: slides from another file pasted over 3 sent slides, sent as v2, dashboard shows one position with v1/v2 after a reload). Workaround used: a new order.
