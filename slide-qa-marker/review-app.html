@@ -1069,13 +1069,13 @@
   .rv-done-body { display: flex; flex-direction: column; gap: 12px; }
   .rv-done-lead { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .rv-done-lead p { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; }
-  .rv-done-next { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: #0C7F49; }   /* text/color/success */
-  .rv-done-next svg { width: 16px; height: 16px; transition: transform .15s; }
-  .rv-done-next[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .rv-done-next { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #0C7F49; }   /* text-s/Medium, text/color/success; no chevron (Figma 1488:67470, 3 Dec) */
   .rv-done-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
   .rv-done-steps[hidden] { display: none; }
-  .rv-done-steps li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 16px; color: #454C63; }
+  .rv-done-steps b { font-weight: 500; }
+  .rv-done-steps li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: #454C63; }
   .rv-done-steps i { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #7ED9A8; border-radius: 20px; display: grid; place-items: center; font-style: normal; font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .4px; color: #0C7F49; }
+  .rv-done-next:hover { text-decoration: underline; text-underline-offset: 2px; }
   .rv-done-x:focus-visible, .rv-done-next:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .rv-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
   .rv-cgroup { flex: none; display: inline-flex; align-items: stretch; height: 32px; border-radius: 8px; overflow: hidden; box-shadow: var(--sh-xs); }
@@ -1497,11 +1497,12 @@
           <div class="rv-done-card" role="status">
             <div class="rv-done-head"><img src="assets/emoji-party.svg" alt="" width="24" height="24"><b>All slides approved</b><button id="rvDoneX" class="rv-done-x" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(3 3)" d="M13.8088 0.966775L7.83745 6.98632L13.8088 13.0059C14.0637 13.2248 14.0637 13.5896 13.8088 13.8085C13.5904 14.0638 13.2263 14.0638 13.0078 13.8085L7 7.82541L0.992198 13.8085C0.773732 14.0638 0.409623 14.0638 0.191157 13.8085C-0.0637191 13.5896 -0.0637191 13.2248 0.191157 13.0059L6.16255 6.98632L0.191157 0.966775C-0.0637191 0.747883 -0.0637191 0.383062 0.191157 0.164169C0.409623 -0.0547231 0.773732 -0.0547231 0.992198 0.164169L7 6.14723L13.0078 0.164169C13.2263 -0.0547231 13.5904 -0.0547231 13.8088 0.164169C14.0637 0.383062 14.0637 0.747883 13.8088 0.966775Z" fill="#5C6480"/></svg></button></div>
             <div class="rv-done-body">
-              <div class="rv-done-lead"><p id="rvDoneText"></p><button id="rvDoneNext" class="rv-done-next" type="button" aria-expanded="false" aria-controls="rvDoneSteps">What’s next? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.1335 11.0382C13.3492 11.2539 13.6989 11.2539 13.9146 11.0382C14.1303 10.8224 14.1303 10.4728 13.9146 10.257L8.78113 5.12356C8.34969 4.69216 7.65031 4.69216 7.21887 5.12356L2.0854 10.257C1.86968 10.4728 1.86968 10.8224 2.0854 11.0382C2.30113 11.2539 2.65081 11.2539 2.86654 11.0382L8 5.90469L13.1335 11.0382Z" fill="#12A45F" transform="rotate(180 8 8)"/></svg></button></div>
+              <div class="rv-done-lead"><p id="rvDoneText"></p><button id="rvDoneNext" class="rv-done-next" type="button" aria-expanded="false" aria-controls="rvDoneSteps">What’s next?</button></div>
               <ol class="rv-done-steps" id="rvDoneSteps" hidden>
-                <li><i>1</i><span>Open the original file from customer</span></li>
-                <li><i>2</i><span>Open Slideshot add-in</span></li>
-                <li><i>3</i><span>Look at Compile Slide bar at the bottom and click Ready to compile</span></li>
+                <li><i>1</i><span>Open the customer’s latest file in PowerPoint</span></li>
+                <li><i>2</i><span>Open Slideshot from the Home tab</span></li>
+                <li><i>3</i><span>Click <b>Ready to compile</b> on the Compile slides bar</span></li>
+                <li><i>4</i><span>Follow the steps to upload the final file to Drive</span></li>
               </ol>
             </div>
           </div>
