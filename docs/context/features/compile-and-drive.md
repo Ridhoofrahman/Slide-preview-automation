@@ -36,18 +36,19 @@ The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same st
 - Slide previews are live (2 Dec 2026): after a real upload the JPG link card shows the Preview Slides folder. Still to check: a colleague can open the JPGs, Replace file replaces them.
 - Real PowerPoint test: replace in a customer deck with other masters (theme names), section headers, Mac and Windows.
 
-## Compile options (designed, not built; mockup https://claude.ai/artifact/Vn9QM44MC7rtqSAUYwajRV)
-Decided with Uda on 3 Dec 2026.
-- **Two choices on the Confirm screen**, under "What should this file keep?":
-  - **Keep all slides:** approved slides replace the old ones; nothing is deleted. Button **Replace n slides**.
-  - **Only approved slides:** every other slide is deleted from this file. Button **Compile n slides**.
+## Compile options (built in v2.90, 3 Dec 2026; Figma 1503:68551; mockup https://claude.ai/artifact/Vn9QM44MC7rtqSAUYwajRV)
+Decided with Uda on 3 Dec 2026. **Tested with mock data only**; needs a real PowerPoint test (deleting slides, Replace again on an Only approved file).
+- **Confirm screen layout** (v2.90): title "Compile {stage}", "Approved slides" (one row per designer + "From the Sample Draft"), dashed divider, the choice, "After compiling:" right above the button. The step timeline stays for checking, replacing and done.
+- **Two choices on the Confirm screen**, under "Which slides should be in this file?" (Keep all slides on top, fixed order):
+  - **Keep all slides:** "Approved slides replace the old ones. Nothing is deleted." Button **Replace n slides**.
+  - **Only approved slides:** "Every other slide is deleted from this file." Button **Compile n slides** (approved slides + alternatives). Done: "Completed. This file now has only the approved slides."
 - **Preselected by stage:** Sample Draft → Only approved slides; First Draft and revisions → Keep all slides.
 - **The choice is hidden** when every slide of the file is assigned in the stage: both choices give the same result.
 - **"After compiling" line** follows the choice, for example:
-  - "40 slides: 38 approved, 2 from the sample";
-  - "3 slides. The other 37 are deleted.";
-  - "40 slides: 2 approved, 38 unchanged".
-- **Slide count line:** "Same slide count as the designers' files (40)".
+  - "12 slides: 4 approved, 2 from the Sample Draft, 6 unchanged";
+  - "3 slides. The other 9 are deleted.";
+  - "13 slides: 6 approved, 1 alternative, 6 unchanged".
+- **Slide count line** ("Same slide count as the designers' files (40)"): not built; not in the Figma design.
 - **Sample Draft → First Draft:**
   - Customer changes to sample slides are done in the First Draft (same order ID, as in the Inner Platform).
   - A reassigned sample slide uses its First Draft version.
@@ -55,7 +56,8 @@ Decided with Uda on 3 Dec 2026.
 - **Example:** the customer has 5 slides; Sample Draft = slides 1–2. The next round is the First Draft with slides 1–2 as feedback (FB) and 3–5 as first draft. Compiling in the original file replaces 1–5; no "From the Sample Draft" row, since both sample slides were reassigned.
 - **`slideshot.compiled`** also stores the mode and, for Only approved slides, the position of each slide in the file (e.g. slides 1, 2, 3 = positions 5, 12, 20).
   - **Replace again** then works on the same file.
-  - Only when the stage's distribution changed since that compile, show "Open the customer's file again to compile."
+  - Only when the stage's distribution changed since that compile, show "Open the customer's file again to compile." (v2.90: "The slides assigned for {stage} changed since this file was compiled. Open the customer's file again to compile."; compiled for another stage: "This file only has the {stage} slides. Open the customer's file again to compile.")
+- **Mocks:** `/panel?stage=sample|fdsample|full|onlyagain|onlychanged&dm=1`.
 
 ## Also needed for revisions (designer side)
 - Slides from earlier stages must not hold positions assigned in the current stage.

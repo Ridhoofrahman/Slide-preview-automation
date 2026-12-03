@@ -55,7 +55,7 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.slide_assignments=[{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:cm==='blocked'?[1,3,6]:[1,3]},{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-rio',assignee_name:'Rio',assignee_team:'Cascade',slides:[2]}];
  db.slide_shots.forEach(r=>{if(!(cm==='blocked'&&r.slide_id==='slide-2'))db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000})});
 }}
-// ?stage=ready|notready|short|rev|again (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
+// ?stage=ready|notready|short|rev|again|sample|fdsample|full|onlyagain|onlychanged (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
 // (its slide ids don't match the sent ones); First Draft: Anwar 1-4, Ridho 5 and 12 (+ alternative 5a). rev = Revision 1 (Anwar 2-3)
 // after a First Draft upload; short = the file has only 10 slides; again = this file was compiled for First Draft before.
 {const sm=qs.get('stage');if(sm){
@@ -74,6 +74,19 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
   db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(60)});
   db.slide_shots.push(S(2,'anwar',{id:'r2',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-2',version:1,created_at:iso(150)}),S(3,'anwar',{id:'r3',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-3',version:1,created_at:iso(120)}));}
  if(sm==='again')settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'First Draft',at:iso(90),alts:[]});
+ // v2.90 compile options. sample = Sample Draft (Anwar 1-2, Ridho 5) in the 12-slide file: choice shown, Only approved preselected.
+ // fdsample = First Draft after a Sample Draft of 1 and 3 (uploaded); First Draft = Anwar 2, 4, Ridho 5, 12: row "From the Sample Draft 1, 3".
+ // full = 6-slide file, every slide assigned: no choice. onlyagain = a 3-slide file compiled with Only approved slides (Replace again);
+ // onlychanged = the same, but slide 3 was added to the Sample Draft since (stop: open the customer's file again).
+ if(['sample','fdsample','full','onlyagain','onlychanged'].includes(sm)){
+  db.slide_shots=db.slide_shots.filter(r=>!(r.project==='Order #45236'&&/^st/.test(r.id)));
+  if(sm==='sample'||sm==='onlyagain'||sm==='onlychanged'){const a=sm==='onlychanged'?[1,2,3]:[1,2];db.slide_assignments=rows('Sample Draft',a,[5]);db.slide_shots.push(...a.map(n=>S(n,'anwar')),S(5,'ridho'));}
+  if(sm==='fdsample'){db.slide_assignments=rows('Sample Draft',[1,3]).map(x=>Object.assign(x,{created_at:iso(600)})).concat(rows('First Draft',[2,4],[5,12]).map(x=>Object.assign(x,{created_at:iso(400)})));
+   db.deliveries.push({order_key:'45236',stage:'Sample Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mocks/view',uploaded_at:iso(450)});
+   db.slide_shots.push(S(1,'anwar',{created_at:iso(500)}),S(3,'anwar',{created_at:iso(500)}),S(2,'anwar'),S(4,'anwar'),S(5,'ridho'),S(12,'ridho'));}
+  if(sm==='full'){ids.splice(6);db.slide_assignments=rows('First Draft',[1,2,3,4],[5,6]);db.slide_shots.push(...[1,2,3,4].map(n=>S(n,'anwar')),S(5,'ridho'),S(6,'ridho'));}
+  if(sm==='onlyagain'||sm==='onlychanged'){ids.splice(0,ids.length,'c1#1','c2#2','c5#3');settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'Sample Draft',at:iso(90),alts:[],mode:'only',slots:[{n:1,id:'c1#1'},{n:2,id:'c2#2'},{n:5,id:'c5#3'}]});}
+ }
  const lat={};db.slide_shots.forEach(r=>{const k=r.file_key+'|'+r.slide_id;if(!lat[k]||r.version>lat[k].version)lat[k]=r});
  Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));
  db.profiles.push({user_id:'u-anwar',name:'Anwar',team:'Cosmic'},{user_id:'u-ridho',name:'Ridho',team:'Cosmic'});

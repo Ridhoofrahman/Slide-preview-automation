@@ -362,6 +362,31 @@
   .cp-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6A7389; }
   .cp-row .vl { flex: none; max-width: 60%; text-align: right; color: #454C63; overflow-wrap: anywhere; }
   .cp-btns { display: flex; flex-direction: column; gap: 12px; }
+  /* Compile options on the Confirm screen (v2.90, Figma 1503:68551) */
+  .cp-steps.co { gap: 16px; }
+  .co-list { display: flex; flex-direction: column; gap: 8px; }
+  .co-list .cp-rows { margin-top: 0; }
+  .co-h { margin: 0; font: 500 14px/20px var(--font); color: #454C63; }   /* text-s/Medium, text/body */
+  .co-note { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; }
+  .co-div { height: 1px; background: repeating-linear-gradient(90deg, #C2CCDB 0 2px, transparent 2px 4px); }   /* Builder DS Divider, dashed (divider/default) */
+  .co-q { display: flex; flex-direction: column; gap: 8px; }
+  .co-qt { margin: 0; font: 500 14px/20px var(--font); color: #2F3547; }   /* text/subtitle */
+  .co-opts { display: flex; flex-direction: column; border: 1px solid #DDE4EE; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+  .co-opt { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; cursor: pointer; }
+  .co-opt + .co-opt { border-top: 1px solid #DDE4EE; }
+  .co-opt:hover { background: #F7F9FC; }   /* background/neutral/hover */
+  .co-top { position: relative; display: flex; align-items: center; gap: 8px; }
+  .co-top input { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; margin: 0; opacity: 0; cursor: pointer; }
+  .co-dot { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; background: #FFFFFF; box-shadow: var(--sh-xxs); display: grid; place-items: center; }
+  .co-dot svg { width: 7px; height: 7px; visibility: hidden; }
+  .co-top input:checked + .co-dot { background: #12A45F; border-color: #7ED9A8; }   /* background/success/default, outline/soft/success */
+  .co-top input:checked + .co-dot svg { visibility: visible; }
+  .co-top input:focus-visible + .co-dot { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .co-t { font: 500 14px/20px var(--font); color: #454C63; }
+  .co-d { padding-left: 24px; font-size: 14px; line-height: 20px; color: #6A7389; }
+  .co-after { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px; color: #6A7389; }   /* text/caption */
+  .co-after p { margin: 0; }
+  .co-after .l { font-weight: 500; }
   .cp-btns > button[hidden] { display: none; }
   /* Drive form (D1-D7, D10, D11) */
   .dv { display: flex; flex-direction: column; gap: 20px; }
@@ -871,7 +896,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.89";
+const APP_VERSION = "2.90";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2411,8 +2436,10 @@ const CP_STEP1 = { icon: "slide", text: "All approved slides will go into this f
 // Figma 784:2369 C1-C8: a short timeline of steps; the last one shows the current state
 function cpShow(steps, problems, btn, btn2) {
   const box = $("cpSteps"); box.innerHTML = "";
+  box.classList.toggle("co", steps.some((st) => st.node));
   steps.forEach((st, i) => {
-    const last = i === steps.length - 1, row = document.createElement("div");
+    if (st.node) { box.append(st.node); return; }
+    const last = i === steps.length - 1 || !!steps[i + 1].node, row = document.createElement("div");
     row.className = "cp-step" + (st.kind ? " " + st.kind : "") + (last ? "" : " has-line");
     const rail = document.createElement("div"); rail.className = "cp-rail";
     const ico = document.createElement("span"); ico.className = "cp-ico"; ico.innerHTML = CP_SVG[st.icon];
@@ -2544,7 +2571,7 @@ async function runCompile() {
    stage with their latest approved version (bucket slide-files); every other slide stays as it is. Alternatives go at the
    end. Position N = slide N of the file ("Number slides from" counted). The file remembers it was compiled (document
    setting slideshot.compiled = {order, stage, at, alts}); compiling again first removes the alternatives it added. */
-const CB = { plan: null, err: false, loaded: false, busy: false, done: 0, targets: null, altIds: null, ids: [], cache: {}, again: false };
+const CB = { plan: null, err: false, loaded: false, busy: false, done: 0, targets: null, altIds: null, newIds: [], trimmed: false, mode: null, ids: [], cache: {}, again: false };
 const CB_SVG = {
   rotate: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 1.6)" d="M0.825 6.025C0.8 6.25 0.6 6.425 0.4 6.4C0.175 6.375 0 6.2 0.025 5.975C0.125 4.475 0.725 3.025 1.875 1.875C3.125 0.625 4.775 0 6.4 0C8.175 0 9.85 0.725 11.075 2.025L12 3V0.4C12 0.175 12.175 0 12.4 0C12.625 0 12.8 0.175 12.8 0.4V4C12.8 4.225 12.625 4.4 12.4 4.4H8.8C8.575 4.4 8.4 4.225 8.4 4C8.4 3.775 8.575 3.6 8.8 3.6H11.475L10.5 2.575C9.425 1.45 7.950 0.8 6.4 0.8C4.975 0.8 3.525 1.35 2.45 2.45C1.45 3.45 0.9 4.725 0.825 6.025ZM12 6.775C12 6.55 12.2 6.375 12.425 6.4C12.625 6.425 12.8 6.6 12.775 6.825C12.675 8.325 12.075 9.775 10.925 10.925C9.675 12.175 8.05 12.8 6.4 12.8C4.625 12.8 2.95 12.075 1.725 10.775L0.8 9.8V12.4C0.8 12.625 0.625 12.8 0.4 12.8C0.175 12.8 0 12.625 0 12.4V8.8C0 8.575 0.175 8.4 0.4 8.4H4C4.225 8.4 4.4 8.575 4.4 8.8C4.4 9.025 4.225 9.2 4 9.2H1.325L2.3 10.225C3.375 11.375 4.85 12 6.4 12C7.825 12 9.275 11.45 10.35 10.35C11.35 9.375 11.9 8.075 12 6.775Z" fill="#5C6480"/></svg>',
   tree: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 3.2)" d="M4 0.8H1.2C0.975 0.8 0.8 0.975 0.8 1.2V3C0.8 3.225 0.975 3.4 1.2 3.4H4C4.225 3.4 4.4 3.225 4.4 3V1.2C4.4 0.975 4.225 0.8 4 0.8ZM1.2 0H4C4.675 0 5.2 0.55 5.2 1.2V3C5.2 3.675 4.675 4.2 4 4.2H1.2C0.55 4.2 0 3.675 0 3V1.2C0 0.55 0.55 0 1.2 0ZM4 6.2H1.2C0.975 6.2 0.8 6.375 0.8 6.6V8.4C0.8 8.625 0.975 8.8 1.2 8.8H4C4.225 8.8 4.4 8.625 4.4 8.4V6.6C4.4 6.375 4.225 6.2 4 6.2ZM1.2 5.4H4C4.675 5.4 5.2 5.950 5.2 6.6V8.4C5.2 9.075 4.675 9.6 4 9.6H1.2C0.55 9.6 0 9.075 0 8.4V6.6C0 5.95 0.55 5.4 1.2 5.4ZM7.4 0.8C7.3 0.8 7.2 0.9 7.2 1V1.4C7.2 1.5 7.3 1.6 7.4 1.6H11.8C11.9 1.6 12 1.5 12 1.4V1C12 0.9 11.9 0.8 11.8 0.8H7.4ZM6.4 1C6.4 0.45 6.85 0 7.4 0H11.8C12.35 0 12.8 0.45 12.8 1V1.4C12.8 1.95 12.35 2.4 11.8 2.4H7.4C6.85 2.4 6.4 1.95 6.4 1.4V1ZM11.8 4.4H7.4C7.3 4.4 7.2 4.5 7.2 4.6V5C7.2 5.1 7.3 5.2 7.4 5.2H11.8C11.9 5.2 12 5.1 12 5V4.6C12 4.5 11.9 4.4 11.8 4.4ZM7.4 3.6H11.8C12.35 3.6 12.8 4.05 12.8 4.6V5C12.8 5.55 12.35 6 11.8 6H7.4C6.85 6 6.4 5.55 6.4 5V4.6C6.4 4.05 6.85 3.6 7.4 3.6ZM7.4 8C7.3 8 7.2 8.1 7.2 8.2V8.6C7.2 8.7 7.3 8.8 7.4 8.8H11.8C11.9 8.8 12 8.7 12 8.6V8.2C12 8.1 11.9 8 11.8 8H7.4ZM6.4 8.2C6.4 7.65 6.85 7.2 7.4 7.2H11.8C12.35 7.2 12.8 7.65 12.8 8.2V8.6C12.8 9.15 12.35 9.6 11.8 9.6H7.4C6.85 9.6 6.4 9.15 6.4 8.6V8.2Z" fill="#5C6480"/></svg>',
@@ -2602,13 +2629,26 @@ async function stagePlan(order) {
   const cnt = {}; altAll.forEach((r) => { const k = (cnt[r.alternative_of] = (cnt[r.alternative_of] || 0) + 1); r.label = r.alternative_of + String.fromCharCode(96 + Math.min(26, k)); });
   const alts = altAll.filter((r) => owner[r.alternative_of] && fresh(r));
   alts.forEach(check);
+  // Sample Draft -> First Draft (v2.90, decided 3 Dec 2026): approved Sample Draft slides whose position isn't reassigned in
+  // the First Draft are always added, at their own position (row "From the Sample Draft"). A reassigned one uses its First Draft version.
+  const sample = [];
+  if (si === 1) {
+    const sPos = [...new Set(ordRows.filter((a) => stageIndex(a.stage) === 0).flatMap((a) => a.slides || []))].filter((n) => !owner[n]).sort((x, y) => x - y);
+    sPos.forEach((n) => {
+      const r = all.filter((x) => !x.alternative_of && x.slide_number === n).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
+      if (r && r.status === "approved" && r.file && r.file.version >= r.version) { r.label = String(n); sample.push({ n, a: null, r, sample: true }); }
+    });
+  }
   const ok = (r) => !!r && r.status === "approved";
   // One row per designer, in order of their first slide: "1–4", "5, 12, 5a"
   const lo = (a) => Math.min(...((a.slides || []).length ? a.slides : [1e9]));
   const people = rows.filter((a) => (a.slides || []).length).sort((x, y) => lo(x) - lo(y)).map((a) =>
     [a.assignee_name + (a.assignee_team ? "_" + a.assignee_team : ""), [rangesText(a.slides.slice().sort((x, y) => x - y))].concat(alts.filter((r) => r.designer_id === a.assignee_id).map((r) => r.label)).join(", ")]);
-  return { order, stage, since, positions, items, alts, people, problems: [...new Set(problems)],
-    approved: items.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + alts.length, maxPos: positions.length ? positions[positions.length - 1] : 0 };
+  if (sample.length) people.push(["From the Sample Draft", rangesText(sample.map((i) => i.n))]);
+  const every = positions.concat(sample.map((i) => i.n)).sort((x, y) => x - y);
+  return { order, stage, since, positions, items, alts, sample, people, problems: [...new Set(problems)],
+    approved: items.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + alts.length,
+    maxPos: every.length ? every[every.length - 1] : 0, minPos: every.length ? every[0] : 0 };
 }
 // The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
 async function cbarLoad() {
@@ -2638,7 +2678,7 @@ function openStageCompile() {
   $("cpOrder").textContent = "#" + orderKey();
   const bar = $("cpBar"); bar.hidden = false; bar.querySelector(".cbar-r").innerHTML = CB_SVG.chevup; bar.onclick = closeStageCompile;
   $("cpFlow").hidden = false; $("dv").hidden = true; $("dvDone").hidden = true;
-  window.scrollTo(0, 0); CB.again = false;
+  window.scrollTo(0, 0); CB.again = false; CB.mode = null;
   stageCheck();
 }
 function closeStageCompile() {
@@ -2674,9 +2714,16 @@ async function sizeProblem(p) {
 }
 const SG1 = { icon: "history", text: "Approved slides will go into this file" };
 function sg2(p) {
-  const other = Math.max(0, CB.ids.length - p.positions.length);
+  const other = Math.max(0, CB.ids.length - cbReps(p).length - cbOldAlts(p));
+  if (CB.mode === "only") return { icon: "rotate", text: "Only the approved slides stay in this file", subs: other ? ["The other " + (other === 1 ? "slide is deleted." : other + " slides are deleted.")] : [] };
   return { icon: "rotate", text: "Slides on this file will be replaced with the approved slides", subs: other ? ["The other " + (other === 1 ? "slide stays as it is." : other + " slides stay as they are.")] : [] };
 }
+// Positions to replace: this stage's + approved Sample Draft slides that weren't reassigned (First Draft), in slide order
+const cbReps = (p) => p.items.concat(p.sample || []).sort((x, y) => x.n - y.n);
+// Alternatives this file got at its last compile (removed first when compiling again)
+function cbOldAlts(p) { const mk = compiledMark(); return mk && mk.order === p.order && Array.isArray(mk.alts) ? mk.alts.filter((id) => CB.ids.includes(id)).length : 0; }
+// A file compiled with "Only approved slides" holds only those slides: slots = [{n, id}] tell which slide is which position
+function onlyFile(p) { const mk = compiledMark(); return mk && mk.order === p.order && mk.mode === "only" && Array.isArray(mk.slots) ? mk : null; }
 const sg3 = (p) => ({ icon: "tree", text: "Approved slides", strong: true, rows: p.people, subs: p.alts.length ? ["+" + plural(p.alts.length, "alternative slide") + " at the end"] : [] });
 async function stageCheck() {
   const t = $("cpTitle"); t.hidden = false; t.textContent = "Compile " + ((CB.plan && CB.plan.stage) || "slides");
@@ -2688,10 +2735,20 @@ async function stageCheck() {
   t.textContent = "Compile " + p.stage;
   if (!p.total) { cpShow([SG1, { icon: "triangle", kind: "err", text: "No slides are assigned for " + p.stage + " yet.", action: again }]); return; }
   if (p.problems.length) { cpShow([SG1, { icon: "triangle", kind: "err", text: "Not ready yet. Every slide must be approved and saved for compile.", action: again }], p.problems); return; }
-  // The open file must be the whole deck: position N = slide N of this file
-  const first = S.firstNum || 1, last = first + CB.ids.length - 1;
-  if (p.positions.length && p.maxPos > last) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file has " + plural(CB.ids.length, "slide") + ", but " + p.stage + " goes up to slide " + p.maxPos + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
-  if (p.positions.length && p.positions[0] < first) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file starts at slide " + first + ", but " + p.stage + " includes slide " + p.positions[0] + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
+  const of = onlyFile(p);
+  if (of) {
+    // v2.90: this file kept only the approved slides of an earlier compile. Replace again uses the stored positions; when the
+    // stage's distribution changed since then (or it was compiled for another stage), start again from the customer's file.
+    const have = new Set(of.slots.filter((x) => CB.ids.includes(x.id)).map((x) => x.n));
+    if (cbReps(p).some((it) => !have.has(it.n))) {
+      cpShow([SG1, { icon: "triangle", kind: "err", text: (of.stage === p.stage ? "The slides assigned for " + p.stage + " changed since this file was compiled." : "This file only has the " + of.stage + " slides.") + " Open the customer's file again to compile.", action: again }]); return;
+    }
+  } else {
+    // The open file must be the whole deck: position N = slide N of this file
+    const first = S.firstNum || 1, last = first + CB.ids.length - 1;
+    if (p.maxPos && p.maxPos > last) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file has " + plural(CB.ids.length, "slide") + ", but " + p.stage + " goes up to slide " + p.maxPos + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
+    if (p.minPos && p.minPos < first) { cpShow([SG1, { icon: "triangle", kind: "err", text: "This file starts at slide " + first + ", but " + p.stage + " includes slide " + p.minPos + ". " + baseFileHint(p.stage) + ", then try again.", action: again }]); return; }
+  }
   const sz = await sizeProblem(p);
   if (sz) { cpShow([SG1, { icon: "triangle", kind: "err", text: sz, action: again }]); return; }
   const mk = compiledMark();
@@ -2714,13 +2771,60 @@ function baseWarning(p) {
   return { icon: "triangleWarn", kind: "warn", text: "This file doesn't look like the one you sent the customer last.",
     subs: ["For " + p.stage + ", open the file you sent the customer last (or the one they sent back). Slides that aren't replaced stay as they are in this file."] };
 }
+/* Confirm (v2.90, Figma 1503:68551, decided 3 Dec 2026): approved slides per designer (+ "From the Sample Draft"), then
+   "Which slides should be in this file?": Keep all slides (replace, nothing deleted) / Only approved slides (every other
+   slide deleted). Preselected by stage: Sample Draft -> Only approved, First Draft and revisions -> Keep all. Hidden when
+   every slide of the file is assigned (same result) and on a file already compiled with Only approved slides.
+   "After compiling" sits right above the button. */
+const CO_CHECK = '<svg width="7" height="7" viewBox="0 0 7.00008 6.67381" fill="none"><path d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke-linecap="round" stroke="white"/></svg>';
+function coChoiceShown(p) {
+  if (onlyFile(p)) return false;
+  const first = S.firstNum || 1, held = new Set(cbReps(p).map((it) => it.n));
+  for (let n = first; n < first + CB.ids.length - cbOldAlts(p); n++) if (!held.has(n)) return true;
+  return false;
+}
+function coAfter(p) {
+  const reps = cbReps(p), cur = p.items.length, smp = (p.sample || []).length, a = p.alts.length;
+  const other = Math.max(0, CB.ids.length - reps.length - cbOldAlts(p));
+  if (CB.mode === "only") return plural(reps.length + a, "slide") + (a ? " (" + plural(a, "alternative") + ")" : "") + "." + (other ? " The other " + other + (other === 1 ? " is" : " are") + " deleted." : "");
+  const parts = [cur + " approved"]; if (smp) parts.push(smp + " from the Sample Draft"); if (a) parts.push(plural(a, "alternative")); if (other) parts.push(other + " unchanged");
+  return plural(reps.length + a + other, "slide") + ": " + parts.join(", ");
+}
 function stageConfirm() {
-  const p = CB.plan, n = p.positions.length, w = baseWarning(p);
-  CB.done = 0; CB.targets = null;
-  cpShow([SG1, sg2(p), sg3(p)].concat(w ? [w] : []), null, { label: n ? "Replace " + plural(n, "slide") : "Add " + plural(p.alts.length, "slide"), fn: runStage });
+  const p = CB.plan, w = baseWarning(p), choice = coChoiceShown(p);
+  CB.done = 0; CB.targets = null; CB.newIds = []; CB.trimmed = false;
+  if (!choice) CB.mode = onlyFile(p) ? "only" : "keep";
+  else if (CB.mode !== "keep" && CB.mode !== "only") CB.mode = stageIndex(p.stage) === 0 ? "only" : "keep";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const list = el("div", "co-list"); list.append(el("p", "co-h", "Approved slides"));
+  const rows = el("div", "cp-rows");
+  p.people.forEach(([nm, vl]) => { const r = el("div", "cp-row"); const a = el("span", "nm", nm); a.title = nm; r.append(a, el("span", "vl", vl)); rows.append(r); });
+  list.append(rows);
+  if (p.alts.length) list.append(el("p", "co-note", "+" + plural(p.alts.length, "alternative slide") + " at the end"));
+  const steps = [{ node: list }];
+  if (w) steps.push(w);
+  const after = el("div", "co-after"); after.append(el("p", "l", "After compiling:"), el("p", "t", coAfter(p)));
+  const label = () => { const k = cbReps(p).length; return CB.mode === "only" ? "Compile " + plural(k + p.alts.length, "slide") : k ? "Replace " + plural(k, "slide") : "Add " + plural(p.alts.length, "slide"); };
+  if (choice) {
+    steps.push({ node: el("div", "co-div") });
+    const q = el("div", "co-q"); q.append(el("p", "co-qt", "Which slides should be in this file?"));
+    const box = el("div", "co-opts"); box.setAttribute("role", "radiogroup"); box.setAttribute("aria-label", "Which slides should be in this file?");
+    [["keep", "Keep all slides", "Approved slides replace the old ones. Nothing is deleted."], ["only", "Only approved slides", "Every other slide is deleted from this file."]].forEach(([v, t, d]) => {
+      const lab = el("label", "co-opt"); const top = el("span", "co-top");
+      const inp = document.createElement("input"); inp.type = "radio"; inp.name = "coMode"; inp.value = v; inp.checked = CB.mode === v;
+      const dot = el("span", "co-dot"); dot.innerHTML = CO_CHECK; dot.setAttribute("aria-hidden", "true");
+      top.append(inp, dot, el("span", "co-t", t)); lab.append(top, el("span", "co-d", d));
+      inp.onchange = () => { CB.mode = v; after.lastChild.textContent = coAfter(p); $("cpBtn").textContent = label(); };
+      box.append(lab);
+    });
+    q.append(box); steps.push({ node: q });
+  }
+  steps.push({ node: after });
+  cpShow(steps, null, { label: label(), fn: runStage });
 }
 // Insert the approved slide right after the old one, then delete the old one. Checks the count so nothing else is deleted.
 async function replaceSlide(oldId, b64) {
+  let id = null;
   await PowerPoint.run(async (ctx) => {
     const sl = ctx.presentation.slides; sl.load("items/id"); await ctx.sync();
     const before = sl.items.map((x) => x.id);
@@ -2730,8 +2834,10 @@ async function replaceSlide(oldId, b64) {
     const now = ctx.presentation.slides; now.load("items/id"); await ctx.sync();
     const at = now.items.findIndex((x) => x.id === oldId), added = now.items[at + 1];
     if (at < 0 || now.items.length !== before.length + 1 || !added || before.includes(added.id)) throw new Error("the slide wasn't added");
+    id = added.id;
     now.getItem(oldId).delete(); await ctx.sync();
   });
+  return id;
 }
 async function appendSlide(b64) {
   let id = null;
@@ -2750,7 +2856,7 @@ async function appendSlide(b64) {
 async function runStage() {
   if (CB.busy || !CB.plan) return;
   CB.busy = true;
-  const p = CB.plan, reps = p.items, alts = p.alts, total = reps.length + alts.length, head = [SG1, sg2(p), sg3(p)];
+  const p = CB.plan, reps = cbReps(p), alts = p.alts, total = reps.length + alts.length, head = [SG1, sg2(p), sg3(p)], of = onlyFile(p);
   const step = (i) => i < reps.length ? "Replacing slide " + (i + 1) + " of " + reps.length : "Adding alternative slide " + (i - reps.length + 1) + " of " + alts.length;
   try {
     if (!CB.targets) {
@@ -2762,24 +2868,34 @@ async function runStage() {
         docStore.set("slideshot.compiled", JSON.stringify(Object.assign({}, mk, { alts: [] })));
       }
       const ids = await deckIds(), first = S.firstNum || 1;
-      CB.targets = reps.map((it) => ids[it.n - first]);
-      if (CB.targets.some((x) => !x)) { CB.targets = null; throw new Error("this file has fewer slides than " + p.stage + " needs"); }
-      CB.altIds = [];
+      // An "Only approved slides" file: each position's slide comes from the stored slots, not from its place in the file
+      CB.targets = of ? reps.map((it) => { const x = of.slots.find((s) => s.n === it.n); return x && ids.includes(x.id) ? x.id : null; }) : reps.map((it) => ids[it.n - first]);
+      if (CB.targets.some((x) => !x)) { CB.targets = null; throw new Error(of ? "this file doesn't have every slide of " + p.stage + " any more. Open the customer's file again to compile" : "this file has fewer slides than " + p.stage + " needs"); }
+      CB.altIds = []; CB.newIds = []; CB.trimmed = false;
     }
     for (let i = CB.done; i < total; i++) {
       cpShow(head.concat([{ icon: "loader", spin: true, text: step(i) }]));
       const r = i < reps.length ? reps[i].r : alts[i - reps.length];
       const b64 = await fileB64(r.file.storage_path, r.label, r.file.version);
-      if (i < reps.length) await replaceSlide(CB.targets[i], b64);
+      if (i < reps.length) CB.newIds[i] = await replaceSlide(CB.targets[i], b64);
       else CB.altIds.push(await appendSlide(b64));
       CB.done = i + 1;
     }
-    docStore.set("slideshot.compiled", JSON.stringify({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds }));
+    if (CB.mode === "only" && !CB.trimmed) {
+      // Only approved slides: delete every slide that wasn't just replaced or added
+      cpShow(head.concat([{ icon: "loader", spin: true, text: "Deleting the other slides" }]));
+      const keep = new Set(CB.newIds.concat(CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id));
+      if (keep.size !== total) throw new Error("not every approved slide is in the file");
+      if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
+      CB.trimmed = true;
+    }
+    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, mode: CB.mode },
+      CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })) } : {})));
     CB.cache = {}; CB.again = false; CB.targets = null;
-    cpShow(head.concat([{ icon: "done", text: "Completed. The slides have been updated with the approved versions." }]), null, { label: "Continue to upload", fn: stageToDrive });
+    cpShow(head.concat([{ icon: "done", text: CB.mode === "only" ? "Completed. This file now has only the approved slides." : "Completed. The slides have been updated with the approved versions." }]), null, { label: "Continue to upload", fn: stageToDrive });
   } catch (e) {
     console.warn("Slideshot compile:", e);
-    const nx = CB.done < reps.length ? "slide " + reps[CB.done].n : "alternative " + ((alts[CB.done - reps.length] || {}).label || "");
+    const nx = CB.done < reps.length ? "slide " + reps[CB.done].n : CB.done < total ? "alternative " + ((alts[CB.done - reps.length] || {}).label || "") : "deleting the other slides";
     cpShow(head.concat([{ icon: "triangle", kind: "err", text: "Stopped after " + CB.done + " of " + total + ": " + (e.message || e) + "." }]), null,
       { secondary: true, label: "Try again (continue from " + nx + ")", fn: runStage });
   } finally { CB.busy = false; }

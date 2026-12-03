@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Compile options (v2.90):** test in real PowerPoint: Only approved slides deletes the other slides; Replace again on that file; First Draft after a Sample Draft adds the unreassigned sample slides. Tested with mock data only.
 - **Compile base file (v2.88):** check the stage-specific copy and the warning when Danny compiles Revision 1 in the right file (the warning may show if that file was compiled with the old starter flow).
 - **Revision compile (v2.86) and one slide per position (v2.87):** retest with Danny (order #354513: the strip shows one card per revised slide; compile Revision 1 in the First Draft file, then upload Revision 1 again).
 - **Drive file name messages (v2.84):** test in real PowerPoint (`drive-upload` with the 180-character limit redeployed by Uda, 2 Dec 2026).
@@ -22,7 +23,6 @@
   - add a way to re-enter the Order ID. **Partly done:** the "Order ID has already been used" banner has **Go back** (v2.72).
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
-- **Compile options + sample carry-over** (3 Dec 2026; see `features/compile-and-drive.md`, "Compile options"): Keep all slides / Only approved slides, stage defaults, the "From the Sample Draft" row (unreassigned approved sample slides, always added), mode and positions in `slideshot.compiled`.
 - **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues

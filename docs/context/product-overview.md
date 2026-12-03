@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (3 Dec 2026)
-- Panel **v2.89**:
+- Panel **v2.90**:
+  - compile options: Keep all slides / Only approved slides on the Confirm screen (Sample Draft preselects Only approved), approved Sample Draft slides added to the First Draft, Replace again on an Only approved file (v2.90, mock-tested);
   - lighter dock: Compare original, Compile slides, file status and footer on `background/neutral/default` (white) with a `background/neutral/hover` hover; the open Compare original sits on `elevation/sunken` with white tables; feather and Check again hover on `background/accent/soft/brand` with an `icon/brand` icon (v2.89);
   - compile tells which file to open per stage (original for a First Draft, the file sent last for a revision) and warns when a revision is compiled in a file Slideshot never compiled or uploaded (v2.88, pilot order #354513);
   - one position = one slide across files: a revision sent from another file replaces the older sends on the dashboard, in counts and in compile; version numbers continue across files (v2.87, pilot order #354513);

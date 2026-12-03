@@ -48,7 +48,7 @@
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).
 - No "work on a copy" banner.
-- Compile options (3 Dec 2026, designed, not built):
+- Compile options (3 Dec 2026, built in v2.90; Keep all slides listed first; "After compiling" above the button; button Replace n slides / Compile n slides):
   - two choices: **Keep all slides** (replace, nothing deleted) and **Only approved slides** (every other slide deleted);
   - defaults: Sample Draft → Only approved slides; First Draft and revisions → Keep all slides;
   - the choice is hidden when every slide of the file is assigned in the stage;
