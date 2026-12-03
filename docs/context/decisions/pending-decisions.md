@@ -10,6 +10,7 @@
 - **Slide previews (v2.78):** live (the JPG link card shows the Preview Slides folder, 2 Dec). Still to check: a colleague can open the JPGs, Replace file replaces them.
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
+- **Figma design** for the compile options (Confirm screen) and for FB in Assign an order (3 Dec 2026).
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 ## To build (agreed)
@@ -21,11 +22,13 @@
   - add a way to re-enter the Order ID. **Partly done:** the "Order ID has already been used" banner has **Go back** (v2.72).
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
+- **Compile options + sample carry-over** (3 Dec 2026; see `features/compile-and-drive.md`, "Compile options"): Keep all slides / Only approved slides, stage defaults, the "Also add the approved sample slides" checkbox, mode and positions in `slideshot.compiled`.
+- **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues
 - **Pilot (#354513):** revision sent from another file showed every revised slide twice. Fixed in v2.87. Confirmed by Danny on 3 Dec 2026 after reloading the dashboard (one card per position). His compile screen also showed Revision 1 with Ria's slides 2, 4, 6, 8, 10 (v2.86 works); he had opened the customer's original deck, not the First Draft, so the other 7 slides would have stayed undesigned.
 - **Pilot (#354513):** Revision 1 upload equalled the First Draft. Cause: First Draft uploaded after the revision slides were sent, so none counted for Revision 1; Revision 1 was uploaded without a compile. Fixed in v2.86.
-- **Open (found with #354513):** the compile always uses the order's current stage. Once a revision is assigned, an earlier stage (e.g. a late First Draft) can't be compiled on its own any more.
+- **Note (found with #354513):** the compile always uses the order's current stage, so once a revision is assigned an earlier stage (e.g. a late First Draft) can't be compiled on its own. A pilot transition risk only; not fixed, because the standard flow compiles and uploads every stage through Slideshot before it goes to the customer (3 Dec 2026).
 - **Pilot (#354336):** designer pasted a reworked deck over the original; slides lost their positions. Fixed in v2.85; tested by Uda in real PowerPoint on 2 Dec 2026 (order #456654: slides from another file pasted over 3 sent slides, sent as v2, dashboard shows one position with v1/v2 after a reload). Workaround used: a new order.
 - **Parked:** "Assigned to you" missing on slide 8 (a designer assigned 8–10). Likely cause: a different file copy plus accepting the purple working-file note. Other designers are fine.
 - **Windows sideload via the registry installer** doesn't show the add-in. Rollout goes through M365 (IT) anyway.
@@ -42,3 +45,4 @@
 - Per-designer progress on order cards.
 - Slack notifications v2.
 - Deck compile for split orders: now covered by the new compile flow.
+- Partial compile: only the slides approved so far, with a warning naming the slides left out. Not needed yet (3 Dec 2026).

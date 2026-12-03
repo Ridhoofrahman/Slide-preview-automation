@@ -36,6 +36,27 @@ The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same st
 - Slide previews are live (2 Dec 2026): after a real upload the JPG link card shows the Preview Slides folder. Still to check: a colleague can open the JPGs, Replace file replaces them.
 - Real PowerPoint test: replace in a customer deck with other masters (theme names), section headers, Mac and Windows.
 
+## Compile options (designed, not built; mockup https://claude.ai/artifact/Vn9QM44MC7rtqSAUYwajRV)
+Decided with Uda on 3 Dec 2026.
+- **Two choices on the Confirm screen**, under "What should this file keep?":
+  - **Keep all slides:** approved slides replace the old ones; nothing is deleted. Button **Replace n slides**.
+  - **Only approved slides:** every other slide is deleted from this file. Button **Compile n slides**.
+- **Preselected by stage:** Sample Draft → Only approved slides; First Draft and revisions → Keep all slides.
+- **The choice is hidden** when every slide of the file is assigned in the stage: both choices give the same result.
+- **"After compiling" line** follows the choice, for example:
+  - "40 slides: 38 approved, 2 from the sample";
+  - "3 slides. The other 37 are deleted.";
+  - "40 slides: 2 approved, 38 unchanged".
+- **Slide count line:** "Same slide count as the designers' files (40)".
+- **Sample Draft → First Draft:**
+  - Customer changes to sample slides are done in the First Draft (same order ID, as in the Inner Platform).
+  - A reassigned sample slide uses its First Draft version.
+  - Checkbox **"Also add the approved sample slides (1, 3)"**: lists only the sample slides that weren't reassigned in the First Draft; checked by default; hidden when every sample slide was reassigned. Unchecked = those slides stay as they are in the open file.
+- **Example:** the customer has 5 slides; Sample Draft = slides 1–2. The next round is the First Draft with slides 1–2 as feedback (FB) and 3–5 as first draft. Compiling in the original file replaces 1–5, with no checkbox.
+- **`slideshot.compiled`** also stores the mode and, for Only approved slides, the position of each slide in the file (e.g. slides 1, 2, 3 = positions 5, 12, 20).
+  - **Replace again** then works on the same file.
+  - Only when the stage's distribution changed since that compile, show "Open the customer's file again to compile."
+
 ## Also needed for revisions (designer side)
 - Slides from earlier stages must not hold positions assigned in the current stage.
 - A file with at least the highest assigned position's number of slides is the full deck, not a working file.

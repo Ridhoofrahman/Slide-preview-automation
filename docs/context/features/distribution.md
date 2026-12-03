@@ -9,10 +9,15 @@ Side nav with **Distribution** and **Assigned orders**.
 | Order number | Same ID as in the Inner Platform; revisions reuse it |
 | Deadline | Date and time |
 | Stage | Sample Draft / First Draft / Revision 1–10 |
-| Designer + slides per treatment | **FU** Fix-up (1 pt), **RD** Redesign (4 pt), **RW** Redraw (8 pt), e.g. `1-10` |
+| Designer + slides per treatment | **FU** Fix-up (1 pt), **RD** Redesign (4 pt), **RW** Redraw (8 pt), **FB** Feedback (0.25 / 0.5 / 1 / 4 pt), e.g. `1-10` |
 | Note | For the designer; "Add designer" adds a row |
 | Internal order | Toggle |
 
+- **FB** Feedback (decided 3 Dec 2026):
+  - points per slide: 0.25 / 0.5 / 1 / 4;
+  - one range can be split into several FB rows with different values;
+  - totals can be decimals (e.g. 12.75 pt);
+  - feedback is a kind of work per slide, not a stage.
 - Assigning a designer from another team makes the order a **tag team** order automatically.
 - Each stage gets its own distribution rows. **Only the latest stage counts** for assignments and progress.
 
