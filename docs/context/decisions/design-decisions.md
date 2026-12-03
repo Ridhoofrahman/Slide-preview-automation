@@ -52,7 +52,7 @@
   - two choices: **Keep all slides** (replace, nothing deleted) and **Only approved slides** (every other slide deleted);
   - defaults: Sample Draft → Only approved slides; First Draft and revisions → Keep all slides;
   - the choice is hidden when every slide of the file is assigned in the stage;
-  - customer changes to sample slides go into the First Draft;
+  - customer changes to sample slides go into the First Draft; approved sample slides not reassigned there are always added (row "From the Sample Draft · Slides 1, 3"), no checkbox;
   - Replace again on an Only approved slides file uses the stored positions.
 - Standard flow (3 Dec 2026): every stage is compiled and uploaded through Slideshot before it goes to the customer.
 - No stage picker: compile always uses the current stage (3 Dec 2026).

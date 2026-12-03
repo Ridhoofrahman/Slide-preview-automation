@@ -22,7 +22,7 @@
   - add a way to re-enter the Order ID. **Partly done:** the "Order ID has already been used" banner has **Go back** (v2.72).
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
-- **Compile options + sample carry-over** (3 Dec 2026; see `features/compile-and-drive.md`, "Compile options"): Keep all slides / Only approved slides, stage defaults, the "Also add the approved sample slides" checkbox, mode and positions in `slideshot.compiled`.
+- **Compile options + sample carry-over** (3 Dec 2026; see `features/compile-and-drive.md`, "Compile options"): Keep all slides / Only approved slides, stage defaults, the "From the Sample Draft" row (unreassigned approved sample slides, always added), mode and positions in `slideshot.compiled`.
 - **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues

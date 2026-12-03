@@ -51,8 +51,8 @@ Decided with Uda on 3 Dec 2026.
 - **Sample Draft → First Draft:**
   - Customer changes to sample slides are done in the First Draft (same order ID, as in the Inner Platform).
   - A reassigned sample slide uses its First Draft version.
-  - Checkbox **"Also add the approved sample slides (1, 3)"**: lists only the sample slides that weren't reassigned in the First Draft; checked by default; hidden when every sample slide was reassigned. Unchecked = those slides stay as they are in the open file.
-- **Example:** the customer has 5 slides; Sample Draft = slides 1–2. The next round is the First Draft with slides 1–2 as feedback (FB) and 3–5 as first draft. Compiling in the original file replaces 1–5, with no checkbox.
+  - Approved Sample Draft slides that aren't reassigned in the First Draft are **always added**. On the Confirm screen they show as their own row in the slide list: "From the Sample Draft · Slides 1, 3". There is no checkbox: the Confirm screen has only the two choices.
+- **Example:** the customer has 5 slides; Sample Draft = slides 1–2. The next round is the First Draft with slides 1–2 as feedback (FB) and 3–5 as first draft. Compiling in the original file replaces 1–5; no "From the Sample Draft" row, since both sample slides were reassigned.
 - **`slideshot.compiled`** also stores the mode and, for Only approved slides, the position of each slide in the file (e.g. slides 1, 2, 3 = positions 5, 12, 20).
   - **Replace again** then works on the same file.
   - Only when the stage's distribution changed since that compile, show "Open the customer's file again to compile."
