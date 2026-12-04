@@ -6,7 +6,7 @@
 <title>Comments Lab</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="comments-xml.js?v=0.1"></script>
+<script src="comments-xml.js?v=0.2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
 <style>
@@ -62,6 +62,7 @@
     <h2>3. Approach B: comments travel with the inserted slide</h2>
     <p class="hint">Select two slides: one with the customer's comments (old slide) and one without (stands in for the designer's slide). The designer slide is exported, its comments are removed, the old slide's comments are put in, it is inserted after the old slide and the old slide is deleted, as Compile does.</p>
     <label><input type="checkbox" id="keepOld"> Keep the old slide (to compare)</label>
+    <label><input type="checkbox" id="freshId" checked> Give the designer slide a new creation id (v0.2 fix)</label>
     <button id="b" class="primary">Run approach B</button>
   </section>
 
@@ -76,7 +77,7 @@
     <pre id="log" aria-live="polite">Ready.</pre>
     <div class="row"><button id="copy">Copy log</button><button id="clear">Clear</button></div>
   </section>
-  <footer id="foot">Comments Lab v0.1</footer>
+  <footer id="foot">Comments Lab v0.2</footer>
 </main>
 <script>
 const $ = (id) => document.getElementById(id), C = window.CommentsXml;
@@ -173,11 +174,29 @@ run("q2", async () => {
   log("Also look at the Comments pane on the new slide and note what you see.");
 });
 
+// Which slide of the deck a comment's <pc:sldMk> names (PowerPoint shows the comment there)
+function namedSlide(slides, xml) {
+  const m = (xml || "").match(/<pc:sldMk\b[^>]*>/); if (!m) return "none";
+  const cId = (m[0].match(/cId="(\d*)"/) || [])[1], sid = (m[0].match(/sldId="(\d+)"/) || [])[1];
+  const i = slides.findIndex((x) => x.sldId === sid && x.creationId === cId), j = slides.findIndex((x) => x.sldId === sid), k = slides.findIndex((x) => x.creationId === cId);
+  return "sldId " + sid + " cId " + cId + " → " + (i >= 0 ? "slide " + (i + 1) + " (both match)" : "no slide with both" + (j >= 0 ? "; sldId = slide " + (j + 1) : "") + (k >= 0 ? "; cId = slide " + (k + 1) : ""));
+}
 run("b", async () => {
-  const { old, des } = await twoSlides();
+  const { f: before, old, des } = await twoSlides();
   const exp = await exportSlide(des.officeId), zip = await JSZip.loadAsync(exp, { base64: true }), s = (await C.slides(zip))[0];
   const stripped = await C.stripSlide(zip, s.path);
-  const st = await C.inject(zip, s.path, old.comments, s);
+  let target = s;
+  if ($("freshId").checked) {
+    // v0.2 fix: a new random creationId on the designer slide, and the sldId PowerPoint will most likely give it (highest + 1)
+    const cid = String(1 + Math.floor(Math.random() * 4294967294)), sid = String(Math.max(...before.slides.map((x) => Number(x.sldId))) + 1);
+    let xml = await zip.file(s.path).async("string");
+    xml = /<p14:creationId\b/.test(xml) ? xml.replace(/(<p14:creationId\b[^>]*\bval=")\d+(")/, "$1" + cid + "$2")
+      : xml.replace("</p:spTree>", '</p:spTree><p:extLst><p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}"><p14:creationId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="' + cid + '"/></p:ext></p:extLst>');
+    zip.file(s.path, xml, { createFolders: false });
+    target = Object.assign({}, s, { sldId: sid, creationId: cid });
+    log("New creation id on the designer slide: " + cid + "; comment names sldId " + sid + " (expected new id " + sid + "#" + cid + ")");
+  }
+  const st = await C.inject(zip, s.path, old.comments, target);
   log("Designer export: " + stripped + " comment part(s) removed; injected " + JSON.stringify(st));
   const probs = await C.check(zip, parseErr); log("Package check of the one-slide file: " + (probs.length ? probs.join(" | ") : "ok"));
   const b64 = await zip.generateAsync({ type: "base64", compression: "DEFLATE" });
@@ -185,7 +204,7 @@ run("b", async () => {
   if (!$("keepOld").checked) { await deleteSlide(old.officeId); log("Old slide deleted."); }
   const f = await scanFile(true), n = f.slides.find((x) => x.officeId === added);
   log("New slide's comments in the open file: " + (n ? JSON.stringify(n.comments.summary) : "slide not found by id"));
-  if (n && n.comments.modern[0]) log("sldMk in the file: " + (n.comments.modern[0].xml.match(/<pc:sldMk\b[^>]*>/) || ["none"])[0].replace(/xmlns:pc="[^"]*" /, ""));
+  if (n && n.comments.modern[0]) log("New slide is slide " + (f.slides.indexOf(n) + 1) + " (" + n.officeId + "); its comment names " + namedSlide(f.slides, n.comments.modern[0].xml));
   log("Look at the Comments pane on the new slide: replies, author names and photos, dates, resolved, and where the marker sits.");
 });
 
@@ -217,7 +236,7 @@ run("c", async () => {
 $("copy").onclick = () => { const t = $("log").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }); $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy log"), 1500); };
 $("clear").onclick = () => { $("log").textContent = "Ready."; };
 Office.onReady(() => {
-  $("foot").textContent = "Comments Lab v0.1 · " + platform() + " · PowerPointApi 1.5 " + (api("1.5") ? "yes" : "no") + ", 1.8 " + (api("1.8") ? "yes" : "no");
+  $("foot").textContent = "Comments Lab v0.2 · " + platform() + " · PowerPointApi 1.5 " + (api("1.5") ? "yes" : "no") + ", 1.8 " + (api("1.8") ? "yes" : "no");
   log("Platform: " + platform() + "; PowerPointApi 1.8 (export): " + (api("1.8") ? "yes" : "no"));
 });
 </script>
