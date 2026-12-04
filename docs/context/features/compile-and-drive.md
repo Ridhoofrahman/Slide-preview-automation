@@ -8,6 +8,7 @@ Simpler compile screens; mock-tested only (captures in `shots/compile-v292/`). R
 - **Compiling:** the Confirm screen stays, choice locked, button "Compiling" (disabled, loader); no per-slide progress text. **Stopped:** same screen, Try again (continue from slide N); the error text isn't shown (as designed; the console has it).
 - **Done:** stage + rows, "Completed…" step (+ comments-lost warning), **Continue to upload**. **Compiled before (C8):** stage + rows, "This file was compiled for … on …", **Continue to upload** / **Replace**.
 - **Drive:** "Prepare for Google Drive" (Google Drive mark), "Give the file a name", no Stage field (the stage is still chosen the same way, hidden), "Uploading" button + bar "Uploading file 3.0 MB"; done "Deck is ready to share!" with "<file> is on Google Drive. Anyone at 24Slides with the link can open it."; bar "Uploading previews N MB". **Confetti** (canvas-confetti, bottom-right corner) once the file and every JPG are uploaded; none under reduced motion.
+- **Upload bar** (v2.93, Uda 4 Dec 2026): the bottom progress bar has the panel background (`#EEF2F8`, no separate box); its text and percentage are 12/16 in every upload state (file, previews).
 - The Revision-not-compiled warning on the Drive form (Compile first / Upload anyway, v2.86) isn't in the new design but stays in the code as a safety net.
 
 ## Today (v2.77, built 2 Dec 2026; Figma 1385:59954)

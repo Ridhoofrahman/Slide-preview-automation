@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (3 Dec 2026)
-- Panel **v2.92**:
+- Panel **v2.93**:
+  - upload progress bar at the bottom of the panel without its own light box, text and percentage 12px (v2.93);
   - simpler compile panel (Figma 1668:3501): warnings while checking with Continue anyway, stage + slides on every screen, "After compiling" at the bottom, no Stage field on the Drive form, confetti when everything is on Drive (v2.92, mock-tested);
   - customer comments on replaced slides move to the new slide on compile (v2.91, mock-tested; the approach was tested in PowerPoint for Mac with the Comments Lab, Windows not yet);
   - compile options: Keep all slides / Only approved slides on the Confirm screen (Sample Draft preselects Only approved), approved Sample Draft slides added to the First Draft, Replace again on an Only approved file (v2.90, mock-tested);
