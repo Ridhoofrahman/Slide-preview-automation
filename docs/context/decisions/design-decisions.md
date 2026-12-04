@@ -18,6 +18,8 @@
 - One position = one slide across files: the newest send replaces the same designer's older sends and sends from earlier stages; versions continue across files (v2.87). When the DM moves a position to another designer mid-stage, the new assignee's send takes over and the earlier designer's stays as history. Two designers at one position within the current stage are otherwise still "sent twice".
 - A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
 
+- **Link to Inner Platform** (Uda, 4 Dec 2026; pilot request by a designer): pasted by the DM in Assign order until there is an Inner Platform API; one per order; only shown on the order number in the Distribution table (↗, new tab). Figma 1681:17128.
+
 ## Access
 - Sign in with Slack.
 - Auto-signup limited to @24slides.com, plus allowlists.

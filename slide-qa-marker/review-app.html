@@ -890,6 +890,13 @@
   .dd-rows .dd-tr.go:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
   .c-order { gap: 8px; }
   .dd-order { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Order number linked to the Inner Platform (pilot request, 4 Dec 2026; Figma 1684:17917): opens a new tab; the row still opens the review page.
+     The arrow shows on hover / keyboard focus only; its 20px stay reserved so the note icon doesn't move. No underline (Uda). */
+  a.dd-olink { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: #454C63; text-decoration: none; border-radius: 4px; }   /* text/body */
+  a.dd-olink > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  a.dd-olink svg { flex: none; width: 20px; height: 20px; visibility: hidden; }   /* Builder DS Icon/regular/Arrow/up-right, icon/brand */
+  a.dd-olink:hover svg, a.dd-olink:focus-visible svg { visibility: visible; }
+  a.dd-olink:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
   .dd-note { flex: none; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: #E09600; display: grid; place-items: center; cursor: default; position: relative; }
   .dd-note svg { width: 16px; height: 16px; display: block; }
   .dd-note:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; border-radius: 2px; }
@@ -964,7 +971,9 @@
   .as-dialog h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
   .as-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin: -2px; padding: 2px; }
   .as-sec { margin: 0; padding: 8px; border-radius: 6px; background: #F7F9FC; font-size: 14px; line-height: 20px; font-weight: 500; color: #6A7389; }
-  .as-details { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 0 8px; }
+  .as-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0 8px; }   /* Figma 1681:17128: Order number, Link to Inner Platform, Deadline, Stage */
+  .as-ferr { font-size: 12px; line-height: 16px; color: #D62020; white-space: normal; }   /* text/color/danger; error under a field (not in Figma) */
+  .as-ferr:empty { display: none; }
   .as-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .as-label, .as-head span { font-size: 14px; line-height: 20px; font-weight: 400; color: #1A1F2E; white-space: nowrap; }
   .as-dialog input, .as-dialog select { box-sizing: border-box; width: 100%; height: 40px; border: 1px solid #DDE4EE; border-radius: 8px; background-color: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; min-width: 0; }
@@ -1534,6 +1543,7 @@
       <p class="as-sec">ORDER DETAILS</p>
       <div class="as-details">
         <label class="as-field"><span class="as-label">Order number</span><input id="asOrder" placeholder="e.g. 456654" autocomplete="off"></label>
+        <label class="as-field"><span class="as-label">Link to Inner Platform</span><input id="asLink" type="url" inputmode="url" placeholder="https://….24slides.com/..." autocomplete="off" spellcheck="false" aria-describedby="asLinkErr"><span class="as-ferr" id="asLinkErr" aria-live="polite"></span></label>
         <div class="as-field"><span class="as-label" id="asDueLbl">Deadline</span><div id="asDueSlot"></div></div>
         <label class="as-field"><span class="as-label">Stage</span><span class="as-stage"><select id="asStage" required></select><button type="button" class="as-clear" id="asStageClear" aria-label="Clear stage" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.2 3.8 3.8 12.2M3.8 3.8l8.4 8.4" stroke="#5C6480" stroke-width="1.1" stroke-linecap="round"/></svg></button></span></label>
       </div>
@@ -1621,6 +1631,10 @@ async function loadAll() {
   const dl = await S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").order("uploaded_at", { ascending: false }).limit(1000);
   S.deliveries = {};
   if (!dl.error) dl.data.forEach((d) => { if (!S.deliveries[d.order_key]) S.deliveries[d.order_key] = d; });
+  // Inner Platform links, one per order (sql/order-links.sql); quietly empty if the table isn't there yet
+  const ol = await S.sb.from("order_links").select("order_key,link");
+  S.orderLinks = {};
+  if (!ol.error) (ol.data || []).forEach((r) => { if (r.link) S.orderLinks[r.order_key] = r.link; });
   const ps = await S.sb.from("project_status").select("*");
   S.projectStatus = {};
   if (!ps.error) ps.data.forEach((r) => { S.projectStatus[r.key] = r; });
@@ -2188,6 +2202,7 @@ function fillStages(key, current) {
   st.value = current && STAGES.includes(current) ? current : done >= 0 && next ? next : "";
   st.classList.toggle("ph", !st.value);
 }
+const ICON_EXT = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.8006 4.68599L15.8006 12.4718C15.8228 12.7593 15.6016 12.9805 15.314 12.9584C15.0265 12.9805 14.8053 12.7593 14.8274 12.4718L14.8053 5.90251L5.05096 15.6569C4.85189 15.8559 4.54223 15.8559 4.34316 15.6569C4.14409 15.4578 4.14409 15.1481 4.34316 14.9491L14.0975 5.19472L7.52825 5.1726C7.24071 5.19471 7.01952 4.97353 7.04164 4.68599C7.01952 4.39844 7.24071 4.17726 7.52825 4.19937L15.314 4.19937C15.5795 4.19937 15.8006 4.42056 15.8006 4.68599Z" fill="#3B74F5"/></svg>';   // Builder DS Icon/regular/Arrow/up-right (Figma 1684:17920)
 const NOTE_ICON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M0 10.9714V1.82857C0 0.828571 0.828571 0 1.82857 0H10.9714C11.9714 0 12.8 0.828571 12.8 1.82857V7.91429C12.8 8.4 12.6 8.88571 12.2571 9.22857L9.22857 12.2571C8.88571 12.6 8.42857 12.8 7.94286 12.8H1.82857C0.828571 12.8 0 11.9714 0 10.9714ZM7.77143 11.1429L11.1429 7.77143H8.45714C8.08571 7.77143 7.77143 8.08571 7.77143 8.45714V11.1429ZM1.94286 10.0571C1.94286 10.4857 2.31429 10.8571 2.74286 10.8571C3.17143 10.8571 3.54286 10.4857 3.54286 10.0571C3.54286 9.62857 3.17143 9.25714 2.74286 9.25714C2.31429 9.25714 1.94286 9.62857 1.94286 10.0571ZM2.74286 3.54286C3.17143 3.54286 3.54286 3.17143 3.54286 2.74286C3.54286 2.31429 3.17143 1.94286 2.74286 1.94286C2.31429 1.94286 1.94286 2.31429 1.94286 2.74286C1.94286 3.17143 2.31429 3.54286 2.74286 3.54286ZM1.94286 6.4C1.94286 6.82857 2.31429 7.2 2.74286 7.2C3.17143 7.2 3.54286 6.82857 3.54286 6.4C3.54286 5.97143 3.17143 5.6 2.74286 5.6C2.31429 5.6 1.94286 5.97143 1.94286 6.4Z" fill="currentColor"/></g></svg>';
 const CLOCK20 = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><g transform="translate(2 2)"><path d="M15 8C15 4.125 11.875 1 8 1C4.125 1 1 4.125 1 8C1 11.875 4.125 15 8 15C11.875 15 15 11.875 15 8ZM0 8C0 3.59375 3.59375 0 8 0C12.4062 0 16 3.59375 16 8C16 12.4062 12.4062 16 8 16C3.59375 16 0 12.4062 0 8ZM7.5 3.5C7.5 3.21875 7.71875 3 8 3C8.28125 3 8.5 3.21875 8.5 3.5V7.71875L11.2812 9.59375C11.5 9.75 11.5625 10.0625 11.4062 10.2812C11.25 10.5 10.9688 10.5625 10.7188 10.4062L7.71875 8.40625C7.59375 8.3125 7.5 8.15625 7.5 8V3.5Z" fill="currentColor"/></g></svg>';
 // Builder DS Icon/regular/check-circle (20px, icon/success), from Figma 1221:41750
@@ -2400,7 +2415,14 @@ function designerCard(d) {
     const row = el("div", "dd-tr" + (S.viewer ? "" : " go")); if (!S.viewer) { row.tabIndex = 0; row.setAttribute("role", "link"); }
     const p = S.projects[r.key]; const name = p ? p.name : r.a.order_name;
     const oid = orderId(name); if (!S.viewer) row.setAttribute("aria-label", "Open " + name);
-    const oc = el("span", "c-order"); oc.append(el("span", "dd-order", /^\d+$/.test(oid) ? "Order #" + oid : name));
+    const oc = el("span", "c-order"), olabel = /^\d+$/.test(oid) ? "Order #" + oid : name, olink = orderLinkOf(name);
+    if (olink) {   // the order number opens the Inner Platform; the rest of the row still opens the review page (DMs)
+      const a = el("a", "dd-order dd-olink"); a.href = olink; a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", "Open " + olabel + " in the Inner Platform (new tab)"); a.title = olink;
+      a.append(el("span", "", olabel)); a.insertAdjacentHTML("beforeend", ICON_EXT);
+      a.onclick = (e) => e.stopPropagation(); a.onkeydown = (e) => e.stopPropagation();
+      oc.append(a);
+    } else oc.append(el("span", "dd-order", olabel));
     if (r.a.note) {
       const nb = el("button", "dd-note"); nb.type = "button"; nb.innerHTML = NOTE_ICON; nb.setAttribute("aria-label", "Note for " + d.name + ": " + r.a.note);
       nb.onmouseenter = nb.onfocus = () => notePop(nb, r.a); nb.onmouseleave = nb.onblur = hideNotePop;
@@ -2656,6 +2678,18 @@ function syncStageMode() {
   $("asStageClear").hidden = !st; $("asStage").parentElement.classList.toggle("has", !!st);
   const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
 }
+// Link to the order in the Inner Platform (pilot request, 4 Dec 2026): one per order, table order_links (sql/order-links.sql).
+// Empty is fine; otherwise an https link on 24slides.com or a subdomain of it. Returns the link to store, "" or null (invalid).
+function innerLink(v) {
+  v = String(v || "").trim(); if (!v) return "";
+  let u; try { u = new URL(v); } catch (e) { return null; }
+  const h = u.hostname.toLowerCase();
+  if (u.protocol !== "https:" || u.username || u.password || u.port || !(h === "24slides.com" || h.endsWith(".24slides.com"))) return null;
+  return u.href;
+}
+const orderLinkOf = (name) => (S.orderLinks || {})[orderId(name || "")] || "";
+const LINK_ERR = "Use a link from the Inner Platform (https://\u202624slides.com/\u2026).";
+function setLinkErr(msg) { $("asLinkErr").textContent = msg || ""; $("asLink").classList.toggle("bad-f", !!msg); $("asLink").setAttribute("aria-invalid", msg ? "true" : "false"); }
 function openAssign(key, title, preset) {
   if (!canAssign()) return;   // designers only look at Distribution
   $("asTitle").textContent = title || "Assign order";
@@ -2664,6 +2698,9 @@ function openAssign(key, title, preset) {
   const p = key ? S.projects[key] : null, meta = orderMeta(rows);
   $("asOrder").value = p ? p.name : rows[0] ? rows[0].order_name : "";
   $("asOrder").readOnly = !!key;
+  // The saved link of this order; on a new distribution it follows the typed order number until the DM edits it
+  const lk = $("asLink"); lk.value = orderLinkOf($("asOrder").value); lk.dataset.edited = ""; setLinkErr("");
+  lk.oninput = () => { lk.dataset.edited = "1"; setLinkErr(""); $("asErr").textContent = ""; };
   const slot = $("asDueSlot"); slot.innerHTML = ""; slot.append(dueField(meta.deadline));
   const st = $("asStage"); fillStages(key, meta.stage);
   st.dataset.picked = ""; $("assignDialog").dataset.origStage = key ? meta.stage || "" : "";
@@ -2673,6 +2710,7 @@ function openAssign(key, title, preset) {
   // A new distribution for an order that already exists: its completed stages can't be chosen again
   $("asOrder").classList.remove("bad-f");
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
+    if (!lk.dataset.edited) lk.value = orderLinkOf(orderNameFrom($("asOrder").value));
     if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } syncStageMode(); } };
   const box = $("asRows"); box.innerHTML = "";
   (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
@@ -2687,6 +2725,8 @@ async function saveAssign() {
   const err = (m, row, field) => { $("asErr").textContent = m; if (row) row.classList.add("bad"); if (field) { field.classList.add("bad-f"); field.focus && field.focus(); } };
   const name = orderNameFrom($("asOrder").value); if (!name) { err("Enter the order number.", null, $("asOrder")); return; }
   const key = orderId(name);
+  const link = innerLink($("asLink").value);
+  if (link === null) { setLinkErr(LINK_ERR); $("asErr").textContent = ""; $("asLink").focus(); return; }
   const dueBox = $("asDueSlot").querySelector(".as-due"), due = dueBox.querySelector(".as-duein").value;
   if (!due) { err("Set the order's deadline.", null, dueBox); dueBox.querySelector(".as-duein").addEventListener("change", () => dueBox.classList.remove("bad-f"), { once: true }); return; }
   const stage = $("asStage").value; if (!stage) { err("Choose the stage of this order.", null, $("asStage")); return; }
@@ -2741,7 +2781,15 @@ async function saveAssign() {
       lite = true; ins = await S.sb.from("slide_assignments").insert(rows.map((x) => { const y = Object.assign({}, x); ASSIGN_EXTRA.forEach((c) => delete y[c]); return y; }));
     }
     if (ins.error) throw ins.error;
+    // One link per order, kept apart from the per-stage rows; only written when it changed
+    let linkFailed = false;
+    if (link !== orderLinkOf(name)) {
+      const lr = link ? await S.sb.from("order_links").upsert({ order_key: key, link, updated_by: S.user && S.user.id, updated_at: new Date().toISOString() }, { onConflict: "order_key" })
+        : await S.sb.from("order_links").delete().eq("order_key", key);
+      if (lr.error) { linkFailed = true; console.warn("order_links:", lr.error); }
+    }
     $("assignDialog").close();
+    if (linkFailed) toast("Saved without the Inner Platform link: the database needs an update");
     if (lite) toast("Saved without stage, notes and slide types: the database needs an update");
     await loadAll(); renderBoard(); if (!$("reviewView").hidden) renderReview();
   } catch (e) { err("Couldn't save: " + e.message); }
@@ -3332,7 +3380,8 @@ async function deleteProject() {
       if (!f.error) await dropSlideFiles((f.data || []).filter((r) => canReview(r)));
     }
     await S.sb.from("project_status").delete().eq("key", key);
-    { const p = S.projects[key] || {}; const id = orderId(p.name || key); await S.sb.from("slide_assignments").delete().in("order_key", [...new Set([key, id, "order #" + id])]); }
+    { const p = S.projects[key] || {}; const id = orderId(p.name || key); await S.sb.from("slide_assignments").delete().in("order_key", [...new Set([key, id, "order #" + id])]);
+      await S.sb.from("order_links").delete().eq("order_key", id); }   // errors (no table yet) don't matter here
     $("deleteDialog").close(); deleteKey = null;
     if (S.project === key) S.project = null;
     await loadAll(); renderBoard();
