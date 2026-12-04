@@ -1,5 +1,15 @@
 # Compile and Google Drive
 
+## Panel layout (v2.92, 4 Dec 2026; Figma 1668:3501, designed by Uda)
+Simpler compile screens; mock-tested only (captures in `shots/compile-v292/`). Replaces the step timeline of v2.55/v2.77 in the stage flow (the old starter flow keeps it).
+- **Checking:** one loading line that alternates "Checking the slides…" and "Checking customer comments…" (comments are read during the checks, no separate "Reading customer comments" screen). Errors are one red line each with the solid triangle icon (warnings: the yellow solid triangle); "Not ready yet" lists each missing slide under it with an arrow (Figma 1644:3501). The Drive upload error is shown the same way (Figma 1664:3501). Errors are without Check again (back arrow + the bar re-checks; "Couldn't load this order" keeps Check again).
+- **Warnings that let the DM go on** show at the end of the checks, not on the Confirm screen (decided 4 Dec 2026): "This file doesn't look like the one you sent the customer last." (+ which file to open) and "Couldn't read the customer comments in this file.", each with **Continue anyway**. No reminder on the Confirm screen afterwards.
+- **Confirm:** stage name as the title ("First Draft"), designer rows (+ "From the Sample Draft"), no "+1 alternative slide at the end" line (5a already says it), dashed divider, "Which slides should be in this file?" (Keep all: "Approved slides will replace the old ones. Other slides will be kept."), **Compile slides**. "After compiling this file will contain N slides:" sits at the bottom of the panel, with icon lines: "6 approved + 1 alternative + 6 unchanged" / "9 other slides are deleted", and "Customer comments on slides 2 and 12". No breakdown line when it would only repeat the total.
+- **Compiling:** the Confirm screen stays, choice locked, button "Compiling" (disabled, loader); no per-slide progress text. **Stopped:** same screen, Try again (continue from slide N); the error text isn't shown (as designed; the console has it).
+- **Done:** stage + rows, "Completed…" step (+ comments-lost warning), **Continue to upload**. **Compiled before (C8):** stage + rows, "This file was compiled for … on …", **Continue to upload** / **Replace**.
+- **Drive:** "Prepare for Google Drive" (Google Drive mark), "Give the file a name", no Stage field (the stage is still chosen the same way, hidden), "Uploading" button + bar "Uploading file 3.0 MB"; done "Deck is ready to share!" with "<file> is on Google Drive. Anyone at 24Slides with the link can open it."; bar "Uploading previews N MB". **Confetti** (canvas-confetti, bottom-right corner) once the file and every JPG are uploaded; none under reduced motion.
+- The Revision-not-compiled warning on the Drive form (Compile first / Upload anyway, v2.86) isn't in the new design but stays in the code as a safety net.
+
 ## Today (v2.77, built 2 Dec 2026; Figma 1385:59954)
 One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot testers (2 Dec 2026): works.
 1. The DM opens the file to compile in (compile replaces slides in the open file): the **customer's original file** for a First Draft (or Sample Draft); for a revision, **the file sent to the customer last** (or the one they sent back). Home → Slideshot, "Which order is this?" the first time.
@@ -12,7 +22,7 @@ One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot tes
    - every current-stage position has a slide sent in this stage (sent after the stage started: the earlier of when it was first assigned and the order's last Drive upload of an earlier stage; an order with no earlier stage = every slide counts; v2.86), approved, with its slide file at the approved version; no position sent twice. Problems are listed per slide with the designer's name + Check again;
    - the file has enough slides: highest assigned position ≤ the file's last slide number ("Number slides from" counted);
    - same slide size as the approved slides (the open file's export vs one slide file); otherwise blocked: PowerPoint would resize them.
-5. **Confirm:** "Slides on this file will be replaced with the approved slides" + "The other N slides stay as they are." (hidden at 0); "Approved slides": one row per designer (Name_Team, ranges + alternative labels, e.g. "5, 12, 5a"); "+k alternative slides at the end"; button **Replace n slides**.
+5. **Confirm:** "Slides on this file will be replaced with the approved slides" + "The other N slides stay as they are." (hidden at 0); "Approved slides": one row per designer (Name_Team, ranges + alternative labels, e.g. "5, 12, 5a"); "+k alternative slides at the end"; button **Compile slides** (v2.91; was Replace n slides).
 6. **Replace:** for each position N, insert the approved slide file after slide N (KeepSourceFormatting), check the slide count grew by one, delete the old slide N. Alternatives are added after the last slide. Progress "Replacing slide 3 of 6", "Adding alternative slide 1 of 1". A failure stops with "Try again (continue from slide N)".
 7. **Done:** "Completed. The slides have been updated with the approved versions." → **Continue to upload** (the Drive form, stage preselected). The file stores `slideshot.compiled` = {order, stage, at, alts}. Reopening shows "Compiled"; the compile view then says "This file was compiled for {stage} on …" with Continue to upload / **Replace again** (which first removes the alternatives it added last time).
    - Uploading a **Revision** stage that this file isn't compiled for shows a warning instead of the buttons: "This file isn't compiled for {stage} yet. Compile it first, or upload anyway." with **Compile first** / **Upload anyway** (v2.86). First Draft and Sample Draft don't warn.
@@ -35,13 +45,27 @@ The Drive path is `<order>/<stage>/<order>_<n>_<stage>.pptx`; saving the same st
 **Open:**
 - Slide previews are live (2 Dec 2026): after a real upload the JPG link card shows the Preview Slides folder. Still to check: a colleague can open the JPGs, Replace file replaces them.
 - Real PowerPoint test: replace in a customer deck with other masters (theme names), section headers, Mac and Windows.
+- Customer comments on compile (v2.91): real PowerPoint test (Mac and Windows), incl. a big deck; see **Customer comments** below.
+
+## Customer comments (built in v2.91, 4 Dec 2026; spike the same day)
+**Built (v2.91, mock-tested only):** before the Confirm screen the panel reads the comments of the slides it will replace (during the checks since v2.92; "Reading customer comments…" before), only the zip parts that hold them (`openFileRange`: `getFileAsync` slices + the range reader of `compare-original.js`; 245 MB deck: 4 of 62 slices in an offline test). "After compiling" adds "Customer comments on slides 2 and 12 stay on the new slides." `replaceSlide` puts them into the designer's slide file (`slide-comments.js`: new random creationId, sldId = highest + 1, a comment that falls back to the slide is marked where its shape was), inserts, and checks the new slide id; a miss is taken out and tried again, a second miss inserts without comments and the Done screen says "Customer comments on slide N couldn't be kept." A read failure shows a yellow step on Confirm ("Couldn't read the customer comments in this file.") and compiles without comments. Mocks: `/panel?stage=ready&dm=1&cmt=1|fail|lost`.
+
+**Spike:**
+Pilot #354513 (Danny): compile deletes the old slide and its customer comments. Office.js has no comments API, so the fix works on the .pptx XML. Spike with the **Comments Lab** add-in (`slide-qa-marker/lab/comments/`, engine `comments-xml.js`), tested by Uda in PowerPoint for Mac 16.115. **Windows not tested yet.**
+- An exported slide (`exportAsBase64`, the designer's slide file) **never carries comments**.
+- Office.js slide ids are `sldId#creationId` of the file, so comments can be found by slide id.
+- **Approach B works** (chosen): before replacing position N, read the old slide's comments from the open file (`getFileAsync` + JSZip); put them in the designer's one-slide file; insert. PowerPoint keeps them: replies, resolved, likes (reactions), authors, dates; after Save and reopen; no repair.
+  - Each modern comment names its slide (`pc:sldMk sldId + cId`) and PowerPoint shows the comment on the slide it names. With the old ids it showed on the wrong slide. Fix (v0.2, works): give the designer slide a new random `p14:creationId` and write `sldId` = the deck's highest + 1; PowerPoint gave exactly that id every time. After inserting, compare the new Office.js id with the expected one; if different, delete and insert again.
+  - A comment on text or a shape that isn't on the new slide becomes a slide comment (marker top left when it had no position; to build: put it where the old shape was).
+- **Approach C** (add the comments to the uploaded copy) also works on a small deck, but rebuilds the whole zip at upload: 245 MB / 152 slides took 22.8 s to read + 21.5 s to zip, then PowerPoint couldn't open the 215 MB copy in the lab. Not chosen.
+- Cost of B: reading the whole open file took 22 s for 245 MB, so v2.91 reads only the zip directory and the slices that hold comment parts.
 
 ## Compile options (built in v2.90, 3 Dec 2026; Figma 1503:68551; mockup https://claude.ai/artifact/Vn9QM44MC7rtqSAUYwajRV)
 Decided with Uda on 3 Dec 2026. **Tested with mock data only**; needs a real PowerPoint test (deleting slides, Replace again on an Only approved file).
 - **Confirm screen layout** (v2.90): title "Compile {stage}", "Approved slides" (one row per designer + "From the Sample Draft"), dashed divider, the choice, "After compiling:" right above the button. The step timeline stays for checking, replacing and done.
 - **Two choices on the Confirm screen**, under "Which slides should be in this file?" (Keep all slides on top, fixed order):
-  - **Keep all slides:** "Approved slides replace the old ones. Nothing is deleted." Button **Replace n slides**.
-  - **Only approved slides:** "Every other slide is deleted from this file." Button **Compile n slides** (approved slides + alternatives). Done: "Completed. This file now has only the approved slides."
+  - **Keep all slides:** "Approved slides replace the old ones. Nothing is deleted." Button **Compile slides** (v2.91, one label for both modes; was Replace n slides).
+  - **Only approved slides:** "Every other slide is deleted from this file." Button **Compile slides** (v2.91; was Compile n slides). Done: "Completed. This file now has only the approved slides."
 - **Preselected by stage:** Sample Draft → Only approved slides; First Draft and revisions → Keep all slides.
 - **The choice is hidden** when every slide of the file is assigned in the stage: both choices give the same result.
 - **"After compiling" line** follows the choice, for example:
@@ -56,8 +80,8 @@ Decided with Uda on 3 Dec 2026. **Tested with mock data only**; needs a real Pow
 - **Example:** the customer has 5 slides; Sample Draft = slides 1–2. The next round is the First Draft with slides 1–2 as feedback (FB) and 3–5 as first draft. Compiling in the original file replaces 1–5; no "From the Sample Draft" row, since both sample slides were reassigned.
 - **`slideshot.compiled`** also stores the mode and, for Only approved slides, the position of each slide in the file (e.g. slides 1, 2, 3 = positions 5, 12, 20).
   - **Replace again** then works on the same file.
-  - Only when the stage's distribution changed since that compile, show "Open the customer's file again to compile." (v2.90: "The slides assigned for {stage} changed since this file was compiled. Open the customer's file again to compile."; compiled for another stage: "This file only has the {stage} slides. Open the customer's file again to compile.")
-- **Mocks:** `/panel?stage=sample|fdsample|full|onlyagain|onlychanged&dm=1`.
+  - When a needed position has no slide in the file, stop with one plain sentence plus "Open the customer's file and compile again." (v2.91, Uda 4 Dec 2026): a slide added to the stage since that compile → "Slide 3 was added after this file was compiled."; a slide deleted from the file → "Slide 2 is no longer in this file."; compiled for another stage → "This file only has the {stage} slides." (v2.90 said "The slides assigned for {stage} changed since this file was compiled." for both of the first two.)
+- **Mocks:** `/panel?stage=sample|fdsample|full|onlyagain|onlychanged|onlygone|onlystage&dm=1`.
 
 ## Also needed for revisions (designer side)
 - Slides from earlier stages must not hold positions assigned in the current stage.

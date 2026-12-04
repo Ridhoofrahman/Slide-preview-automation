@@ -25,7 +25,9 @@
 6. The DM copies the link for the PM.
 
 ## Status (3 Dec 2026)
-- Panel **v2.90**:
+- Panel **v2.92**:
+  - simpler compile panel (Figma 1668:3501): warnings while checking with Continue anyway, stage + slides on every screen, "After compiling" at the bottom, no Stage field on the Drive form, confetti when everything is on Drive (v2.92, mock-tested);
+  - customer comments on replaced slides move to the new slide on compile (v2.91, mock-tested; the approach was tested in PowerPoint for Mac with the Comments Lab, Windows not yet);
   - compile options: Keep all slides / Only approved slides on the Confirm screen (Sample Draft preselects Only approved), approved Sample Draft slides added to the First Draft, Replace again on an Only approved file (v2.90, mock-tested);
   - lighter dock: Compare original, Compile slides, file status and footer on `background/neutral/default` (white) with a `background/neutral/hover` hover; the open Compare original sits on `elevation/sunken` with white tables; feather and Check again hover on `background/accent/soft/brand` with an `icon/brand` icon (v2.89);
   - compile tells which file to open per stage (original for a First Draft, the file sent last for a revision) and warns when a revision is compiled in a file Slideshot never compiled or uploaded (v2.88, pilot order #354513);

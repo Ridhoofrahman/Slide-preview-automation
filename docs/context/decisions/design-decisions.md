@@ -48,7 +48,7 @@
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).
 - No "work on a copy" banner.
-- Compile options (3 Dec 2026, built in v2.90; Keep all slides listed first; "After compiling" above the button; button Replace n slides / Compile n slides):
+- Compile options (3 Dec 2026, built in v2.90; Keep all slides listed first; "After compiling" above the button; button Replace n slides / Compile n slides; since 4 Dec 2026 one label **Compile slides** for both modes (Uda: two labels felt ambiguous; the radios and "After compiling" say what happens)):
   - two choices: **Keep all slides** (replace, nothing deleted) and **Only approved slides** (every other slide deleted);
   - defaults: Sample Draft → Only approved slides; First Draft and revisions → Keep all slides;
   - the choice is hidden when every slide of the file is assigned in the stage;
@@ -56,7 +56,14 @@
   - Replace again on an Only approved slides file uses the stored positions.
 - Standard flow (3 Dec 2026): every stage is compiled and uploaded through Slideshot before it goes to the customer.
 - No stage picker: compile always uses the current stage (3 Dec 2026).
+- Customer comments on compile (Uda, 4 Dec 2026; pilot #354513, Danny):
+  - customer comments must be in the final file the client receives (the file uploaded to Drive);
+  - the final file keeps only the comments of the file the DM compiles in (the customer's file / the file sent last); comments inside the designers' slide files are never carried over;
+  - DMs don't leave notes as PowerPoint comments (review notes live in Slideshot), so comments in a compiled file are the customer's;
+  - slides deleted by **Only approved slides** lose their comments (expected);
+  - how (4 Dec 2026, after the Mac spike): comments travel inside the inserted slide (approach B), not added to the uploaded copy (C: rebuilding a 245 MB file at upload was too slow and heavy); built in v2.91 without a new design (one line under "After compiling", yellow steps for failures).
 - All slides approved (Uda, 2 Dec 2026): the review header shows a full green ring, no Compile button; a closable green banner with confetti and What's next? steps sits at the bottom of the review panel.
+- Compile panel simplified (4 Dec 2026, Figma 1668:3501, designed by Uda; built in v2.92): no step timeline; the stage name and the designers' slides head each screen; the wrong-file and unread-comments warnings show while checking with Continue anyway (not on the Confirm screen); "After compiling" at the bottom; the Confirm screen stays (locked) while compiling; no "+n alternative slides" line (5a says it); no Stage field on the Drive form (Slideshot picks the stage); "Deck is ready to share!"; confetti once the file and the JPGs are uploaded (Uda's request).
 
 ## Temporary DM
 - A designer of the DM's own team, time-boxed (From / Until), auto-expiring, revocable by a real DM of that team.
