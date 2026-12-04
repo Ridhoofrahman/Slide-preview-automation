@@ -11,6 +11,12 @@ Simpler compile screens; mock-tested only (captures in `shots/compile-v292/`). R
 - **Upload bar** (v2.93, Uda 4 Dec 2026): the bottom progress bar has the panel background (`#EEF2F8`, no separate box); its text and percentage are 12/16 in every upload state (file, previews).
 - The Revision-not-compiled warning on the Drive form (Compile first / Upload anyway, v2.86) isn't in the new design but stays in the code as a safety net.
 
+## Also save as (v2.94, 4 Dec 2026; Figma 1677:16997 / 1677:17048, designed by Uda)
+- Drive form: "Also save as" with **PDF file** and **Google slides** checkboxes (off by default, remembered on this computer). Google slides is disabled with "Only for files up to 100MB. This file is 245MB" when the open file is bigger (size read once in the background).
+- After the .pptx: Google Slides (Drive copies the uploaded .pptx and converts it: `<order>_<name>_<stage>`, same folder, shared with 24Slides; Replace makes a new copy and trashes the old one, new link), then the PDF (PowerPoint exports it; `<order>_<name>_<stage>.pdf` next to the .pptx, same name = replaced), then the JPGs. One progress bar, above the footer: "Making the Google Slides…", "Making the PDF…", "Uploading PDF 1.6 MB".
+- Done screen: File link, Google Slides link, PDF link, JPG link cards; each with a spinner, Copy link, or the error and Try again. A file over 100 MB with Google slides chosen shows "Not made: Google Slides takes files up to 100MB…". Confetti when every chosen output is on Drive.
+- Needs `drive-upload` redeployed. Mock: `/panel?stage=ready&dm=1&drive=big|pdffail|gsfail`. Not tested in real PowerPoint yet.
+
 ## Today (v2.77, built 2 Dec 2026; Figma 1385:59954)
 One flow for every stage. **Tested in real PowerPoint** by Uda and the pilot testers (2 Dec 2026): works.
 1. The DM opens the file to compile in (compile replaces slides in the open file): the **customer's original file** for a First Draft (or Sample Draft); for a revision, **the file sent to the customer last** (or the one they sent back). Home → Slideshot, "Which order is this?" the first time.

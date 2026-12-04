@@ -15,6 +15,7 @@
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 - **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Two choices made while building, to confirm: (1) Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar; (2) a stopped compile shows only Try again, without the reason (as in Figma); proposal: one red line under the button with the reason.
+- **Also save as (v2.94, mock-tested):** redeploy `drive-upload` (new `kind: "pdf"` and action `slides`); until then the PDF and Google Slides cards show "the Drive upload function needs an update" (the .pptx and JPGs still work). Then test in real PowerPoint, Mac and Windows: the PDF export (`getFileAsync` PDF), a Google Slides copy, a file over 100 MB. To decide: should Replace file keep the Google Slides link (overwrite the copy instead of a new one)?
 
 ## To build (agreed)
 - **Stage-aware positions:** earlier-stage slides don't lock current-stage positions.

@@ -414,6 +414,23 @@
   .dv-title { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
   .dv-title svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }   /* Google Drive mark (Figma 1672:11880) */
   .dv-fields { display: flex; flex-direction: column; gap: 20px; }
+  /* Also save as (v2.94, Figma 1677:16997 / 1677:17048): Builder DS Checkbox, 16px box, radii/s, Shadow/xxs */
+  .dv-also { display: flex; flex-direction: column; gap: 8px; }
+  .dv-also-t { margin: 0; font-size: 14px; line-height: 20px; color: #1A1F2E; }
+  .dv-chk { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #454C63; cursor: pointer; position: relative; }
+  .dv-chk input { position: absolute; opacity: 0; width: 16px; height: 16px; margin: 0; cursor: pointer; }
+  .dv-box { flex: none; width: 16px; height: 16px; border: 1px solid #DDE4EE; border-radius: 4px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); display: grid; place-items: center; color: #FFFFFF; }
+  .dv-box svg { width: 12px; height: 12px; visibility: hidden; }
+  .dv-chk input:checked + .dv-box { background: #2557D4; border-color: #2557D4; }   /* background/brand/default */
+  .dv-chk input:checked + .dv-box svg { visibility: visible; }
+  .dv-chk input:focus-visible + .dv-box { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .dv-chk input:disabled, .dv-chk:has(input:disabled) { cursor: default; }
+  .dv-chk:has(input:disabled) { color: #A3ADC2; }   /* text/disabled */
+  .dv-chk input:disabled + .dv-box { background: #F7F9FC; border-color: #DDE4EE; }   /* background/neutral/disabled */
+  .dv-chk input:disabled:checked + .dv-box svg { visibility: hidden; }
+  .dv-chkwrap { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .dv-chk-note { margin: 0; padding-left: 24px; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .dv-chk-note[hidden] { display: none; }
   .dv-field { display: flex; flex-direction: column; gap: 4px; }
   .dv-field[hidden] { display: none; }   /* v2.92: Stage is picked by Slideshot (this file's stage), no field */
   .dv-drive { display: contents; }
@@ -457,9 +474,11 @@
   .dv-warn[hidden], .dv-actions[hidden] { display: none; }
   .dv-warn .msg.warn { margin: 0; font-size: 14px; line-height: 20px; }
   /* Bottom progress while uploading (D7) */
-  .dv-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #EEF2F8; z-index: 4; }   /* same as .cp-body: no box (Uda, 4 Dec 2026) */
+  /* v2.94 (Figma 1665:3501): the bar sits right above the footer; both stay at the bottom while the body scrolls */
+  .cp-dock { position: sticky; bottom: 0; z-index: 4; }
+  .dv-bar { background: #EEF2F8; }   /* elevation/sunken, same as .cp-body: no box */
   .dv-bar[hidden] { display: none; }
-  .dv-bar-row { display: flex; justify-content: space-between; padding: 8px 20px; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .dv-bar-row { display: flex; justify-content: space-between; padding: 4px 20px; font-size: 12px; line-height: 20px; color: #6A7389; }
   /* Status indicator (Figma 836:16295): 10 x 6 tile, #6D9BFF slant on background/brand/default, moving while busy */
   .dv-bar-track { height: 6px; background: #2557D4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M10 0H5.5L0 6H4.5L10 0Z' fill='%236D9BFF'/%3E%3C/svg%3E") repeat-x 0 0 / 10px 6px; animation: dvstripes .5s linear infinite; }
   @keyframes dvstripes { to { background-position: 10px 0; } }
@@ -803,6 +822,11 @@
           </div>
           <input type="file" id="dvFontsFile" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
         </div>
+        <div class="dv-also" role="group" aria-labelledby="dvAlsoT">
+          <p class="dv-also-t" id="dvAlsoT">Also save as</p>
+          <label class="dv-chk"><input type="checkbox" id="dvPdf"><span class="dv-box" aria-hidden="true"></span>PDF file</label>
+          <div class="dv-chkwrap"><label class="dv-chk"><input type="checkbox" id="dvGs" aria-describedby="dvGsNote"><span class="dv-box" aria-hidden="true"></span>Google slides</label><p class="dv-chk-note" id="dvGsNote" hidden></p></div>
+        </div>
         <div class="dv-warn" id="dvWarn" hidden>
           <p class="msg warn" id="dvWarnText" role="alert"></p>
           <div class="dv-actions">
@@ -821,12 +845,16 @@
         <p class="dv-done-text" id="dvDoneText"></p>
         <div class="dv-card"><p class="dv-card-t">File link</p><a id="dvLink" target="_blank" rel="noopener"></a>
           <div class="dv-row"><button id="dvCopy" class="dv-small" type="button">Copy link</button><button id="dvReplace" class="dv-ghost" type="button">Replace file</button></div></div>
+        <div class="dv-card" id="dvGsCard" hidden><p class="dv-card-t">Google Slides link</p><div class="dv-cbody" role="status" aria-live="polite"></div><div class="dv-row" hidden><button class="dv-small" type="button"></button></div></div>
+        <div class="dv-card" id="dvPdfCard" hidden><p class="dv-card-t">PDF link</p><div class="dv-cbody" role="status" aria-live="polite"></div><div class="dv-row" hidden><button class="dv-small" type="button"></button></div></div>
         <div class="dv-card" id="dvPrev" hidden><p class="dv-card-t">JPG link</p><div id="dvPrevBody" role="status" aria-live="polite"></div>
           <div class="dv-row" id="dvPrevRow" hidden><button id="dvPrevBtn" class="dv-small" type="button"></button></div></div>
       </div>
     </div>
-    <footer class="foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
+    <div class="cp-dock">
     <div class="dv-bar" id="dvBar" hidden><div class="dv-bar-row"><span id="dvBarText"></span><span id="dvBarPct"></span></div><div class="dv-bar-track" role="progressbar" aria-label="Upload progress"></div></div>
+    <footer class="foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
+    </div>
   </section>
   <section id="appView" hidden>
     <div class="container">
@@ -919,7 +947,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.93";
+const APP_VERSION = "2.94";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -3115,7 +3143,7 @@ function stageToDrive() {
    whole open file (getFileAsync, 4 MB slices) and sends it to the Edge Function drive-upload's one-time upload URL.
    Drive: <order>/<stage>/<order>_<name>_<stage>.pptx, shared with everyone at 24Slides. The same stage again replaces it. */
 const STAGES = ["Sample Draft", "First Draft"].concat([...Array(10)].map((_, i) => "Revision " + (i + 1)));
-const DV = { order: null, busy: false, fonts: null, list: [], last: null, prev: null };
+const DV = { order: null, busy: false, fonts: null, list: [], last: null, prev: null, gs: null, pdf: null, size: null };
 const EMBED_FONTS = false;   // the "Embedded fonts" row of the Drive form (v2.54-v2.80)
 function deliverySaved() { try { const v = docStore.get("slideshot.delivery"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && /^\d+$/.test(String(o.order || "")) ? o : null; } catch (e) { return null; } }
 // public.is_dm() also counts an active temporary DM (sql/temp-dms.sql); the table check is the fallback
@@ -3150,7 +3178,31 @@ function dvBtnLabel() { if (!DV.busy) $("dvBtn").textContent = dvUploaded($("dvS
 // D1-D7, D10, D11: the form
 function dvShowForm() {
   $("cpFlow").hidden = true; $("dvDone").hidden = true; $("dv").hidden = false; $("dvFail").hidden = true;
-  $("dvCancel").hidden = !DV.last; dvWarn(null); dvBtnLabel(); dvPreview();
+  $("dvCancel").hidden = !DV.last; dvWarn(null); dvBtnLabel(); dvPreview(); dvAlso();
+}
+// ---- Also save as (v2.94, Figma 1677:16997 / 1677:17048): a PDF next to the .pptx (PowerPoint makes it: getFileAsync Pdf)
+// and a Google Slides copy (Drive converts the uploaded .pptx; up to 100 MB). The choice is remembered on this computer.
+const GS_MAX = 100 * 1048576;
+function saveAs() { try { const o = JSON.parse(localStorage.getItem("slideshot.saveAs") || "{}"); return { pdf: !!o.pdf, gs: !!o.gs }; } catch (e) { return { pdf: false, gs: false }; } }
+const mbText = (n) => Math.round(n / 1048576) + "MB";
+function dvAlso() {
+  const o = saveAs(), big = DV.size != null && DV.size > GS_MAX;
+  $("dvPdf").checked = o.pdf; $("dvGs").checked = o.gs && !big; $("dvGs").disabled = big || DV.busy;
+  $("dvGsNote").hidden = !big; $("dvGsNote").textContent = big ? "Only for files up to 100MB. This file is " + mbText(DV.size) : "";
+  const keep = () => { try { localStorage.setItem("slideshot.saveAs", JSON.stringify({ pdf: $("dvPdf").checked, gs: $("dvGs").disabled ? o.gs : $("dvGs").checked })); } catch (e) {} };
+  $("dvPdf").onchange = keep; $("dvGs").onchange = keep;
+  if (DV.size == null && !DV.sizing) {
+    // Size of the open file, read once in the background (getFileAsync tells the size before any slice is read)
+    DV.sizing = true;
+    fileSize().then((n) => { DV.size = n; }).catch(() => {}).finally(() => { DV.sizing = false; if (DV.size != null && !$("dv").hidden && !DV.busy) dvAlso(); });
+  }
+}
+function fileSize() {
+  if (window.__fileSize) return window.__fileSize();   // dev mock
+  return new Promise((ok, fail) => Office.context.document.getFileAsync(Office.FileType.Compressed, { sliceSize: 4194304 }, (res) => {
+    if (res.status !== Office.AsyncResultStatus.Succeeded) return fail(new Error("no size"));
+    const n = res.value.size; res.value.closeAsync(() => ok(n));
+  }));
 }
 // D8-D10a: uploaded, with the link
 function dvShowDone(d, replaced) {
@@ -3159,7 +3211,7 @@ function dvShowDone(d, replaced) {
   const t = $("dvDoneText"), b = document.createElement("strong"); b.textContent = d.fileName;
   t.textContent = ""; t.append(b, document.createTextNode(replaced ? " has been replaced on Google Drive. Anyone at 24Slides with the link can open it." : " is on Google Drive. Anyone at 24Slides with the link can open it."));
   $("dvLink").href = d.link; $("dvLink").textContent = d.link; $("dvCopy").textContent = "Copy link";
-  dvPrevShow();
+  dvPrevShow(); dvExtraShow();
 }
 async function enterDelivery(order) {
   DV.order = order; DV.last = null;
@@ -3193,7 +3245,8 @@ async function enterDelivery(order) {
   // Drive (Uda, 2 Dec 2026: Anova deck, device without the font). The code stays, unused, until the starter flow is removed.
   DV.fonts = EMBED_FONTS ? await cmpGet("fonts:" + order) : null; dvFontsShow();
   DV.prev = saved.previews && saved.previews.link ? saved.previews : null;
-  if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx" });
+  DV.pdf = saved.pdf && saved.pdf.link ? saved.pdf : null; DV.gs = saved.gs && saved.gs.link ? saved.gs : null;
+  if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileId: saved.fileId, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx" });
   else dvShowForm();
 }
 function copyLink(text, btn) {
@@ -3203,16 +3256,16 @@ function copyLink(text, btn) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 // The whole open file as a Blob (what PowerPoint would save), read in 4 MB slices
-function readWholeFile(onPct) {
-  if (window.__readFile) return window.__readFile(onPct);   // dev mock
+function readWholeFile(onPct, pdf) {
+  if (window.__readFile) return window.__readFile(onPct, pdf);   // dev mock
   return new Promise((ok, fail) => {
-    Office.context.document.getFileAsync(Office.FileType.Compressed, { sliceSize: 4194304 }, (res) => {
+    Office.context.document.getFileAsync(pdf ? Office.FileType.Pdf : Office.FileType.Compressed, { sliceSize: 4194304 }, (res) => {
       if (res.status !== Office.AsyncResultStatus.Succeeded) return fail(new Error((res.error && res.error.message) || "couldn't read the file"));
       const file = res.value, n = file.sliceCount, parts = new Array(n);
       const next = (i) => file.getSliceAsync(i, (sr) => {
         if (sr.status !== Office.AsyncResultStatus.Succeeded) { file.closeAsync(); return fail(new Error((sr.error && sr.error.message) || "couldn't read the file")); }
         parts[i] = new Uint8Array(sr.value.data); onPct((i + 1) / n);
-        if (i + 1 < n) next(i + 1); else { file.closeAsync(); ok(new Blob(parts, { type: PPTX_MIME })); }
+        if (i + 1 < n) next(i + 1); else { file.closeAsync(); ok(new Blob(parts, { type: pdf ? "application/pdf" : PPTX_MIME })); }
       });
       next(0);
     });
@@ -3325,7 +3378,8 @@ function dvBar(text, f) {
 }
 function dvLock(on) {
   DV.busy = on;
-  ["dvName", "dvStage", "dvFontsBtn"].forEach((id) => { $(id).disabled = on; });
+  ["dvName", "dvStage", "dvFontsBtn", "dvPdf"].forEach((id) => { $(id).disabled = on; });
+  $("dvGs").disabled = on || (DV.size != null && DV.size > GS_MAX);
   const b = $("dvBtn"); b.disabled = on;
   // v2.92 (Figma 1663:3501): Uploading = the disabled button with a loader and its text
   b.classList.toggle("busy", on);
@@ -3353,14 +3407,16 @@ async function uploadFinal() {
     dvBar(verb + mb, 0);
     const up = await drivePut(st.uploadUrl, blob, (f) => dvBar(verb + mb, f));
     const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
-    docStore.set("slideshot.delivery", JSON.stringify({ order: DV.order, stage, name, link: fin.link }));
+    DV.size = blob.size;
+    docStore.set("slideshot.delivery", JSON.stringify({ order: DV.order, stage, name, link: fin.link, fileId: up.id }));
     DV.list = DV.list.filter((d) => d.stage !== stage).concat([{ stage, name, link: fin.link }]);
     const opt = [...$("dvStage").options].find((o) => o.value === stage); if (opt) opt.textContent = stage + " · uploaded";
     dvLock(false);
-    DV.prev = null;
-    dvShowDone({ stage, name, link: fin.link, fileName: fin.name }, st.replacing);
+    const also = saveAs(), gs = also.gs && blob.size <= GS_MAX;
+    DV.prev = null; DV.pdf = also.pdf ? { wait: true } : null; DV.gs = gs ? { wait: true } : also.gs ? { skip: "Not made: Google Slides takes files up to 100MB. This file is " + mbText(blob.size) + "." } : null;
+    dvShowDone({ stage, name, link: fin.link, fileName: fin.name, fileId: up.id }, st.replacing);
     $("dvDoneTitle").focus({ preventScroll: true });
-    runPreviews(stage);   // the link is ready now; the JPGs follow (never undoes the upload)
+    runExtras(stage, { gs, pdf: also.pdf, jpg: true });   // the link is ready now; the rest follows (never undoes the upload)
   } catch (e) {
     console.warn("Slideshot drive upload:", e);
     dvLock(false);
@@ -3418,20 +3474,71 @@ function dvPrevShow() {
   a.title = plural(p.count, "slide") + " in Preview Slides"; body.append(a);
   btn.textContent = "Copy link"; btn.onclick = () => copyLink(p.link, btn);
 }
-async function runPreviews(stage) {
-  if (DV.busy) return;
-  DV.busy = true; DV.prev = { busy: true, stage }; dvPrevShow(); $("dvReplace").disabled = true;
-  try {
-    const r = await uploadPreviews(DV.order, stage);
-    DV.prev = { count: r.count, link: r.link, stage };
-    const saved = deliverySaved();
-    if (saved && saved.order === DV.order && saved.stage === stage) docStore.set("slideshot.delivery", JSON.stringify(Object.assign({}, saved, { previews: DV.prev })));
-    celebrate();
-  } catch (e) {
-    console.warn("Slideshot slide previews:", e);
-    DV.prev = { err: e.message || String(e), stage };
-  } finally { DV.busy = false; $("dvBar").hidden = true; $("dvReplace").disabled = false; dvPrevShow(); }
+// Google Slides and PDF cards (v2.94): same look as the JPG card (spinner while waiting or working, error + Try again, link + Copy link)
+const DV_EXTRA = {
+  gs: { card: "dvGsCard", busy: "Making the Google Slides\u2026", key: "gs" },
+  pdf: { card: "dvPdfCard", busy: "Uploading the PDF\u2026", key: "pdf" },
+};
+function dvExtraShow() {
+  Object.keys(DV_EXTRA).forEach((k) => {
+    const c = DV_EXTRA[k], card = $(c.card), body = card.querySelector(".dv-cbody"), row = card.querySelector(".dv-row"), btn = row.querySelector("button"), p = DV[k];
+    card.hidden = !p; body.innerHTML = ""; row.hidden = true;
+    if (!p) return;
+    const msg = (icon, text, err) => { const m = document.createElement("p"); m.className = "dv-prev-msg" + (err ? " err" : ""); if (icon) m.innerHTML = icon; const sp = document.createElement("span"); sp.textContent = text; m.append(sp); body.append(m); return m; };
+    if (p.wait || p.busy) { msg(CP_SVG.loader, c.busy).firstChild.classList.add("cp-spin"); return; }
+    if (p.skip) { msg("", p.skip); return; }
+    row.hidden = false;
+    if (p.err) { msg("", "Not uploaded: " + p.err + ".", true); btn.textContent = "Try again"; btn.onclick = () => runExtras(p.stage, { [k]: true }); return; }
+    const a = document.createElement("a"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = p.link; body.append(a);
+    btn.textContent = "Copy link"; btn.onclick = () => copyLink(p.link, btn);
+  });
 }
+async function makeGoogleSlides(stage) {
+  const d = DV.last || {};
+  if (!d.fileId) throw new Error("upload the file again first");
+  dvBar("Making the Google Slides\u2026", null);
+  try { const r = await driveCall("slides", { fileId: d.fileId, order: DV.order, stage, name: d.name }); return { link: r.link }; }
+  catch (e) { if (/unknown action/i.test(e.message || "")) throw new Error("the Drive upload function needs an update"); throw e; }
+}
+async function uploadPdf(stage) {
+  const d = DV.last || {};
+  dvBar("Making the PDF\u2026", 0);
+  const blob = await readWholeFile((f) => dvBar("Making the PDF\u2026", f), true);
+  const st = await driveCall("start", { order: DV.order, stage, name: d.name, size: blob.size, kind: "pdf" });
+  if (st.kind !== "pdf" || !/\.pdf$/i.test(st.fileName || "")) throw new Error("the Drive upload function needs an update");   // an older function would aim at the .pptx
+  const mb = (blob.size / 1048576).toFixed(1) + " MB";
+  dvBar("Uploading PDF " + mb, 0);
+  const up = await drivePut(st.uploadUrl, blob, (f) => dvBar("Uploading PDF " + mb, f), "application/pdf");
+  const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name: d.name, kind: "pdf" });
+  return { link: fin.link };
+}
+// One after the other (one progress bar): Google Slides, PDF, slide JPGs. Each keeps its own result; confetti when all are done.
+async function runExtras(stage, want) {
+  if (DV.busy) return;
+  DV.busy = true; $("dvReplace").disabled = true;
+  if (want.gs) DV.gs = { wait: true, stage };
+  if (want.pdf) DV.pdf = { wait: true, stage };
+  if (want.jpg) DV.prev = { busy: true, stage };
+  dvExtraShow(); dvPrevShow();
+  const keep = (k, v) => { const saved = deliverySaved(); if (saved && saved.order === DV.order && saved.stage === stage) docStore.set("slideshot.delivery", JSON.stringify(Object.assign({}, saved, { [k]: v }))); };
+  const one = async (k, fn) => {
+    DV[k] = { busy: true, stage }; dvExtraShow();
+    try { DV[k] = Object.assign(await fn(stage), { stage }); keep(k, DV[k]); }
+    catch (e) { console.warn("Slideshot " + k + ":", e); DV[k] = { err: e.message || String(e), stage }; }
+    dvExtraShow();
+  };
+  try {
+    if (want.gs) await one("gs", makeGoogleSlides);
+    if (want.pdf) await one("pdf", uploadPdf);
+    if (want.jpg) {
+      try { const r = await uploadPreviews(DV.order, stage); DV.prev = { count: r.count, link: r.link, stage }; keep("previews", DV.prev); }
+      catch (e) { console.warn("Slideshot slide previews:", e); DV.prev = { err: e.message || String(e), stage }; }
+    }
+  } finally { DV.busy = false; $("dvBar").hidden = true; $("dvReplace").disabled = false; dvPrevShow(); dvExtraShow(); }
+  const all = [DV.gs, DV.pdf, DV.prev].filter((p) => p && !p.skip);
+  if (all.every((p) => p.link)) celebrate();
+}
+const runPreviews = (stage) => runExtras(stage, { jpg: true });
 
 // Confetti when everything is on Drive (v2.92, Uda 4 Dec 2026): same canvas-confetti as the dashboard's all-approved
 // moment, shot from the bottom-right corner up-left; none under reduced motion or when it can't load
@@ -3507,6 +3614,7 @@ Office.onReady(async (info) => {
   };
   document.querySelectorAll(".appVersion").forEach((el) => { el.textContent = "v" + APP_VERSION; });
   document.querySelectorAll(".dv-drive").forEach((el) => { el.innerHTML = CP_SVG.drive; });
+  document.querySelectorAll(".dv-box").forEach((el) => { el.innerHTML = ICON.check; });
   // Keep page content clear of the pinned dock as it grows or shrinks
   const syncDock = () => document.documentElement.style.setProperty("--dock-h", $("dock").offsetHeight + "px");
   if (window.ResizeObserver) new ResizeObserver(syncDock).observe($("dock")); else window.addEventListener("resize", syncDock);
