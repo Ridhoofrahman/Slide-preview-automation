@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comments Lab</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="comments-xml.js?v=0.1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+<style>
+  :root { --bg: #F7F9FC; --surface: #FFFFFF; --title: #1A1F2E; --body: #454C63; --subtle: #6A7389; --line: #DDE4EE;
+    --brand: #2557D4; --brand-dark: #1C43A5; --brand-tint: #EEF4FF; --font: "Geist", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 14px/20px var(--font); }
+  main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; color: var(--title); font-size: 18px; line-height: 26px; font-weight: 600; }
+  p { margin: 0; }
+  .hint { color: var(--subtle); font-size: 13px; line-height: 18px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  h2 { margin: 0; color: var(--title); font-size: 14px; line-height: 20px; font-weight: 600; }
+  button { font: inherit; font-weight: 500; cursor: pointer; border-radius: 8px; padding: 8px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--brand-dark); width: 100%; }
+  button:hover:not(:disabled) { background: var(--brand-tint); }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.primary:hover:not(:disabled) { background: var(--brand-dark); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; }
+  input { margin: 2px 0 0; accent-color: var(--brand); }
+  pre { margin: 0; font: 11px/16px var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 360px; overflow: auto; color: var(--title); }
+  .row { display: flex; gap: 6px; }
+  footer { color: var(--subtle); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Comments Lab</h1>
+    <p class="hint">Spike for Slideshot: do customer comments survive replacing a slide? Work on a copy of a deck. Nothing is uploaded.</p>
+  </div>
+
+  <section>
+    <h2>0. Scan this file</h2>
+    <p class="hint">Lists the slides that have comments (threads, replies, resolved, anchors) and checks that slide ids match the file.</p>
+    <button id="scan">Scan this file</button>
+  </section>
+
+  <section>
+    <h2>1. Does an exported slide keep its comments?</h2>
+    <p class="hint">Select one slide that has comments.</p>
+    <button id="q1">Export the selected slide and look inside</button>
+  </section>
+
+  <section>
+    <h2>2. Does inserting a slide keep its comments?</h2>
+    <p class="hint">Select one slide that has comments. Its export is inserted unchanged right after it. Check the copy in the Comments pane.</p>
+    <button id="q2">Insert a copy of the selected slide</button>
+  </section>
+
+  <section>
+    <h2>3. Approach B: comments travel with the inserted slide</h2>
+    <p class="hint">Select two slides: one with the customer's comments (old slide) and one without (stands in for the designer's slide). The designer slide is exported, its comments are removed, the old slide's comments are put in, it is inserted after the old slide and the old slide is deleted, as Compile does.</p>
+    <label><input type="checkbox" id="keepOld"> Keep the old slide (to compare)</label>
+    <button id="b" class="primary">Run approach B</button>
+  </section>
+
+  <section>
+    <h2>4. Approach C: comments added to the uploaded copy</h2>
+    <p class="hint">Same selection. The slide is replaced as Compile does today (comments lost in this file), then the whole file is read, the comments are put on the new slide, and that copy opens as a new presentation. That copy is what would go to Drive.</p>
+    <button id="c" class="primary">Run approach C</button>
+  </section>
+
+  <section>
+    <div class="row"><h2 style="flex:1">Log</h2></div>
+    <pre id="log" aria-live="polite">Ready.</pre>
+    <div class="row"><button id="copy">Copy log</button><button id="clear">Clear</button></div>
+  </section>
+  <footer id="foot">Comments Lab v0.1</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), C = window.CommentsXml;
+const log = (...a) => { const t = a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "); $("log").textContent += "\n" + t; $("log").scrollTop = 1e9; };
+const ms = (t) => Math.round(performance.now() - t) + " ms";
+const parseErr = (s) => { const d = new DOMParser().parseFromString(s, "application/xml"), e = d.getElementsByTagName("parsererror")[0]; return e ? e.textContent.slice(0, 120) : null; };
+const platform = () => { try { return Office.context.diagnostics.platform + " " + Office.context.diagnostics.version; } catch (e) { return "?"; } };
+const api = (v) => { try { return Office.context.requirements.isSetSupported("PowerPointApi", v); } catch (e) { return false; } };
+
+function readWholeFile() {
+  return new Promise((ok, fail) => {
+    Office.context.document.getFileAsync(Office.FileType.Compressed, { sliceSize: 4194304 }, (res) => {
+      if (res.status !== Office.AsyncResultStatus.Succeeded) return fail(new Error(res.error && res.error.message));
+      const f = res.value, n = f.sliceCount, parts = [];
+      const next = (i) => f.getSliceAsync(i, (sr) => {
+        if (sr.status !== Office.AsyncResultStatus.Succeeded) { f.closeAsync(); return fail(new Error(sr.error && sr.error.message)); }
+        parts[i] = new Uint8Array(sr.value.data);
+        if (i + 1 < n) next(i + 1); else { f.closeAsync(); ok(new Blob(parts)); }
+      });
+      next(0);
+    });
+  });
+}
+async function deckIds() { let ids; await PowerPoint.run(async (ctx) => { const s = ctx.presentation.slides; s.load("items/id"); await ctx.sync(); ids = s.items.map((x) => x.id); }); return ids; }
+async function selectedIds() { let ids; await PowerPoint.run(async (ctx) => { const s = ctx.presentation.getSelectedSlides(); s.load("items/id"); await ctx.sync(); ids = s.items.map((x) => x.id); }); return ids; }
+async function exportSlide(id) { let b64; await PowerPoint.run(async (ctx) => { const r = ctx.presentation.slides.getItem(id).exportAsBase64(); await ctx.sync(); b64 = r.value; }); return b64; }
+async function insertAfter(b64, afterId) {
+  let added;
+  await PowerPoint.run(async (ctx) => {
+    const s = ctx.presentation.slides; s.load("items/id"); await ctx.sync(); const before = s.items.map((x) => x.id);
+    ctx.presentation.insertSlidesFromBase64(b64, { formatting: "KeepSourceFormatting", targetSlideId: afterId }); await ctx.sync();
+    const n = ctx.presentation.slides; n.load("items/id"); await ctx.sync();
+    added = n.items.map((x) => x.id).find((x) => !before.includes(x));
+  });
+  if (!added) throw new Error("the slide wasn't added");
+  return added;
+}
+async function deleteSlide(id) { await PowerPoint.run(async (ctx) => { ctx.presentation.slides.getItem(id).delete(); await ctx.sync(); }); }
+const b64ToBlob = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+// Whole file → zip + slides with their comments; ids checked against Office.js
+async function scanFile(quiet) {
+  const t = performance.now(), blob = await readWholeFile(), tRead = ms(t);
+  const t2 = performance.now(), zip = await JSZip.loadAsync(blob), slides = await C.slides(zip), tZip = ms(t2);
+  const ids = await deckIds();
+  for (const s of slides) s.comments = await C.readSlideComments(zip, s.path);
+  if (!quiet) {
+    log("File: " + (blob.size / 1048576).toFixed(1) + " MB, " + slides.length + " slides; read " + tRead + ", unzip + scan " + tZip);
+    const same = ids.length === slides.length && ids.every((id, i) => id === slides[i].officeId);
+    log("Office.js ids match sldId#creationId in the file: " + (same ? "yes" : "NO") + (same ? "" : " (Office.js " + ids.slice(0, 3).join(", ") + " … file " + slides.slice(0, 3).map((s) => s.officeId).join(", ") + ")"));
+    const withC = slides.filter((s) => s.comments.modern.length || s.comments.legacy);
+    if (!withC.length) log("No slide has comments.");
+    withC.forEach((s) => log("  Slide " + (slides.indexOf(s) + 1) + " (" + s.officeId + "): " + JSON.stringify(s.comments.summary)));
+  }
+  return { zip, slides, ids, blob };
+}
+async function twoSlides() {
+  const sel = await selectedIds();
+  if (sel.length !== 2) throw new Error("select exactly two slides (" + sel.length + " selected)");
+  const f = await scanFile(true), by = (id) => f.slides.find((s) => s.officeId === id) || f.slides[f.ids.indexOf(id)];
+  const a = by(sel[0]), b = by(sel[1]), has = (s) => s && (s.comments.modern.length || s.comments.legacy);
+  if (has(a) && has(b)) throw new Error("both selected slides have comments; the stand-in designer slide must have none (or approach B/C strip them anyway: remove its comments first to keep the test clear)");
+  const old = has(a) ? a : has(b) ? b : null; if (!old) throw new Error("neither selected slide has comments");
+  const des = old === a ? b : a;
+  log("Old slide: " + (f.slides.indexOf(old) + 1) + " " + JSON.stringify(old.comments.summary) + "; designer stand-in: slide " + (f.slides.indexOf(des) + 1));
+  return { f, old, des };
+}
+function run(btn, fn) {
+  $(btn).onclick = async () => {
+    document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    log("\n== " + $(btn).textContent + " (" + new Date().toLocaleTimeString() + ")");
+    try { await fn(); } catch (e) { log("ERROR: " + (e.message || e)); console.error(e); }
+    finally { document.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+  };
+}
+
+run("scan", () => scanFile(false));
+
+run("q1", async () => {
+  const sel = await selectedIds(); if (sel.length !== 1) throw new Error("select one slide");
+  const t = performance.now(), b64 = await exportSlide(sel[0]); log("exportAsBase64: " + ms(t) + ", " + Math.round(b64.length * 0.75 / 1024) + " KB");
+  const zip = await JSZip.loadAsync(b64, { base64: true }), s = (await C.slides(zip))[0];
+  const parts = Object.keys(zip.files).filter((p) => /comment|authors/i.test(p));
+  log("Comment parts in the export: " + (parts.length ? parts.join(", ") : "none"));
+  log("Exported slide id " + s.officeId + " (in the open file: " + sel[0] + "); comments: " + JSON.stringify((await C.readSlideComments(zip, s.path)).summary));
+});
+
+run("q2", async () => {
+  const sel = await selectedIds(); if (sel.length !== 1) throw new Error("select one slide");
+  const b64 = await exportSlide(sel[0]), t = performance.now(), added = await insertAfter(b64, sel[0]);
+  log("Inserted the unchanged export after the slide (" + ms(t) + "), new id " + added);
+  const f = await scanFile(true), s = f.slides.find((x) => x.officeId === added);
+  log("New slide's comments in the file: " + (s ? JSON.stringify(s.comments.summary) : "slide not found by id"));
+  log("Also look at the Comments pane on the new slide and note what you see.");
+});
+
+run("b", async () => {
+  const { old, des } = await twoSlides();
+  const exp = await exportSlide(des.officeId), zip = await JSZip.loadAsync(exp, { base64: true }), s = (await C.slides(zip))[0];
+  const stripped = await C.stripSlide(zip, s.path);
+  const st = await C.inject(zip, s.path, old.comments, s);
+  log("Designer export: " + stripped + " comment part(s) removed; injected " + JSON.stringify(st));
+  const probs = await C.check(zip, parseErr); log("Package check of the one-slide file: " + (probs.length ? probs.join(" | ") : "ok"));
+  const b64 = await zip.generateAsync({ type: "base64", compression: "DEFLATE" });
+  const t = performance.now(), added = await insertAfter(b64, old.officeId); log("Inserted after the old slide (" + ms(t) + "), new id " + added);
+  if (!$("keepOld").checked) { await deleteSlide(old.officeId); log("Old slide deleted."); }
+  const f = await scanFile(true), n = f.slides.find((x) => x.officeId === added);
+  log("New slide's comments in the open file: " + (n ? JSON.stringify(n.comments.summary) : "slide not found by id"));
+  if (n && n.comments.modern[0]) log("sldMk in the file: " + (n.comments.modern[0].xml.match(/<pc:sldMk\b[^>]*>/) || ["none"])[0].replace(/xmlns:pc="[^"]*" /, ""));
+  log("Look at the Comments pane on the new slide: replies, author names and photos, dates, resolved, and where the marker sits.");
+});
+
+let lastC = null;
+run("c", async () => {
+  const { old, des } = await twoSlides();
+  const bundle = old.comments;
+  // as Compile does today: designer slide (comments removed) in, old slide out
+  const exp = await exportSlide(des.officeId), dz = await JSZip.loadAsync(exp, { base64: true }), ds = (await C.slides(dz))[0];
+  await C.stripSlide(dz, ds.path);
+  const added = await insertAfter(await dz.generateAsync({ type: "base64", compression: "DEFLATE" }), old.officeId);
+  await deleteSlide(old.officeId);
+  log("Replaced without comments; new slide id " + added + ". This open file now has no comments on it.");
+  // Upload step: read the file, put the comments on the new slide, hand over a copy
+  const t = performance.now(), f = await scanFile(true), tRead = ms(t);
+  const n = f.slides.find((x) => x.officeId === added) || null;
+  if (!n) throw new Error("the new slide isn't in the file by id " + added + " (file ids: " + f.slides.slice(0, 4).map((x) => x.officeId).join(", ") + "…)");
+  log("New slide's comments before injecting (from the designer slide or PowerPoint): " + JSON.stringify(n.comments.summary));
+  const t2 = performance.now(), st = await C.inject(f.zip, n.path, bundle, n), tInj = ms(t2);
+  const probs = await C.check(f.zip, parseErr);
+  const t3 = performance.now(), b64 = await f.zip.generateAsync({ type: "base64", compression: "DEFLATE" }), tGen = ms(t3);
+  log("Read + scan " + tRead + "; inject " + tInj + " " + JSON.stringify(st) + "; package check " + (probs.length ? probs.join(" | ") : "ok") + "; zip " + tGen + ", " + (b64.length * 0.75 / 1048576).toFixed(1) + " MB");
+  lastC = b64;
+  if (!api("1.1")) throw new Error("this PowerPoint can't open a copy (PowerPointApi 1.1)");
+  await PowerPoint.createPresentation(b64);
+  log("Opened the copy as a new presentation. Check: does it open without a repair message? Is the comment on slide " + (f.slides.indexOf(n) + 1) + " with replies, names, dates and resolved state? Save it, close, reopen: still there?");
+});
+
+$("copy").onclick = () => { const t = $("log").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }); $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy log"), 1500); };
+$("clear").onclick = () => { $("log").textContent = "Ready."; };
+Office.onReady(() => {
+  $("foot").textContent = "Comments Lab v0.1 · " + platform() + " · PowerPointApi 1.5 " + (api("1.5") ? "yes" : "no") + ", 1.8 " + (api("1.8") ? "yes" : "no");
+  log("Platform: " + platform() + "; PowerPointApi 1.8 (export): " + (api("1.8") ? "yes" : "no"));
+});
+</script>
+</body>
+</html>
