@@ -62,7 +62,7 @@
   - DMs don't leave notes as PowerPoint comments (review notes live in Slideshot), so comments in a compiled file are the customer's;
   - slides deleted by **Only approved slides** lose their comments (expected);
   - how (4 Dec 2026, after the Mac spike): comments travel inside the inserted slide (approach B), not added to the uploaded copy (C: rebuilding a 245 MB file at upload was too slow and heavy); built in v2.91 without a new design (one line under "After compiling", yellow steps for failures).
-- All slides approved (Uda, 2 Dec 2026): the review header shows a full green ring, no Compile button; a closable green banner with confetti and What's next? steps sits at the bottom of the review panel.
+- All slides approved (Uda, 2 Dec 2026): the review header shows a full green ring, no Compile button; a closable green banner with What's next? steps (confetti removed 4 Dec 2026: it moved to the Drive upload in the add-in) sits at the bottom of the review panel.
 - Compile panel simplified (4 Dec 2026, Figma 1668:3501, designed by Uda; built in v2.92): no step timeline; the stage name and the designers' slides head each screen; the wrong-file and unread-comments warnings show while checking with Continue anyway (not on the Confirm screen); "After compiling" at the bottom; the Confirm screen stays (locked) while compiling; no "+n alternative slides" line (5a says it); no Stage field on the Drive form (Slideshot picks the stage); "Deck is ready to share!"; confetti once the file and the JPGs are uploaded (Uda's request).
 
 ## Temporary DM

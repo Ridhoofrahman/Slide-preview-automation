@@ -10,7 +10,7 @@
   - comment pins and voice notes;
   - details: fonts (text under 10pt is flagged) and speaker notes;
   - older versions are read-only.
-- **All slides approved** (2 Dec 2026, Figma 1488:67293, 1488:67471): the header keeps the progress ring as a full green circle (no Compile slides button). A green banner at the bottom of the panel says "All n slides are approved and ready to compile.", with confetti the first time; **What's next?** shows four steps: open the customer's latest file in PowerPoint, open Slideshot from the Home tab, click Ready to compile on the Compile slides bar, follow the steps to upload the final file to Drive; × closes it for that order. When the order stops being fully approved (an approval cancelled, a new slide) and then gets there again, the banner and confetti come back. The final file link is copied from the order card's menu.
+- **All slides approved** (2 Dec 2026, Figma 1488:67293, 1488:67471): the header keeps the progress ring as a full green circle (no Compile slides button). A green banner at the bottom of the panel says "All n slides are approved and ready to compile."; **What's next?** shows four steps: open the customer's latest file in PowerPoint, open Slideshot from the Home tab, click Ready to compile on the Compile slides bar, follow the steps to upload the final file to Drive; × closes it for that order. When the order stops being fully approved (an approval cancelled, a new slide) and then gets there again, the banner comes back. No confetti since 4 Dec 2026 (Uda): the add-in celebrates when the final file and its JPGs are on Drive. The final file link is copied from the order card's menu.
 
 ## Rules
 - **Tag team:** each DM decides only on their own team's slides.

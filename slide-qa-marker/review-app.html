@@ -1078,7 +1078,6 @@
   .rv-done-steps i { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #7ED9A8; border-radius: 20px; display: grid; place-items: center; font-style: normal; font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .4px; color: #0C7F49; }
   .rv-done-next:hover { text-decoration: underline; text-underline-offset: 2px; }
   .rv-done-x:focus-visible, .rv-done-next:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
-  .rv-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
   .rv-cgroup { flex: none; display: inline-flex; align-items: stretch; height: 32px; border-radius: 8px; overflow: hidden; box-shadow: var(--sh-xs); }
   .rv-cgroup[hidden] { display: none; }
   .rv-cbtn, .rv-clink { border: 0; background: #2557D4; color: #FFFFFF; cursor: pointer; font-family: inherit; }   /* background/brand/default */
@@ -2832,9 +2831,9 @@ function renderHeaderState(proj) {
   renderDoneBanner(proj);
 }
 // "All slides approved" banner (Figma 1488:67469 / 1488:67471): bottom of the review panel while every slide of the
-// order is approved. Closing it and the confetti are remembered per order and slide count, until the order is seen
-// not fully approved again (an approval cancelled, a new slide): the next all-approved shows both again. Never under
-// reduced motion. localStorage qa.allApproved.
+// order is approved. Closing it is remembered per order and slide count, until the order is seen not fully approved
+// again (an approval cancelled, a new slide): the next all-approved shows it again. localStorage qa.allApproved.
+// No confetti here since 4 Dec 2026 (Uda): the panel celebrates when the final file and its JPGs are on Drive.
 const DONE_KEY = "qa.allApproved";
 function doneStore() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function doneSave(o) { try { const k = Object.keys(o); k.slice(0, Math.max(0, k.length - 200)).forEach((x) => delete o[x]); localStorage.setItem(DONE_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -2843,7 +2842,7 @@ function renderDoneBanner(proj) {
   const done = !!proj && !S.viewer && allSlidesApproved(proj);
   const sig = done ? proj.key + ":" + proj.slides.length : "";
   const st = done ? doneStore()[sig] || {} : {};
-  if (!done && proj && !S.viewer && proj.slides.length) {   // not all approved (e.g. one approval cancelled): forget closed/confetti, so the next 5/5 shows both again
+  if (!done && proj && !S.viewer && proj.slides.length) {   // not all approved (e.g. one approval cancelled): forget closed, so the next 5/5 shows the banner again
     const all = doneStore(), pre = proj.key + ":"; let hit = false;
     Object.keys(all).forEach((k) => { if (k.startsWith(pre)) { delete all[k]; hit = true; } });
     if (hit) doneSave(all);
@@ -2854,29 +2853,10 @@ function renderDoneBanner(proj) {
   $("rvDoneStep1").textContent = baseFileText(proj) + " in PowerPoint";
   if (box.dataset.sig !== sig) { $("rvDoneSteps").hidden = true; $("rvDoneNext").setAttribute("aria-expanded", "false"); }
   box.dataset.sig = sig; box.hidden = false;
-  if (!st.party) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { party: Date.now() }); doneSave(all); celebrate(box); }
 }
 function closeDoneBanner() {
   const box = $("rvDone"), sig = box.dataset.sig; box.hidden = true;
   if (sig) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { closed: Date.now() }); doneSave(all); }
-}
-// Confetti (canvas-confetti 1.9.3 from jsDelivr, loaded only when needed): shot from the bottom-right corner of the
-// screen, diagonally up and to the left, in waves for ~1 s; Builder DS blue, green, red and yellow
-async function celebrate(from) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  try { if (!window.confetti) await loadScript("https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"); } catch (e) { return; }
-  if (!window.confetti || from.hidden) return;
-  const cv = document.createElement("canvas"); cv.className = "rv-confetti"; document.body.append(cv);
-  const fire = window.confetti.create(cv, { resize: true });
-  const colors = ["#2557D4", "#3B74F5", "#12A45F", "#7ED9A8", "#F23B3B", "#FFB0B0", "#FFCF52", "#FFB800"];
-  const shot = (n, v, spread) => fire({ particleCount: n, angle: 125 + Math.random() * 15, spread, startVelocity: v, origin: { x: 1, y: 1 }, colors, ticks: 320, gravity: .9, drift: -.4, scalar: .95 });
-  shot(90, 75, 40);
-  const end = Date.now() + 1000;
-  (function wave() {
-    shot(6, 55 + Math.random() * 25, 30);
-    if (Date.now() < end) requestAnimationFrame(wave);
-  })();
-  setTimeout(() => { fire.reset(); cv.remove(); }, 7000);
 }
 // Sent slides of one designer in the open order (their assigned numbers, plus alternatives they sent); "all" = every slide
 function designerSlides(id) {
