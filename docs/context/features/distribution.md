@@ -27,7 +27,7 @@ Side nav with **Distribution** and **Assigned orders**.
 - Assigned points per designer.
 - Deadlines: **Overdue** in red, under 2 h in yellow, Completed in green.
 - `+` on a card assigns an order to that designer.
-- **Inner Platform link** (4 Dec 2026, pilot request): an order with a saved link has a linked "Order #N" (no underline; a blue ↗ appears on hover, Figma 1684:17917); it opens the Inner Platform in a new tab for designers and DMs. For DMs the rest of the row still opens the review page. No link: plain text. Not on the order cards, the review title or the add-in.
+- **Inner Platform link** (4 Dec 2026, pilot request): an order with a saved link shows "Order #N" underlined, no icon (Figma 1684:17917, 7 Dec 2026); it opens the Inner Platform in a new tab for designers and DMs. For DMs the rest of the row still opens the review page. No link: plain text. Not on the order cards, the review title or the add-in.
 - **Today** button after the date; the **megaphone** button next to it shows the team's Temporary DMs (see `temporary-dm.md`).
 - **Designers** see this page read-only: Assign an order and `+` are disabled.
 - **Temporary DMs** can assign and adjust; deleting stays with real DMs.
