@@ -409,6 +409,9 @@
   .cp-step.warn .cp-sub.xs { font-size: 12px; line-height: 16px; }
   .cp-step.warn .cp-act { height: 20px; margin-top: 8px; color: #454C63; }
   .cp-btns > button[hidden] { display: none; }
+  /* v2.95 (#354830): why a compile stopped, one red line under Try again (text-xs, text/color/danger) */
+  .cp-reason { margin: -4px 0 0; font-size: 12px; line-height: 16px; color: #D62020; overflow-wrap: anywhere; }
+  .cp-reason[hidden] { display: none; }
   /* Drive form (D1-D7, D10, D11) */
   .dv { display: flex; flex-direction: column; gap: 20px; }
   .dv-title { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; }
@@ -801,7 +804,7 @@
       <div class="cp-flow" id="cpFlow">
         <h2 class="cp-title" id="cpTitle" hidden></h2>
         <div class="cp-steps" id="cpSteps" role="status" aria-live="polite"></div>
-        <div class="cp-btns"><button id="cpBtn" type="button" hidden></button><button id="cpBtn2" type="button" class="cp-secondary" hidden></button></div>
+        <div class="cp-btns"><button id="cpBtn" type="button" hidden></button><button id="cpBtn2" type="button" class="cp-secondary" hidden></button><p class="cp-reason" id="cpReason" role="alert" hidden></p></div>
         <div class="co-after" id="cpAfter" hidden></div>
       </div>
       <div class="dv" id="dv" hidden>
@@ -947,7 +950,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.94";
+const APP_VERSION = "2.95";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2531,6 +2534,7 @@ function cpShow(steps, problems, btn, btn2) {
   } else if (btn) { b.className = btn.secondary ? "cp-secondary" : "cp-primary"; b.textContent = btn.label; b.onclick = btn.fn; b.disabled = false; }
   const b2 = $("cpBtn2"); b2.hidden = !btn2;
   if (btn2) { b2.textContent = btn2.label; b2.onclick = btn2.fn; }
+  const rs = $("cpReason"), why = (btn && btn.reason) || ""; rs.textContent = why; rs.hidden = !why;
 }
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 function cpCount(items) {
@@ -2931,7 +2935,7 @@ function confirmScreen(state) {
     q.append(box); steps.push({ node: q });
   }
   // One label for both modes (Uda, 4 Dec 2026): the radios and "After compiling" say what happens
-  cpShow(steps, null, st.busy ? { busy: "Compiling" } : st.fail ? { secondary: true, label: "Try again (continue from " + st.fail + ")", fn: runStage } : { label: "Compile slides", fn: runStage });
+  cpShow(steps, null, st.busy ? { busy: "Compiling" } : st.fail ? { secondary: true, label: "Try again (continue from " + st.fail + ")", fn: runStage, reason: st.reason } : { label: "Compile slides", fn: runStage });
   if (!locked) { coAfterFill(p); $("cpAfter").hidden = false; }
 }
 // Insert a slide file right after the old slide (not deleting anything yet). Checks the count so nothing else is touched.
@@ -2954,23 +2958,66 @@ async function deleteSlideId(id) { await PowerPoint.run(async (ctx) => { ctx.pre
 // Insert the approved slide right after the old one, then delete the old one. With the old slide's customer comments
 // (bundle): the slide file carries them and must land with the id they name (see Customer comments below); a slide that
 // lands with another id is taken out and tried again, then inserted without comments. Returns {id, kept: true|false|null}.
-async function replaceSlide(oldId, b64, bundle) {
+// v2.95 (pilot #354830, Windows): the insert WITH comments can throw instead of landing with another id. Then any slide it
+// half-added is taken out and the plain designer slide goes in (kept: false); the error is logged (compile_errors).
+async function replaceSlide(oldId, b64, bundle, log) {
   if (bundle) {
     let floor = 0;
     for (let k = 0; k < 2; k++) {
-      let want, data;
-      try { want = cmtExpect(await deckIds(), floor); data = await cmtPrepare(b64, bundle, want); }
-      catch (e) { console.warn("Slideshot comments:", e); break; }
-      const id = await insertAfterOld(oldId, data);
-      if (id === want) { await deleteSlideId(oldId); return { id, kept: true }; }
+      let want, data, before;
+      try { CB.step = "comments_prepare"; before = await deckIds(); want = cmtExpect(before, floor); data = await cmtPrepare(b64, bundle, want); }
+      catch (e) { console.warn("Slideshot comments:", e); if (log) log("comments_prepare", e, k + 1); break; }
+      let id;
+      try { CB.step = "insert_with_comments"; id = await insertAfterOld(oldId, data); }
+      catch (e) {
+        console.warn("Slideshot comments: the slide with comments couldn't be inserted", e);
+        if (log) log("insert_with_comments", e, k + 1);
+        CB.step = "cleanup";
+        const extra = (await deckIds()).filter((x) => !before.includes(x));   // a slide the failed insert left behind
+        if (extra.length) await PowerPoint.run(async (ctx) => { extra.forEach((x) => ctx.presentation.slides.getItem(x).delete()); await ctx.sync(); });
+        break;
+      }
+      if (id === want) { CB.step = "delete"; await deleteSlideId(oldId); return { id, kept: true }; }
       console.warn("Slideshot comments: expected slide id " + want + ", got " + id);
+      if (log) log("comments_slide_id", { name: "IdMismatch", message: "expected slide id " + want + ", got " + id }, k + 1);
       floor = Math.max(floor, parseInt(id, 10) || 0, parseInt(want, 10) || 0);
-      await deleteSlideId(id);
+      CB.step = "cleanup"; await deleteSlideId(id);
     }
   }
-  const id = await insertAfterOld(oldId, b64);
-  await deleteSlideId(oldId);
+  CB.step = "insert"; const id = await insertAfterOld(oldId, b64);
+  CB.step = "delete"; await deleteSlideId(oldId);
   return { id, kept: bundle ? false : null };
+}
+
+/* ---------- Error log (v2.95, Uda 7 Dec 2026; pilot #354830) ----------
+   Every compile or Drive upload error goes to table compile_errors (sql/compile-errors.sql): who, order, stage, slide,
+   step, the error's name / code / message, app version, Office platform + version, and whether the slide had customer
+   comments. Fire and forget: logging never blocks or fails the compile, and a missing table is only a console warning. */
+function errParts(e) {
+  const o = e && typeof e === "object" ? e : { message: String(e) }, cut = (v, n) => (v == null || v === "" ? null : String(v).slice(0, n));
+  let detail = null;
+  try { if (o.debugInfo) detail = JSON.stringify(o.debugInfo); } catch (x) {}
+  return { error_name: cut(o.name, 120), error_code: cut(o.code, 120), error_message: cut(o.message, 1000), error_detail: cut(detail, 2000) };
+}
+// An Office.js error (RichApi): its code says more than its message ("An internal error has occurred.")
+const isOfficeErr = (e) => !!(e && typeof e === "object" && typeof e.code === "string" && (e.debugInfo || /RichApi|OfficeExtension/.test(e.name || "")));
+const CB_STEP_TEXT = { insert: "PowerPoint couldn't add the slide", insert_with_comments: "PowerPoint couldn't add the slide", delete: "PowerPoint couldn't delete the old slide",
+  cleanup: "PowerPoint couldn't take out a half-added slide", trim: "PowerPoint couldn't delete the other slides", alts: "PowerPoint couldn't take out the old alternative slides",
+  append: "PowerPoint couldn't add the alternative slide", targets: "PowerPoint couldn't read the slides of this file", download: "Couldn't download the slide file", comments_prepare: "Couldn't add the comments to the slide" };
+// "Slide 4: PowerPoint couldn't add the slide (GeneralException)."
+function errReason(where, step, e) {
+  const msg = String((e && e.message) || e || "").replace(/[.\s]+$/, "");
+  const text = isOfficeErr(e) ? (CB_STEP_TEXT[step] || "PowerPoint stopped") + " (" + e.code + ")" : msg ? msg.charAt(0).toUpperCase() + msg.slice(1) : CB_STEP_TEXT[step] || "Something went wrong";
+  return (where ? where + ": " : "") + (text.length > 220 ? text.slice(0, 217) + "…" : text) + ".";
+}
+const cmtKind = (b) => !b ? null : (b.modern && b.modern.length ? (b.legacy ? "both" : "modern") : b.legacy ? "legacy" : null);
+function logError(row, e) {
+  try {
+    if (!S.sb || !S.user) return;
+    const d = (window.Office && Office.context && Office.context.diagnostics) || {};
+    const rec = Object.assign({ user_id: S.user.id, app_version: APP_VERSION, office_platform: d.platform || null, office_version: d.version || null }, row, errParts(e));
+    Promise.resolve(S.sb.from("compile_errors").insert(rec)).then((r) => { if (r && r.error) console.warn("Slideshot error log:", r.error.message || r.error); }, (x) => console.warn("Slideshot error log:", x));
+  } catch (x) { console.warn("Slideshot error log:", x); }
 }
 
 /* ---------- Customer comments on compile (v2.91; decided by Uda 4 Dec 2026; spike lab/comments, Mac 4 Dec 2026) ----------
@@ -3086,31 +3133,41 @@ async function runStage() {
   CB.busy = true;
   const p = CB.plan, reps = cbReps(p), alts = p.alts, total = reps.length + alts.length, of = onlyFile(p);
   confirmScreen({ busy: true });   // D1 (v2.92): the Confirm screen stays, locked, with "Compiling"
+  const cmt = (CB.cmt && CB.cmt.byId) || {};
+  // compile_errors row (v2.95): the slide being worked on, and its customer comments
+  const logRow = (i, step, e, extra) => {
+    const at = i == null ? null : i < reps.length ? String(reps[i].n) : String((alts[i - reps.length] || {}).label || ""), b = i != null && i < reps.length && CB.targets ? cmt[CB.targets[i]] : null;
+    logError(Object.assign({ kind: "compile", order_key: String(p.order || "").replace(/\D/g, ""), stage: p.stage || null, slide: at || null, step, mode: CB.mode || null,
+      had_comments: !!b, comment_kind: cmtKind(b) }, extra || {}), e);
+  };
+  CB.step = "targets";
   try {
     if (!CB.targets) {
       // Compiling again: first take out the alternatives this file got last time
       const mk = compiledMark();
       if (mk && mk.order === p.order && Array.isArray(mk.alts) && mk.alts.length) {
         const have = await deckIds(), gone = mk.alts.filter((id) => have.includes(id));
+        CB.step = "alts";
         if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
         docStore.set("slideshot.compiled", JSON.stringify(Object.assign({}, mk, { alts: [] })));
       }
       // An "Only approved slides" file: each position's slide comes from the stored slots, not from its place in the file
-      CB.targets = cbTargets(p, await deckIds());
+      CB.step = "targets"; CB.targets = cbTargets(p, await deckIds());
       if (!CB.targets) throw new Error(of ? "this file doesn't have every slide of " + p.stage + " any more. Open the customer's file again to compile" : "this file has fewer slides than " + p.stage + " needs");
       CB.altIds = []; CB.newIds = []; CB.trimmed = false; CB.cmtLost = [];
     }
-    const cmt = (CB.cmt && CB.cmt.byId) || {};
     for (let i = CB.done; i < total; i++) {
       const r = i < reps.length ? reps[i].r : alts[i - reps.length];
+      CB.step = "download";
       const b64 = await fileB64(r.file.storage_path, r.label, r.file.version);
       if (i < reps.length) {
-        const res = await replaceSlide(CB.targets[i], b64, cmt[CB.targets[i]] || null);
+        const res = await replaceSlide(CB.targets[i], b64, cmt[CB.targets[i]] || null, (step, e, attempt) => logRow(i, step, e, { result: "continued", attempt }));
         CB.newIds[i] = res.id;
         if (res.kept === false) CB.cmtLost.push(reps[i].n);
-      } else CB.altIds.push(await appendSlide(b64));
+      } else { CB.step = "append"; CB.altIds.push(await appendSlide(b64)); }
       CB.done = i + 1;
     }
+    CB.step = "trim";
     if (CB.mode === "only" && !CB.trimmed) {
       // Only approved slides: delete every slide that wasn't just replaced or added
       const keep = new Set(CB.newIds.concat(CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id));
@@ -3128,7 +3185,10 @@ async function runStage() {
   } catch (e) {
     console.warn("Slideshot compile:", e);
     const nx = CB.done < reps.length ? "slide " + reps[CB.done].n : CB.done < total ? "alternative " + ((alts[CB.done - reps.length] || {}).label || "") : "deleting the other slides";
-    confirmScreen({ fail: nx });   // D2 (v2.92): the same screen with Try again
+    // v2.95 (Uda 7 Dec 2026): say why, one red line under Try again, and log it
+    const where = CB.step === "targets" || CB.step === "alts" ? "" : nx.charAt(0).toUpperCase() + nx.slice(1);
+    logRow(CB.done < total && CB.step !== "targets" && CB.step !== "alts" ? CB.done : null, CB.step || "unknown", e, { result: "stopped" });
+    confirmScreen({ fail: nx, reason: errReason(where === "Deleting the other slides" ? "" : where, CB.step, e) });   // D2 (v2.92): the same screen with Try again
   } finally { CB.busy = false; }
 }
 // Continue to upload: the Drive form (D-series) with this stage preselected
@@ -3397,16 +3457,17 @@ async function uploadFinal() {
   if (/^Revision/.test(stage) && !DV.anyway && !(mk && mk.order === DV.order && mk.stage === stage)) { dvWarn(stage); return; }
   DV.anyway = false; dvWarn(null);
   dvLock(true); $("dvFail").hidden = true;
+  let step = "read";
   try {
     dvBar("Reading the file…", 0);
     let blob = await readWholeFile((f) => dvBar("Reading the file…", f));
-    if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { dvBar("Adding the embedded fonts…", null); blob = (await addFonts(blob, DV.fonts)).blob; }
+    if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { step = "fonts"; dvBar("Adding the embedded fonts…", null); blob = (await addFonts(blob, DV.fonts)).blob; }
     const mb = (blob.size / 1048576).toFixed(1) + " MB";
-    const st = await driveCall("start", { order: DV.order, stage, name, size: blob.size });
+    step = "start"; const st = await driveCall("start", { order: DV.order, stage, name, size: blob.size });
     const verb = st.replacing ? "Replacing file " : "Uploading file ";
     dvBar(verb + mb, 0);
-    const up = await drivePut(st.uploadUrl, blob, (f) => dvBar(verb + mb, f));
-    const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
+    step = "upload"; const up = await drivePut(st.uploadUrl, blob, (f) => dvBar(verb + mb, f));
+    step = "finish"; const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
     DV.size = blob.size;
     docStore.set("slideshot.delivery", JSON.stringify({ order: DV.order, stage, name, link: fin.link, fileId: up.id }));
     DV.list = DV.list.filter((d) => d.stage !== stage).concat([{ stage, name, link: fin.link }]);
@@ -3420,10 +3481,19 @@ async function uploadFinal() {
   } catch (e) {
     console.warn("Slideshot drive upload:", e);
     dvLock(false);
-    const f = $("dvFail"); f.querySelector(".cp-ico").innerHTML = CP_SVG.triangle; $("dvFailText").textContent = "Not uploaded: " + (e.message || e) + ". Try again."; f.hidden = false;
+    logError({ kind: "drive", order_key: String(DV.order || "").replace(/\D/g, ""), stage, step: "drive_" + step, result: "stopped" }, e);   // v2.95
+    const f = $("dvFail"); f.querySelector(".cp-ico").innerHTML = CP_SVG.triangle; $("dvFailText").textContent = "Not uploaded: " + dvReason(step, e) + " Try again."; f.hidden = false;
   }
 }
 
+// The Drive upload's reason (v2.95): the message, or for an Office error what was being done + its code
+const DV_STEP_TEXT = { read: "PowerPoint couldn't read the file", fonts: "couldn't add the embedded fonts", start: "Drive didn't start the upload", upload: "the upload stopped", finish: "Drive didn't finish the upload",
+  pdf: "PowerPoint couldn't make the PDF", previews: "PowerPoint couldn't make the slide pictures", gs: "Drive couldn't make the Google Slides" };
+function dvReason(step, e) {
+  const msg = String((e && e.message) || e || "").replace(/[.\s]+$/, "");
+  const t = isOfficeErr(e) || (e && typeof e.code === "number") ? (DV_STEP_TEXT[step] || "PowerPoint stopped") + " (" + (e.code) + ")" : msg || DV_STEP_TEXT[step] || "something went wrong";
+  return (t.length > 220 ? t.slice(0, 217) + "…" : t) + ".";
+}
 // ---- Slide previews (tester request, 2 Dec 2026; v2.78): after the final file, a JPG of every slide goes to
 // <order>/<stage>/Preview Slides/<order>_Slide 01.jpg (numbers as PowerPoint shows them). Same names replace the old JPGs
 // (same links); JPGs of slides that are gone go to the trash. A failure never undoes the final file: Try again.
@@ -3524,7 +3594,7 @@ async function runExtras(stage, want) {
   const one = async (k, fn) => {
     DV[k] = { busy: true, stage }; dvExtraShow();
     try { DV[k] = Object.assign(await fn(stage), { stage }); keep(k, DV[k]); }
-    catch (e) { console.warn("Slideshot " + k + ":", e); DV[k] = { err: e.message || String(e), stage }; }
+    catch (e) { console.warn("Slideshot " + k + ":", e); logError({ kind: "drive", order_key: String(DV.order || "").replace(/\D/g, ""), stage, step: "drive_" + k, result: "stopped" }, e); DV[k] = { err: dvReason(k, e).replace(/\.$/, ""), stage }; }
     dvExtraShow();
   };
   try {
@@ -3532,7 +3602,7 @@ async function runExtras(stage, want) {
     if (want.pdf) await one("pdf", uploadPdf);
     if (want.jpg) {
       try { const r = await uploadPreviews(DV.order, stage); DV.prev = { count: r.count, link: r.link, stage }; keep("previews", DV.prev); }
-      catch (e) { console.warn("Slideshot slide previews:", e); DV.prev = { err: e.message || String(e), stage }; }
+      catch (e) { console.warn("Slideshot slide previews:", e); logError({ kind: "drive", order_key: String(DV.order || "").replace(/\D/g, ""), stage, step: "drive_previews", result: "stopped" }, e); DV.prev = { err: dvReason("previews", e).replace(/\.$/, ""), stage }; }
     }
   } finally { DV.busy = false; $("dvBar").hidden = true; $("dvReplace").disabled = false; dvPrevShow(); dvExtraShow(); }
   const all = [DV.gs, DV.pdf, DV.prev].filter((p) => p && !p.skip);

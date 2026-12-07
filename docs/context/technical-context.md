@@ -8,7 +8,7 @@
 
 | File | Role |
 |---|---|
-| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 2.88) |
+| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 2.95) |
 | `review-app.html` | The dashboard |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |
@@ -29,6 +29,7 @@
 - `temp_dms`: Temporary DM windows (`sql/temp-dms.sql`);
 - `slide_files`: one .pptx per sent slide, for compile;
 - `deliveries`: final files on Google Drive, per order and stage;
+- `compile_errors`: every compile or Drive upload error the add-in meets (v2.95, `sql/compile-errors.sql`; each user inserts own rows, DMs read);
 - `login_handoffs`;
 - `notification_queue`: Slack messages waiting to be sent.
 

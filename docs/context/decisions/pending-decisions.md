@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Compile errors (v2.95):** `sql/compile-errors.sql` ran on live (7 Dec 2026). Next: Danny retries #354830 on Windows; read the log row (query at the end of the SQL file).
 - **Compile options (v2.90):** test in real PowerPoint: Only approved slides deletes the other slides; Replace again on that file; First Draft after a Sample Draft adds the unreassigned sample slides. Tested with mock data only.
 - **Compile base file (v2.88):** check the stage-specific copy and the warning when Danny compiles Revision 1 in the right file (the warning may show if that file was compiled with the old starter flow).
 - **Revision compile (v2.86) and one slide per position (v2.87):** retest with Danny (order #354513: the strip shows one card per revised slide; compile Revision 1 in the First Draft file, then upload Revision 1 again).
@@ -14,7 +15,7 @@
 - **Figma design** for the compile options (Confirm screen) and for FB in Assign an order (3 Dec 2026).
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
-- **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Two choices made while building, to confirm: (1) Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar; (2) a stopped compile shows only Try again, without the reason (as in Figma); proposal: one red line under the button with the reason.
+- **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Choice made while building, to confirm: Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar.
 - **Also save as (v2.94, mock-tested):** redeploy `drive-upload` (new `kind: "pdf"` and action `slides`); until then the PDF and Google Slides cards show "the Drive upload function needs an update" (the .pptx and JPGs still work). Then test in real PowerPoint, Mac and Windows: the PDF export (`getFileAsync` PDF), a Google Slides copy, a file over 100 MB. To decide: should Replace file keep the Google Slides link (overwrite the copy instead of a new one)?
 
 ## To build (agreed)
@@ -29,6 +30,7 @@
 - **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues
+- **Pilot #354830 (Danny, Windows):** compile stopped at slide 4 with a customer comment, and Try again failed the same way. Fallback in v2.95 (the slide goes in without its comments, the compile goes on); Windows cause unknown, see `compile_errors`.
 - **Pilot (#354513, Danny):** customer comments on replaced slides were lost on compile. Built in v2.91 (mock-tested; approach tested in PowerPoint for Mac). **Still to test:** a real compile on Mac and on **Windows** (no Windows device on 4 Dec; ask a pilot DM on Windows), and a big deck. See `features/compile-and-drive.md`, Customer comments.
 - **Pilot (#354513):** revision sent from another file showed every revised slide twice. Fixed in v2.87. Confirmed by Danny on 3 Dec 2026 after reloading the dashboard (one card per position). His compile screen also showed Revision 1 with Ria's slides 2, 4, 6, 8, 10 (v2.86 works); he had opened the customer's original deck, not the First Draft, so the other 7 slides would have stayed undesigned.
 - **Pilot (#354513):** Revision 1 upload equalled the First Draft. Cause: First Draft uploaded after the revision slides were sent, so none counted for Revision 1; Revision 1 was uploaded without a compile. Fixed in v2.86.

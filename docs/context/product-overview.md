@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (3 Dec 2026)
-- Panel **v2.94**:
+- Panel **v2.95**:
+  - compile goes on when PowerPoint refuses a slide with customer comments (that slide goes in without them, the Done screen names it); a stopped compile says why under Try again; every compile or Drive upload error is logged in `compile_errors` (v2.95, pilot order #354830, mock-tested);
   - Drive form: Also save as PDF file / Google slides, each with its own link card (v2.94, mock-tested; `drive-upload` needs a redeploy);
   - upload progress bar at the bottom of the panel without its own light box, text and percentage 12px (v2.93);
   - simpler compile panel (Figma 1668:3501): warnings while checking with Continue anyway, stage + slides on every screen, "After compiling" at the bottom, no Stage field on the Drive form, confetti when everything is on Drive (v2.92, mock-tested);
