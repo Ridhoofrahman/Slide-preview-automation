@@ -94,10 +94,23 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.profiles.push({user_id:'u-anwar',name:'Anwar',team:'Cosmic'},{user_id:'u-ridho',name:'Ridho',team:'Cosmic'});
  }}
 window.__errLog=db.compile_errors;   // compile / Drive error log (v2.95)
+// ?bigids=1 (with stage=ready&dm=1&cmt=1): the customer's deck has slide ids at PowerPoint's limit, as order #354830
+// (2147483635-2147483646). The mock gives new slides highest + 1, else the lowest free id, and refuses (InvalidArgument) a
+// slide file whose comments name an id past 2147483647 (v2.97). bigids=skip: past the limit it gives another free id than the
+// lowest, so the first try misses and the second asks for that id
+if(qs.get('bigids')){setTimeout(()=>{if(!/^cust/.test(ids[0]||''))return;ids.splice(0,ids.length,...ids.map((_,i)=>(2147483635+i)+'#'+(i+1)));window.__cmtOn=[ids[1],ids[11]];},0);
+ const MAX=2147483647,num=(x)=>parseInt(x,10)||0;
+ setTimeout(()=>{window.__cmtPrepare=async(b64,b,want)=>{window.__cmtPrepared=(window.__cmtPrepared||[]).concat(want);return 'BIG:'+want+':'+b64};
+ window.__insThrow=(b64,list,o)=>{const m=String(b64).match(/^BIG:(\d+)#/);
+  if(m&&+m[1]>MAX)throw Object.assign(new Error('InvalidArgument'),{name:'RichApi.Error',code:'InvalidArgument',debugInfo:{code:'InvalidArgument',errorLocation:'Presentation.insertSlidesFromBase64'}});
+  const used=new Set(list.map(num));let id=Math.max(...used)+1;if(id>MAX){id=256;while(used.has(id))id++;if(qs.get('bigids')==='skip'){id+=5;while(used.has(id))id++;}}
+  list.splice(list.indexOf(o.targetSlideId)+1,0,id+'#'+(m?'c':'p')+Math.random().toString(36).slice(2,6));
+  const w=m&&String(b64).match(/^BIG:([^:]+):/)[1];if(w&&num(w)===id)list[list.indexOf(o.targetSlideId)+1]=w;   // the comments' own creationId when the id matches
+  window.__inserted=(window.__inserted||[]).concat([{after:o.targetSlideId}]);return true};},0);}
 // Customer comments on compile (v2.91): ?cmt=1 = old slides 2 and 12 of the customer's file have comments; cmt=fail = reading them fails;
 // cmt=lost = the slide lands with another id twice, so slide 2's comments can't be kept (needs stage=…&dm=1)
 {const cm=qs.get('cmt');window.__cmtRead=async()=>({});if(cm){
- window.__cmtRead=async(t)=>{await new Promise(r=>setTimeout(r,400));if(cm==='fail')throw new Error('mock read failure');const o={};t.forEach(id=>{if(/^(cust2|cust12|c2)#/.test(id))o[id]={modern:[{xml:''}],legacy:null,authors:[],legacyAuthors:[],summary:{threads:1}}});return o};
+ window.__cmtRead=async(t)=>{await new Promise(r=>setTimeout(r,400));if(cm==='fail')throw new Error('mock read failure');const o={};t.forEach(id=>{if(/^(cust2|cust12|c2)#/.test(id)||(window.__cmtOn||[]).includes(id))o[id]={modern:[{xml:''}],legacy:null,authors:[],legacyAuthors:[],summary:{threads:1}}});return o};
  window.__cmtPrepare=async(b64,b,want)=>{window.__cmtPrepared=(window.__cmtPrepared||[]).concat(want);if(cm!=='lost')window.__nextInsertId=want;return /^throw/.test(cm)?'CMT:'+b64:b64};
  // cmt=throw: inserting the slide WITH comments throws (as on Windows, #354830) after half-adding it: compile goes on without comments.
  // cmt=throwall: the plain insert that follows throws too: compile stops with the reason line and a compile_errors row.

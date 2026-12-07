@@ -950,7 +950,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.96";
+const APP_VERSION = "2.97";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -2962,10 +2962,10 @@ async function deleteSlideId(id) { await PowerPoint.run(async (ctx) => { ctx.pre
 // half-added is taken out and the plain designer slide goes in (kept: false); the error is logged (compile_errors).
 async function replaceSlide(oldId, b64, bundle, log) {
   if (bundle) {
-    let floor = 0;
+    let floor = 0, gave = 0;
     for (let k = 0; k < 2; k++) {
       let want, data, before;
-      try { CB.step = "comments_prepare"; before = await deckIds(); want = cmtExpect(before, floor); data = await cmtPrepare(b64, bundle, want); }
+      try { CB.step = "comments_prepare"; before = await deckIds(); want = cmtExpect(before, floor, gave); data = await cmtPrepare(b64, bundle, want); }
       catch (e) { console.warn("Slideshot comments:", e); if (log) log("comments_prepare", e, k + 1); break; }
       let id;
       try { CB.step = "insert_with_comments"; id = await insertAfterOld(oldId, data); }
@@ -2977,10 +2977,15 @@ async function replaceSlide(oldId, b64, bundle, log) {
         if (!CB.probed) { CB.probed = true; await cmtProbe(oldId, b64, want, log); }
         break;
       }
-      if (id === want) { CB.step = "delete"; await deleteSlideId(oldId); return { id, kept: true }; }
+      const high = parseInt(want, 10) <= Math.max(...before.map((x) => parseInt(x, 10) || 0));   // past the limit: not "highest + 1"
+      if (id === want) {
+        if (high && log) log("comments_low_id", { name: "Kept", message: "slide id " + want + " (ids at the limit) worked" }, k + 1, "ok");
+        CB.step = "delete"; await deleteSlideId(oldId); return { id, kept: true };
+      }
       console.warn("Slideshot comments: expected slide id " + want + ", got " + id);
       if (log) log("comments_slide_id", { name: "IdMismatch", message: "expected slide id " + want + ", got " + id }, k + 1);
-      floor = Math.max(floor, parseInt(id, 10) || 0, parseInt(want, 10) || 0);
+      gave = parseInt(id, 10) || 0;   // past the limit, the next try asks for the id PowerPoint just gave (free again after the delete)
+      if (!high) floor = Math.max(floor, gave, parseInt(want, 10) || 0);
       CB.step = "cleanup"; await deleteSlideId(id);
     }
   }
@@ -3122,10 +3127,19 @@ async function cmtRead(ids) {
 }
 // The id a slide inserted now will get: sldId = highest + 1 (PowerPoint's rule, seen every time in the spike), with a new
 // random creationId that no slide has
-function cmtExpect(ids, floor) {
-  const sids = ids.map((x) => parseInt(x, 10) || 0), cids = new Set(ids.map((x) => String(x).split("#")[1]));
+// v2.97 (pilot #354830): a slide id can't pass 2147483647. The customer's deck already had ids 2147483643-2147483646, so
+// after a few replaced slides "highest + 1" passed the limit, the comments named an id that can't exist, and PowerPoint
+// refused the file (InvalidArgument). Past the limit: ask for `want` (the id PowerPoint gave last time), else the lowest free id.
+const SLD_MAX = 2147483647;
+function cmtExpect(ids, floor, want) {
+  const sids = ids.map((x) => parseInt(x, 10) || 0), used = new Set(sids), cids = new Set(ids.map((x) => String(x).split("#")[1]));
   let cid; do { cid = String(1 + Math.floor(Math.random() * 4294967294)); } while (cids.has(cid));
-  return (Math.max(floor || 0, ...sids) + 1) + "#" + cid;
+  let sid = Math.max(floor || 0, ...sids) + 1;
+  if (sid > SLD_MAX) {
+    sid = want && want >= 256 && want <= SLD_MAX && !used.has(want) ? want : 256;
+    while (used.has(sid)) sid++;
+  }
+  return sid + "#" + cid;
 }
 // The designer's one-slide file with the old slide's comments, naming the slide id it will get
 async function cmtPrepare(b64, bundle, want) {

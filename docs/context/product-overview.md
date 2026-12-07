@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (3 Dec 2026)
-- Panel **v2.96**:
+- Panel **v2.97**:
+  - customer comments on compile work in decks whose slide ids are at PowerPoint's limit (the real cause of #354830; v2.97, mock-tested);
   - customer comments on compile: the slide file's own id now matches the id its comments name (guess for PowerPoint for Windows refusing it with InvalidArgument), plus a logged one-time probe when Windows still refuses (v2.96, pilot order #354830, mock-tested);
   - compile goes on when PowerPoint refuses a slide with customer comments (that slide goes in without them, the Done screen names it); a stopped compile says why under Try again; every compile or Drive upload error is logged in `compile_errors` (v2.95, pilot order #354830, mock-tested);
   - Drive form: Also save as PDF file / Google slides, each with its own link card (v2.94, mock-tested; `drive-upload` needs a redeploy);
