@@ -86,6 +86,15 @@
   async function hasComments(zip, slidePath) {
     return parseRels(await text(zip, relsOf(slidePath))).some((r) => r.type === REL.modern || r.type === REL.legacy);
   }
+  // Give a slide another sldId in presentation.xml (v2.96, pilot #354830): the comments then name a slide that exists in this
+  // file. PowerPoint for Windows refused (InvalidArgument) a one-slide file whose comments named a slide id it didn't have.
+  async function setSlideId(zip, slidePath, sid) {
+    const s = (await slides(zip)).find((x) => x.path === slidePath);
+    if (!s || !/^\d+$/.test(String(sid)) || +sid < 256 || +sid > 2147483647) return false;
+    const pres = await text(zip, "ppt/presentation.xml");
+    put(zip, "ppt/presentation.xml", pres.replace(/<p:sldId\b[^>]*\/?>/g, (m) => (attr(m, "r:id") === s.rid ? m.replace(/(\sid=")\d+(")/, "$1" + sid + "$2") : m)));
+    return true;
+  }
   // Give a slide a new p14:creationId (PowerPoint keeps it when the slide is inserted, and modern comments name it)
   async function setCreationId(zip, slidePath, cid) {
     let xml = await text(zip, slidePath);
@@ -308,5 +317,5 @@
     return problems;
   }
 
-  root.SlideComments = { REL, CT, slides, slidePaths, hasComments, readSlideComments, stripSlide, stripAll, inject, setCreationId, summarize, check, shapesOf, shapePositions, resolve };
+  root.SlideComments = { REL, CT, slides, slidePaths, hasComments, readSlideComments, stripSlide, stripAll, inject, setCreationId, setSlideId, summarize, check, shapesOf, shapePositions, resolve };
 })(typeof window !== "undefined" ? window : globalThis);

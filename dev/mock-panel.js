@@ -103,7 +103,10 @@ window.__errLog=db.compile_errors;   // compile / Drive error log (v2.95)
  // cmt=throwall: the plain insert that follows throws too: compile stops with the reason line and a compile_errors row.
  if(/^throw/.test(cm))window.__insThrow=(b64,list,o)=>{const E=()=>Object.assign(new Error('An internal error has occurred.'),{name:'RichApi.Error',code:'GeneralException',debugInfo:{code:'GeneralException',message:'An internal error has occurred.',errorLocation:'Presentation.insertSlidesFromBase64'}});
   if(String(b64).startsWith('CMT:')){window.__nextInsertId=null;list.splice(list.indexOf(o.targetSlideId)+1,0,'half'+Date.now()+'#1');window.__plainThrow=cm==='throwall';throw E()}
+  if(String(b64).startsWith('PROBE:ids')&&cm==='throwall')throw E();
+  if(String(b64).startsWith('PROBE:'))return false;
   if(window.__plainThrow){throw E()}return false};
+ window.__cmtProbe=async(b64,kind)=>'PROBE:'+kind+':'+b64;
 }}
 // Drive (phase 3): ?drive=fail makes the upload fail (prevfail: only the slide previews, prevold: drive-upload not redeployed yet; v2.94: big = 245 MB file, pdffail, gsfail); ?delivery=1 = a compiled file opened again (needs dm=1)
 {const dm=qs.get('drive'),files={};
