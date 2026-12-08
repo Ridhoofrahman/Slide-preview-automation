@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (8 Dec 2026)
-- Panel **v2.99**:
+- Panel **v3.00**:
+  - Content check, fewer false positives: moved text (a heading split into its own shape) isn't reported, table marks that became icons are one **Marks in table** row with row · column labels, slide numbers are ignored (v3.00, 8 Dec 2026, pilot deck Manhattan Yard Management; engine run in Node on the real files, panel mock-tested);
   - "Compare original" is renamed **Content check**; a **Final content check** runs by itself after compiling a Sample Draft or First Draft (and when a compiled file is reopened) and lists the slides that differ from the customer's original; on a compiled file DMs get Content check on every compiled slide (v2.99, 8 Dec 2026, mock-tested);
   - Revision rounds: every stage has its own slides and versions; new slides map to their numbers (or the panel asks); revision compile adds new slides after the last slide and alternatives last, warns on another slide count, records the final file's slide count after the Drive upload (v2.98, 8 Dec 2026, mock-tested; dashboard stages and Add revision built the same day);
   - customer comments on compile work in decks whose slide ids are at PowerPoint's limit (the real cause of #354830; v2.97, confirmed by Danny in PowerPoint for Windows on 7 Dec 2026);

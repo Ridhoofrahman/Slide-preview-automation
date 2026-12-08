@@ -188,16 +188,19 @@ window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session
 
 // ?fcc=diff|ok|none|fail (with stage=…&dm=1): Final content check (v2.99). The real compare-original.js loads, then readDeck /
 // compare are swapped for fakes: a slide export reads "SLIDE:<id>", the customer's original has 12 slides ("orig1"…).
-// diff = some compiled slides differ (by their id), all = every slide has one difference, ok = every slide matches, none = no original on this computer
+// marks = Marks in table (26 marks), mark1 = one mark; diff = some compiled slides differ (by their id), all = every slide has one difference, ok = every slide matches, none = no original on this computer
 // (choosing any .pptx gives the fake original), fail = the check throws. The original is seeded in IndexedDB (not for none).
 {const fm=new URLSearchParams(location.search).get('fcc');if(fm){
  window.__fccExport=true;let real=null;
  const word=()=>({cat:'words',loc:'text',slideLoc:'text',orig:{pre:'Revenue grew in',mid:'2024',post:''},slide:{pre:'Revenue grew in',mid:'2025',post:''},text:'Revenue grew in 2025'});
+ // marks / mark1: Marks in table (v3.00): 26 X marks (labels from the Manhattan pilot deck) + one word change, or a single mark
+ const ROWS=['Live Trailer Interleaving','Optimized Put-away Travel','Detention & Demurrage','Digital Twin Yard Visibility','Complex & Composite Yards','Automated Pre-Receipt Allocation','Transportation Aware Check-In','Opportunistic Empty Trailer Assignment','Automated Trailer & Door Assignments'],COLS=['Manhattan Active\u00AE WM','Manhattan Active\u00AE TM','Manhattan Active\u00AE SC'];
+ const marks=(n)=>[{cat:'marks',loc:'table',count:n,marks:[...Array(n)].map((_,k)=>({text:'X',label:ROWS[Math.floor(k/3)%ROWS.length]+' \u00B7 '+COLS[k%3],row:1+Math.floor(k/3),col:1+k%3}))},word()];
  const fake={
   readDeck:async(blob)=>{const t=await blob.text();if(t.startsWith('SLIDE:')){if(fm==='fail')throw new Error('mock: check failed');return{first:1,slides:[{blocks:[t.slice(6)],links:[]}]};}
    return{first:1,slides:[...Array(12)].map((_,i)=>({blocks:['orig'+(i+1)],links:[]}))};},
   withLinks:(x)=>x.blocks,
-  compare:(orig,mine)=>{if(fm==='all')return[word()];if(fm!=='diff')return[];const id=String(mine[0]||'').split('#')[0];let h=0;for(const c of id)h+=c.charCodeAt(0);return h%3===0?[]:[...Array(h%5+1)].map(word);}};
+  compare:(orig,mine)=>{if(fm==='all')return[word()];if(fm==='marks'||fm==='mark1')return marks(fm==='mark1'?1:26);if(fm!=='diff')return[];const id=String(mine[0]||'').split('#')[0];let h=0;for(const c of id)h+=c.charCodeAt(0);return h%3===0?[]:[...Array(h%5+1)].map(word);}};
  Object.defineProperty(window,'CompareOriginal',{configurable:true,get(){return real?Object.assign({},real,fake):undefined},set(v){real=v}});
  if(fm!=='none'){const rq=indexedDB.open('slideshot-compare',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('originals');
   rq.onsuccess=()=>{const tx=rq.result.transaction('originals','readwrite');tx.objectStore('originals').put({name:'Northwind original.pptx',size:1,lastModified:0,savedAt:Date.now(),first:1,v:3,slides:[...Array(12)].map((_,i)=>['orig'+(i+1)])},'order:45236');};}

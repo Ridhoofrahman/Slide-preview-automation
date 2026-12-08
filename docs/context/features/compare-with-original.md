@@ -13,7 +13,11 @@ Named **Content check** in the UI since v2.99 (as in the Inner Platform; was "Co
   - the original slide at the **same order position**;
   - **exact match** (only layout whitespace is ignored);
   - customer typo fixes still show;
-  - covers slide text, tables, charts and speaker notes.
+  - covers slide text, tables, charts and speaker notes;
+  - **moved text isn't reported** (v3.00): words the paired slide sentence lacks that are on the slide as their own text (a heading split off into another shape, "LPN" + "Disposition" on two lines; also split over neighbouring texts, or as part of a text whose rest is the paired sentence) are dropped, and so is the Added row for that text. Exact text only (layout whitespace and a trailing ":" ignored): a moved word that was also retyped still shows;
+  - **table marks** (v3.00): original table cells holding only a mark (X, x, ✓, ✔, ✗, •, ●, –, —, -) that aren't text on the slide are grouped into one item per slide (`cat: "marks"`, `count`, `marks` [{text, label, row, col}], label = the row's first cell · the column's header cell). Section **Marks in table**, one row "26 marks aren't text on the slide (they may be icons)" / "1 mark isn't text on the slide (it may be an icon)", which opens to the labels; one column (Original), no bullseye, no copy. Counts as **1** difference in the bar and in the Final content check;
+  - **slide numbers are ignored** (v3.00): slide number placeholders (`sldNum`) and slide number fields (`a:fld type="slidenum"`, also in ordinary text boxes) on both sides. Date and footer placeholders stay (a changed date is a real change). Originals stored before v3.00 (`v` < 4) still hold their slide numbers: the panel drops a text that is exactly that slide's own number (`cmpOrig`), so no one has to choose the original again.
+- **Regression check:** `node scripts/compare-check.js [original] [designed] [--slide N] [--before HEAD]` runs the real engine in Node (jsdom) and prints the items per slide and a before/after table; defaults to the pilot case Manhattan "WM - Yard Management" (8 Dec 2026, files in `~/Downloads/Medly test/Manhattan/`). Mock: `/panel?stage=ready&dm=1&fcc=marks|mark1`, `dev/test/marks-flow.mjs`.
 - **Sections** are named category + location: Numbers changed, Missing text, Words changed, Formatting changed (since v2.57), Added text. Location suffixes: "in table", "in chart", "in speaker notes".
 - **Rows:**
   - side by side with the difference highlighted;

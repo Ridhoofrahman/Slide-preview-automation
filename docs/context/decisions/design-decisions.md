@@ -97,6 +97,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - Available before and after sending (all statuses), 2 Dec 2026.
 - Final content check runs automatically after compile, Sample Draft and First Draft only, results in the panel only, never blocks upload (8 Dec 2026).
 - On a compiled file, DMs and Temporary DMs get Content check on every compiled position (8 Dec 2026).
+- Moved text isn't a difference; table marks grouped ("Marks in table", one difference, row · column labels); slide numbers ignored (pilot case Manhattan Yard Management, 8 Dec 2026; v3.00).
 
 ## Compile
 - **One flow for every stage:** the DM opens the file to compile in and Slideshot replaces only the stage's approved slides: the customer's original for a First Draft, the file sent to the customer last (or sent back) for a revision (v2.88: copy per stage; a non-blocking warning when a revision is compiled in a file Slideshot never compiled or uploaded for the order).

@@ -79,10 +79,14 @@
     return parts.join("/");
   }
   const relsPath = (part) => { const i = part.lastIndexOf("/"); return part.slice(0, i) + "/_rels/" + part.slice(i + 1) + ".rels"; };
+  // A slide number field (Insert > Slide Number, also inside an ordinary text box): not content, skipped like the
+  // slide number placeholder
+  const slideNumField = (n) => n.localName === "fld" && /^slidenum$/i.test(n.getAttribute("type") || "");
   // One paragraph's text: runs, fields, line breaks
   function paraText(p) {
     let s = "";
     for (const n of p.children) {
+      if (slideNumField(n)) continue;
       if (n.localName === "r" || n.localName === "fld") s += all(n, "t").map((t) => t.textContent).join("");
       else if (n.localName === "br") s += " ";   // soft line break (Shift+Enter): layout only
     }
@@ -105,6 +109,7 @@
       for (const ch of str) { text += ch; fm += String.fromCharCode(64 + f); }
     };
     for (const n of p.children) {
+      if (slideNumField(n)) continue;
       if (n.localName === "r" || n.localName === "fld") add(all(n, "t").map((t) => t.textContent).join(""), runFlags(n));
       else if (n.localName === "br") add(" ", 0);
     }
@@ -209,6 +214,9 @@
   }
   async function shapeBlocks(el, ln, shape, blocks, zip, srels, links) {
     {
+      // Slide number placeholders: the designer may add (or drop) slide numbers on every slide; that isn't content.
+      // Date and footer placeholders stay: a changed date is a real change.
+      if (ln === "sp" && phType(el) === "sldNum") return;
       if (ln === "sp") { const tb = kids(el, "txBody")[0]; if (tb) { richParas(tb).forEach((x) => blocks.push({ loc: "text", text: x.text, fm: x.fm, shape })); if (links) textLinks(tb, srels, "text", shape, null, links); } return; }
       if (ln === "graphicFrame") {
         const tbl = all(el, "tbl")[0];
@@ -219,6 +227,10 @@
         if (ch) { const rid = ch.getAttributeNS(RNS, "id") || ch.getAttribute("r:id"); const rel = srels[rid]; if (rel && zip.has(rel.target)) (await chartTexts(zip, rel.target)).forEach((t) => blocks.push({ loc: "chart", text: t, shape })); return; }
       }
     }
+  }
+  function phType(el) {
+    const nv = kids(el, "nvSpPr")[0], pr = nv && kids(nv, "nvPr")[0], ph = pr && kids(pr, "ph")[0];
+    return ph ? ph.getAttribute("type") || "body" : null;
   }
   // Chart: titles, axis titles, series names, category labels (from the cached values in the chart XML)
   async function chartTexts(zip, part) {
@@ -357,7 +369,7 @@
       const ok = rich && rich.length === plain.length && rich.every((r, k) => r.t === plain[k]);
       return plain.map((t, k) => ({ t, b, loc: b.loc, wf: ok ? rich[k].wf : null }));
     });
-    const allO = seg(origBlocks), allS = seg(slideBlocks), takenO = new Set(), takenS = new Set(), partner = new Map();
+    const allO = seg(origBlocks), allS = seg(slideBlocks), takenO = new Set(), takenS = new Set(), partner = new Map(), hunks = [];
     // Pass 1 per location (slide text, table, chart, notes); pass 2 across locations for what is left, because a
     // redesign often turns a table into text boxes (or the other way round): the text is still there, just elsewhere.
     for (const loc of ["text", "table", "chart", "notes", "*"]) {
@@ -372,12 +384,57 @@
       O.forEach((o, i) => { if (usedO.has(i)) takenO.add(o); }); S.forEach((x, j) => { if (usedS.has(j)) takenS.add(x); });
       for (const [o, s] of pairs) {
         const a = words(o.t), b = words(s.t);
-        lcsDiff(a, b).forEach((h) => {
-          const tokens = a.slice(h.ai, h.aj).concat(b.slice(h.bi, h.bj));
-          items.push({ cat: tokens.some((t) => /\d/.test(t)) ? "numbers" : "words", loc: o.loc, orig: windowed(a, h.ai, h.aj), slide: windowed(b, h.bi, h.bj), slideSentence: s.t, slideLoc: s.loc, shape: s.b.shape, cell: s.b.cell || null });
-        });
+        lcsDiff(a, b).forEach((h) => hunks.push({ h, a, b, o, s }));
       }
     }
+    // Moved text: words the paired slide sentence lacks, that sit on the slide as their own text (a heading split off
+    // into another shape, "LPN" + "Disposition" on two lines). Exact text only (norm(), a trailing ":" ignored), so a
+    // moved word that was also retyped still shows. The slide text it moved to isn't reported as Added either.
+    const moved = new Set(), key = (t) => norm(t).replace(/\s*:$/, "");
+    const free = allS.filter((x) => !takenS.has(x));
+    const movedTo = (gone) => {
+      const k = key(gone); if (!k) return null;
+      const whole = free.find((x) => !moved.has(x) && key(x.t) === k);
+      if (whole) return [whole];
+      // Split over several free slide texts in a row ("Live Trailer" / "Interleaving:")
+      for (let i = 0; i < free.length; i++) {
+        let acc = "", run = [];
+        for (let j = i; j < free.length && acc.length < k.length; j++) {
+          if (moved.has(free[j]) || free[j].b.loc !== free[i].b.loc) break;
+          run.push(free[j]); acc = key(run.map((x) => x.t).join(" "));
+          if (acc === k) return run;
+        }
+      }
+      return null;
+    };
+    // Part of a free slide text: that text is the gone words plus, for the rest, the paired slide sentence or the
+    // original words right around the hunk ("LPN Disposition" free while "Disposition" is also the paired sentence)
+    const holder = (gone, a, h, sb) => {
+      const g = words(key(gone)), eq = (x, y) => x.length === y.length && x.every((t, k) => t === y[k]);
+      return free.find((x) => {
+        if (moved.has(x)) return false;
+        const w = words(key(x.t));
+        for (let i = 0; i + g.length <= w.length; i++) {
+          if (!eq(w.slice(i, i + g.length), g)) continue;
+          const pre = w.slice(0, i), post = w.slice(i + g.length);
+          if (!pre.length && !post.length) return false;   // whole match: movedTo() handles it
+          const restIsSentence = eq(pre.concat(post), words(key(sb.join(" "))));
+          const restAround = h.ai >= pre.length && eq(pre, a.slice(h.ai - pre.length, h.ai)) && eq(post, a.slice(h.aj, h.aj + post.length));
+          if (restIsSentence || restAround) return true;
+        }
+        return false;
+      }) || null;
+    };
+    hunks.forEach(({ h, a, b, o, s }) => {
+      if (h.aj > h.ai && h.bj === h.bi) {
+        const gone = a.slice(h.ai, h.aj).join(" ");
+        let to = movedTo(gone);
+        if (!to) { const part = holder(gone, a, h, b); if (part) to = [part]; }
+        if (to) { to.forEach((x) => moved.add(x)); return; }
+      }
+      const tokens = a.slice(h.ai, h.aj).concat(b.slice(h.bi, h.bj));
+      items.push({ cat: tokens.some((t) => /\d/.test(t)) ? "numbers" : "words", loc: o.loc, orig: windowed(a, h.ai, h.aj), slide: windowed(b, h.bi, h.bj), slideSentence: s.t, slideLoc: s.loc, shape: s.b.shape, cell: s.b.cell || null });
+    });
     // Formatting the slide lost, in every paired sentence (exact pairs too)
     partner.forEach((s, o) => formatDiffs(o, s, opts && opts.formats).forEach((d) =>
       items.push(Object.assign({ cat: "format", loc: o.loc, slideSentence: s.t, slideLoc: s.loc, shape: s.b.shape, cell: s.b.cell || null }, d))));
@@ -390,13 +447,28 @@
       for (let i = k + 1; i < allO.length; i++) { const p = partner.get(allO[i]); if (p && allO[i].loc === loc) return { dir: "before", text: p.t, loc: p.loc, shape: p.b.shape }; }
       return null;
     };
-    allO.forEach((o, k) => { if (!takenO.has(o) && !slideAll.includes(o.t)) items.push({ cat: "missing", loc: o.loc, orig: { pre: "", mid: o.t, post: "" }, anchor: anchorFor(k, o.loc) }); });
+    // Table marks (X, ✓…) that aren't text on the slide: usually redrawn as icons. One item per slide, with the row's
+    // first cell and the column's header cell as the label of each mark, so the DM can check every icon's place.
+    const marks = [];
+    allO.forEach((o, k) => {
+      if (takenO.has(o) || slideAll.includes(o.t)) return;
+      if (o.loc === "table" && o.b.cell && MARK.test(o.t)) { marks.push({ text: o.t, label: markLabel(origBlocks, o.b), row: o.b.cell[0], col: o.b.cell[1] }); return; }
+      items.push({ cat: "missing", loc: o.loc, orig: { pre: "", mid: o.t, post: "" }, anchor: anchorFor(k, o.loc) });
+    });
+    if (marks.length) items.push({ cat: "marks", loc: "table", count: marks.length, marks });
     // Added: slide text with no pair in the original, unless it is a part (3+ words) of a longer original sentence
     // (one sentence split in two). Short text ("by.", "0000") is always shown: it would match inside almost anything.
     const origAll = allO.map((x) => x.t).join(" \u0000 ");
-    allS.forEach((x) => { if (!takenS.has(x) && !(words(x.t).length >= 3 && origAll.includes(x.t))) items.push({ cat: "added", loc: x.loc, orig: { pre: "", mid: "", post: "" }, slide: { pre: "", mid: "", post: "" }, text: x.t, slideSentence: x.t, slideLoc: x.loc, shape: x.b.shape, cell: x.b.cell || null }); });
+    allS.forEach((x) => { if (!takenS.has(x) && !moved.has(x) && !(words(x.t).length >= 3 && origAll.includes(x.t))) items.push({ cat: "added", loc: x.loc, orig: { pre: "", mid: "", post: "" }, slide: { pre: "", mid: "", post: "" }, text: x.t, slideSentence: x.t, slideLoc: x.loc, shape: x.b.shape, cell: x.b.cell || null }); });
     linkItems(oLinks, sLinks, slideBlocks).forEach((it) => items.push(it));
     return items;
+  }
+
+  const MARK = /^[Xx✓✔✗•●–—-]$/;
+  function markLabel(blocks, b) {
+    const cellText = (r, c) => blocks.filter((x) => x.loc === "table" && x.shape && b.shape && x.shape.id === b.shape.id && x.cell && x.cell[0] === r && x.cell[1] === c).map((x) => norm(x.text)).join(" ").trim();
+    const [r, c] = b.cell, row = c > 0 ? cellText(r, 0) : "", col = r > 0 ? cellText(0, c) : "";
+    return [row, col].filter(Boolean).join(" \u00B7 ") || "Row " + (r + 1) + " \u00B7 column " + (c + 1);
   }
 
   // Links: an original web/email link whose URL is nowhere on the slide is missing; if the same link text points
