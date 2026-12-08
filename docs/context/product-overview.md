@@ -24,8 +24,10 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (3 Dec 2026)
-- Panel **v2.97**:
+## Status (8 Dec 2026)
+- Panel **v2.99**:
+  - "Compare original" is renamed **Content check**; a **Final content check** runs by itself after compiling a Sample Draft or First Draft (and when a compiled file is reopened) and lists the slides that differ from the customer's original; on a compiled file DMs get Content check on every compiled slide (v2.99, 8 Dec 2026, mock-tested);
+  - Revision rounds: every stage has its own slides and versions; new slides map to their numbers (or the panel asks); revision compile adds new slides after the last slide and alternatives last, warns on another slide count, records the final file's slide count after the Drive upload (v2.98, 8 Dec 2026, mock-tested; dashboard stages and Add revision built the same day);
   - customer comments on compile work in decks whose slide ids are at PowerPoint's limit (the real cause of #354830; v2.97, confirmed by Danny in PowerPoint for Windows on 7 Dec 2026);
   - customer comments on compile: the slide file's own id now matches the id its comments name (guess for PowerPoint for Windows refusing it with InvalidArgument), plus a logged one-time probe when Windows still refuses (v2.96, pilot order #354830, mock-tested);
   - compile goes on when PowerPoint refuses a slide with customer comments (that slide goes in without them, the Done screen names it); a stopped compile says why under Try again; every compile or Drive upload error is logged in `compile_errors` (v2.95, pilot order #354830, mock-tested);

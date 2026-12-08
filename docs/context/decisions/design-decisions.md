@@ -15,8 +15,67 @@
 - The stage follows the Inner Platform: the follow-up of a Sample Draft is the First Draft (3 Dec 2026).
 - Feedback is per slide (a treatment), not a stage (3 Dec 2026).
 - Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version. A designer may replace their own sent slide with another slide; it becomes the next version of that position. A designer's sent slide that is no longer in the file frees its position. Other designers' positions stay locked.
-- One position = one slide across files: the newest send replaces the same designer's older sends and sends from earlier stages; versions continue across files (v2.87). When the DM moves a position to another designer mid-stage, the new assignee's send takes over and the earlier designer's stays as history. Two designers at one position within the current stage are otherwise still "sent twice".
+- One position = one slide across files: the newest send replaces the same designer's older sends and sends from earlier stages; versions continue across files (v2.87). When the DM moves a position to another designer mid-stage, the new assignee's send takes over and the earlier designer's stays as history. Two designers at one position within the current stage are otherwise still "sent twice". **With explicit stages (Revision rounds, below) positions are per stage**; this cross-stage rule stays for orders running under the v2.86 rule.
 - A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
+
+- Order IDs are always written with "#" (#351265), also in titles ("Order #351265") (Uda, 7–8 Dec 2026).
+
+## Revision rounds: explicit stages (Uda, 7–8 Dec 2026; Figma 1719:8845, Review page › section "Revision"; built 8 Dec 2026: dashboard + panel v2.98, mock-tested only)
+Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit stage on the order. This replaces the time-based stage membership of v2.86 for new orders. One logic for every stage: First Draft is not a special case.
+
+**Background**
+- Revisions are done in the same file: the First Draft file keeps being updated round after round. Customers comment per slide on 24Slides' preview platform and rarely send a file back.
+- Customers never ask to delete slides, and they keep every alternative (a bonus). Neither needs a flow.
+
+**Stages**
+- A stage is **done once it's uploaded to Drive**. A done stage is read-only: no new versions, no slide deletion, no Approve / Cancel; the small "Approved by" banner in the side panel is hidden.
+- Revisions keep the order ID (Inner Platform).
+
+**Review page**
+- Stage tag next to the order ID. The chevron and dropdown appear only when the order has an earlier stage; the dropdown lists only stages that exist and marks the one being viewed.
+- One banner slot under the slide strip; at most one shows:
+  1. viewing an earlier stage → purple "This order is in {current stage}." + "Go to {current stage}";
+  2. viewing the current stage, already on Drive → green "{stage} is uploaded successfully." + "Add {next stage}" (opens the Add dialog);
+  3. viewing the current stage, still running → no banner; "Approved by" shows in the side panel per slide.
+- Current revision stage, slide strip: slides carried over from the previous stage are greyscale (saturation 0) at 50% opacity, not clickable, hover "Done in {previous stage}"; slides assigned in this stage and not sent yet are an empty "Not sent yet" slot; before any slide is sent the preview shows the empty-state animation.
+- Earlier stage view: every slide as finished in that stage, read-only.
+
+**Add and edit a revision** (the existing Assign form)
+- "Add {next stage}" in the green banner opens it: title "Add Revision 1", button "Add revision"; Order number and Stage read-only. Available only after the previous stage is on Drive.
+- Revision rows: Designer + "Slides to work" as Feedback 0.25 / 0.5 / 1 / 4 + note; "Add designer" adds a row.
+- "Add additional slide" opens a "New slide" box: Designer + FU / RD / RW + note, with a red × to remove it. New slide numbers start after the deck's last slide; error "New slides start at 11."
+- Editing uses the existing "Adjust slide distribution" button: the dialog opens filled with the current setup. No separate edit button.
+- "Remove Revision 1" shows only after the revision was added and before any slide is sent in it.
+- Double entry with the Inner Platform is accepted for this phase.
+
+**Positions**
+- Positions are per stage: a send holds a position only within its own stage. A slide approved in an earlier stage and assigned again can be sent.
+- Alternatives: once delivered, they become regular slides at their position in the file. **Provisional** (Uda confirms with stakeholders after 11 Dec 2026): keep the new-slide position easy to change.
+- New slides are added after the deck's last slide.
+
+**Add-in**
+- New slides are mapped automatically: slides in the designer's file beyond the base file's slide count map, in order, to that designer's new slots. Ask only when the counts don't match ("Is this slide 12?").
+- Compile: current stage only, always Keep all for revisions: (1) replace the stage's revised slides (slide count unchanged), (2) add the new slides after the last slide, in slot order. `slideshot.compiled` stores each slide's final position; Replace again uses it. Try again resumes from the last completed slide. For revisions the file's slide count must match Slideshot's record, else a warning with Continue anyway. Confirm screen: a "New · 11, 12" row.
+
+**Migration**
+- Orders already running without explicit stages keep the v2.86 rule until they finish.
+
+**Settled with Uda on 8 Dec 2026 (Figma vs brief)**
+- Banner while viewing an earlier stage: **purple** (brief), not green as in Figma.
+- Done-stage banner copy: "{stage} is uploaded successfully." + "Add {next stage}" (the Revision 1 frame's "First Draft … Add revision 2" was a copy mistake).
+- Dialog: Order number filled automatically, not editable (Stage read-only too).
+- New slides: link **"Add additional slide"**, box "New slide" with a red × to remove it and the info line "This deck has 10 slides. New slides should start at 11." (Figma 1732:13173, updated 8 Dec 2026).
+- Order IDs always with "#"; the trash button on a done stage in Figma was a mock mistake; the extra revisions in the stage dropdown only show the look with more stages.
+- **The review page redesign (1721:13086) is built together with this feature.**
+- Version numbers restart per stage ("Version 1" in each stage; the version dropdown lists that stage's versions only).
+- Deck size for an order without a recorded count: highest position + alternatives delivered; the DM can change it in the dialog.
+- Sample Draft → First Draft also goes through "Add First Draft" (rows FU / RD / RW as today).
+- Alternatives sent in a revision go at the very end, after the new slides (as before).
+- Dialog copy from the brief: "Add Revision 1" / "Add revision".
+- Replace file stays possible on the latest done stage until the next stage is added (the recorded slide count follows the new file); then that stage is locked. Drive already keeps one folder per stage.
+- Review page: build only from the designs of 8 Dec 2026; the status tag with × is dropped (Cancel sits in the "Approved by" strip, shown while the stage runs).
+
+**Not in this phase** (see Later ideas in `pending-decisions.md`): deleting slides, picking alternatives, reordering slides, slots from preview-platform comments, Inner Platform integration.
 
 - **Link to Inner Platform** (Uda, 4 Dec 2026; pilot request by a designer): pasted by the DM in Assign order until there is an Inner Platform API; one per order; only shown on the order number in the Distribution table (↗, new tab). Figma 1681:17128.
 
@@ -27,7 +86,8 @@
 ## Notifications
 - Slack direct messages, batched 3 / 5 / 1 min. No images, comment text or customer names.
 
-## Compare with original
+## Content check
+- Feature named Content check (as in the Inner Platform), 8 Dec 2026.
 - Choose the original once per deck; it stays local.
 - Check only when the bar is opened.
 - Exact match, same position, side by side.
@@ -35,6 +95,8 @@
 - Categories + location in the titles.
 - Hyperlinks count (missing / changed).
 - Available before and after sending (all statuses), 2 Dec 2026.
+- Final content check runs automatically after compile, Sample Draft and First Draft only, results in the panel only, never blocks upload (8 Dec 2026).
+- On a compiled file, DMs and Temporary DMs get Content check on every compiled position (8 Dec 2026).
 
 ## Compile
 - **One flow for every stage:** the DM opens the file to compile in and Slideshot replaces only the stage's approved slides: the customer's original for a First Draft, the file sent to the customer last (or sent back) for a revision (v2.88: copy per stage; a non-blocking warning when a revision is compiled in a file Slideshot never compiled or uploaded for the order).
@@ -45,7 +107,7 @@
 - Bar label **Compile slides**; button **Continue to upload** (Uda, 2 Dec 2026).
 - Slide previews (Uda, 2 Dec 2026): every slide of the final file as JPG, in `<order>/<stage>/Preview Slides/`, named `<order>_Slide 01.jpg`, made automatically with Upload to Drive; re-uploading replaces them.
 - Drive file names: up to 180 characters; a leading order number is removed.
-- A slide counts for a stage when it was sent after the stage started: the earlier of when it was first assigned and the last Drive upload of an earlier stage (v2.86). A late upload of an earlier stage never changes which slides belong to the current stage.
+- A slide counts for a stage when it was sent after the stage started: the earlier of when it was first assigned and the last Drive upload of an earlier stage (v2.86). A late upload of an earlier stage never changes which slides belong to the current stage. **Replaced for new orders by explicit stages** (Revision rounds, 7–8 Dec 2026); orders already running keep this rule until they finish.
 - Uploading a Revision that the open file isn't compiled for shows a warning with Compile first / Upload anyway (v2.86).
 - The compile is blocked when the open file has too few slides or a different slide size than the approved slides.
 - DMs don't see the "Order ID has already been used" banner (they open the customer's file to compile). Compare original stays available to DMs (Uda, 2 Dec 2026, v2.79).
@@ -57,7 +119,7 @@
   - customer changes to sample slides go into the First Draft; approved sample slides not reassigned there are always added (row "From the Sample Draft · Slides 1, 3"), no checkbox;
   - Replace again on an Only approved slides file uses the stored positions.
 - Standard flow (3 Dec 2026): every stage is compiled and uploaded through Slideshot before it goes to the customer.
-- No stage picker: compile always uses the current stage (3 Dec 2026).
+- No stage picker: compile always uses the current stage (3 Dec 2026). Still true with explicit stages; revisions always compile as Keep all slides (8 Dec 2026).
 - Customer comments on compile (Uda, 4 Dec 2026; pilot #354513, Danny):
   - customer comments must be in the final file the client receives (the file uploaded to Drive);
   - the final file keeps only the comments of the file the DM compiles in (the customer's file / the file sent last); comments inside the designers' slide files are never carried over;

@@ -10,6 +10,7 @@
 <script src="slide-details.js"></script>
 <script src="config.js"></script>
 <script src="positions.js"></script>
+<script src="stages.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Vampiro+One&display=swap" rel="stylesheet">
@@ -358,6 +359,24 @@
   .cp-title { margin: 0; font: 500 16px/24px var(--font); color: #1B212C; }   /* text-base/Medium, text/title */
   .cp-txt p.cp-strong { font-weight: 500; }
   .cp-txt p.cp-sub { margin-top: 8px; color: #6A7389; }
+  /* Final content check (v2.99, Figma 1757:29838): title + Check again, summary, list card of slides that differ */
+  .fcc-head { display: flex; align-items: center; gap: 4px; width: 100%; }
+  .fcc-head p { flex: 1; min-width: 0; }
+  .cp-step.fcc .fcc-head p { color: #454C63; }   /* text/body, also on the error state */
+  .fcc-again { margin: -2px -4px -2px 0; }
+  .cp-txt p.fcc-sum { margin-top: 4px; color: #6A7389; }   /* text/caption */
+  .cp-txt p.fcc-sum.warn { color: var(--yellow-fg); font-weight: 500; }   /* text/color/warning (add-in) */
+  .cp-step.fcc .cp-act { margin-top: 4px; height: 20px; }
+  .fcc-card { margin-top: 8px; width: 100%; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 6px; overflow: hidden; }
+  .fcc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px; border: 0; background: none; font: 400 14px/20px var(--font); color: #454C63; text-align: left; cursor: pointer; }
+  .fcc-row + .fcc-row { border-top: 1px solid #DDE4EE; }
+  .fcc-row:hover { background: #F7F9FC; }   /* background/neutral/hover */
+  .fcc-row:focus-visible, .fcc-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .fcc-cnt { display: flex; align-items: center; gap: 8px; color: var(--yellow-fg); white-space: nowrap; }
+  .fcc-cnt svg { width: 12px; height: 12px; flex: none; }
+  .fcc-pick { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 14px/20px var(--font); color: #454C63; }
+  .fcc-pick svg { width: 16px; height: 16px; color: #5C6480; }
+  .fcc-pick:hover span { text-decoration: underline; text-underline-position: from-font; }
   .cp-rows { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
   .cp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
   .cp-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6A7389; }
@@ -690,6 +709,14 @@
   .cmp-cell mark sup, .cmp-cell mark sub { font-size: 9px; line-height: 0; }
   .cmp-clue span { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: #454C63; overflow-wrap: anywhere; }   /* text-xs/Regular, text/body */
   .cmp-row mark { overflow-wrap: anywhere; }   /* long URLs wrap inside their cell */
+
+  /* v2.98: a slide after the deck's last slide when the new slides can't be matched by count (not in Figma; Banner Information) */
+  /* New slide in a revision (Figma 1751:29736): under the preview, Banner Information */
+  .new-ask { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; color: #6035C4; font-size: 14px; line-height: 20px; }
+  .new-ask[hidden] { display: none; }
+  .new-ask button { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; cursor: pointer; }
+  .new-ask button:hover { text-decoration: underline; }
+  .new-ask button:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -891,6 +918,7 @@
               <button id="refreshBtn" class="thumb-refresh" hidden aria-label="Refresh preview" title="Refresh preview"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div id="sentOverlay" class="sent-overlay" hidden role="status"><span class="ok-icon"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="sentOverlayText"></span></div>
             </div>
+            <div class="new-ask" id="newAsk" role="status" hidden><span id="newAskText"></span><button type="button" id="newAskBtn">Confirm</button></div>
           </div>
           <div class="pos-pop" id="altPop" hidden role="dialog" aria-labelledby="apTitle">
             <p class="pp-title" id="apTitle">Alternative slide</p>
@@ -936,8 +964,8 @@
         <div class="summary-grid" id="summaryGrid" hidden></div>
       </section>
       <button type="button" class="cbar" id="cbar" aria-expanded="false" hidden><span class="cbar-l">Compile slides</span><span class="cbar-r" id="cbarR" role="status"></span></button>
-      <section class="cmp" id="cmp" hidden aria-label="Compare with original">
-        <div class="cmp-head"><button type="button" class="cmp-toggle" id="cmpToggle"><span class="cmp-title">Compare original</span><span class="cmp-file" id="cmpFileName"></span></button><button type="button" class="cmp-icon" id="cmpIcon"></button></div>
+      <section class="cmp" id="cmp" hidden aria-label="Content check">
+        <div class="cmp-head"><button type="button" class="cmp-toggle" id="cmpToggle"><span class="cmp-title">Content check</span><span class="cmp-file" id="cmpFileName"></span></button><button type="button" class="cmp-icon" id="cmpIcon"></button></div>
         <div class="cmp-progress" id="cmpProgress" role="progressbar" aria-label="Checking the slide" hidden></div>
         <div class="cmp-body" id="cmpBody" hidden></div>
         <input type="file" id="cmpFile" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
@@ -950,7 +978,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "2.97";
+const APP_VERSION = "2.99";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1099,11 +1127,24 @@ async function loadAssignments() {
   const id = orderKey(), keys = [...new Set([id, "order #" + id, (projectName() || "").trim().toLowerCase()])];
   const res = await S.sb.from("slide_assignments").select("*").in("order_key", keys), error = res.error;
   if (error) { S.assignLoaded = false; return; }
-  const data = currentStageRows(res.data || []);
+  const all = res.data || [], data = currentStageRows(all);
   // Slides already sent under this order number, to spot a different deck using the same number
   const names = [...new Set([projectName(), "Order #" + id, "#" + id, id, ...data.map((a) => a.order_name)])];
-  const sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id").in("project", names).limit(1000);
+  let sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage").in("project", names).limit(1000);
+  if (sent.error && /stage/.test(sent.error.message || "")) sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id").in("project", names).limit(1000);
   S.orderShots = sent.error ? [] : sent.data;
+  // Explicit stages (v2.98, Revision rounds; sql/revision-stages.sql): an order with an order_stages row for its current stage
+  // keeps each stage apart: positions and versions of earlier stages don't count here. Orders without one keep the v2.86 rule.
+  const os = await S.sb.from("order_stages").select("*").eq("order_key", id);
+  const recs = os.error ? [] : os.data || [];
+  S.stageModel = window.SlideStages ? SlideStages.model({ shots: S.orderShots, rows: all, stages: recs, fallback: (data.find((a) => a.stage) || {}).stage || "First Draft" }) : null;
+  S.stageName = S.stageModel ? S.stageModel.current : "";
+  S.explicit = !!S.stageName && recs.some((r) => r.stage === S.stageName);
+  S.base = S.explicit ? S.stageModel.baseOf(S.stageName) : null;   // slides in the deck when this stage started (null: first stage)
+  const news = data.filter((a) => a.kind === "new");
+  S.newSlots = news.filter((a) => a.assignee_id === S.user.id).flatMap((a) => a.slides || []).map(Number).sort((a, b) => a - b);
+  S.allNew = news.flatMap((a) => a.slides || []).map(Number).sort((a, b) => a - b);
+  pickLatest(); teamPick();
   // The current stage started when it was first assigned (v2.87: older sends at a position give way to newer ones)
   S.stageStart = data.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
   S.assignLoaded = true;
@@ -1175,9 +1216,8 @@ async function loadReviews() {
   // Mine = sent by this account from this file (including slides sent before per-designer keys existed)
   const { data, error } = await S.sb.from("slide_shots").select("*").eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
   if (error) throw error;
-  S.latest = {};
-  data.forEach((r) => { const cur = S.latest[r.slide_id]; if (!cur || r.version > cur.version) S.latest[r.slide_id] = r; });
-  const ids = Object.values(S.latest).map((r) => r.id);
+  S.myRows = data; pickLatest();
+  const ids = data.map((r) => r.id);   // every stage: the latest of the current stage is picked again when the stage model loads
   S.comments = {};
   if (ids.length) {
     const res = await S.sb.from("shot_comments").select("*").in("shot_id", ids).order("created_at");
@@ -1189,9 +1229,15 @@ async function loadReviews() {
   S.filesLoaded = !sf.error; S.savedFiles = {};
   if (!sf.error) (sf.data || []).forEach((r) => { S.savedFiles[r.slide_id] = r; });
   // Teammates working on the same order, in their own copies of the deck
-  const team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of").eq("project", projectName()).neq("designer_id", S.user.id);
+  let team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage").eq("project", projectName()).neq("designer_id", S.user.id);
+  if (team.error && /stage/.test(team.error.message || "")) team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of").eq("project", projectName()).neq("designer_id", S.user.id);
   S.team = {};
-  if (!team.error) team.data.forEach((r) => { const k = r.file_key + "|" + r.slide_id; if (!S.team[k] || r.version > S.team[k].version) S.team[k] = r; });
+  if (!team.error) S.teamRows = team.data, teamPick();
+}
+// Teammates' latest send per slide, in the current stage (picked again when the stage model loads)
+function teamPick() {
+  S.team = {};
+  (S.teamRows || []).filter(inCur).forEach((r) => { const k = r.file_key + "|" + r.slide_id, c = S.team[k]; if (!c || String(r.created_at) > String(c.created_at)) S.team[k] = r; });
 }
 let reviewsTimer = null, lastReviewLoad = 0;
 // Re-check statuses after slide changes and every 20s, in case a live update was missed.
@@ -1279,6 +1325,10 @@ function render() {
     $("metaLabel").hidden = true;
   } else $("metaLabel").hidden = false;
   $("mySlides").hidden = true;
+  // "Which slide is for slide 12?" (v2.98): this slide is after the deck's last slide and the count didn't match
+  const askFor = cur && cur.askNew && !alt ? (S.newSlots || []).find((t) => !S.slides.some((x) => x.n === t)) : null;
+  $("newAsk").hidden = !askFor;
+  if (askFor) { $("newAskText").textContent = "Is this slide " + askFor + "?"; $("newAskBtn").onclick = () => setPosition(cur.id, askFor); }
   // Alternative: purple tag; the × only before it's sent (after that, later versions stay alternatives of the same slide)
   $("altTag").hidden = !alt;
   if (alt) { $("altTagText").textContent = "Alternative of slide " + alt; $("altX").hidden = !!S.latest[cur.id]; }
@@ -1362,7 +1412,9 @@ function render() {
   // Compare with original: on my slides; switching slides collapses the bar (the original stays connected)
   // Before and after sending (v2.83): not sent, preparing the next version, and sent (Waiting for review, Change needed, Approved),
   // so designers can re-check before a new version. Moved slides compare with the original at their order position (cur.n)
-  const cmpShow = !!cur && (mine || !!alt) && !idClash && (v.mode === "notsent" || v.mode === "update" || v.mode === "locked");   // DMs too (Uda, 2026-12-02, v2.79)
+  // v2.99: on a file compiled for Sample Draft / First Draft, DMs and active temporary DMs get it on every compiled position
+  const cmpShow = !!cur && !idClash && (((mine || !!alt) && (v.mode === "notsent" || v.mode === "update" || v.mode === "locked"))   // DMs too (Uda, 2026-12-02, v2.79)
+    || !!(S.isDM && compiledAt(cur.id)));
   if (CMP.open && cur && CMP.slideId !== cur.id) cmpCollapse();
   renderCmp(cmpShow);
   renderFile();
@@ -1494,8 +1546,16 @@ async function refreshDeck() {
 
 // ---- working file: map local slides to the order positions the DM assigned me
 // Every send of this order we know of: the order's rows (any file, any designer) plus this file's latest rows
+// A sent row of the order's current stage (always true on orders without explicit stages)
+function inCur(r) { return !S.explicit || !S.stageModel || S.stageModel.stageOf(r) === S.stageName; }
+// My latest send per slide of this file, in the current stage (versions restart per stage, v2.98)
+function pickLatest() {
+  const by = {};
+  (S.myRows || []).filter(inCur).forEach((r) => { const c = by[r.slide_id]; if (!c || (S.explicit ? String(r.created_at) > String(c.created_at) : r.version > c.version)) by[r.slide_id] = r; });
+  S.latest = by;
+}
 function orderRows() {
-  const by = {}; (S.orderShots || []).forEach((r) => { by[r.id || (r.file_key + "|" + r.slide_id + "|" + r.version)] = r; });
+  const by = {}; (S.orderShots || []).filter(inCur).forEach((r) => { by[r.id || (r.file_key + "|" + r.slide_id + "|" + r.version)] = r; });
   Object.values(S.latest || {}).forEach((r) => { by[r.id || (r.file_key + "|" + r.slide_id + "|" + r.version)] = r; });
   return Object.values(by);
 }
@@ -1597,6 +1657,18 @@ function mapPositions() {
   S.slides.forEach((x) => { const m = pick(x); if (m && (!held[m] || held[m] === x.id) && !(used.has(m) && held[m] !== x.id)) { x.n = m; used.add(m); } });
   // 2) sent slides stay where they were sent
   S.slides.forEach((x) => { if (x.n == null && x.sentAt) { x.n = x.sentAt; used.add(x.n); } });
+  // 2b) New slides in a revision (v2.98): the slides after the deck's last slide are the new ones. Same count as my new slots
+  // (or as every new slot of the stage, when the file has the others' too): in order. Otherwise ask (askNew).
+  S.slides.forEach((x) => { x.askNew = false; });
+  if (!working && S.base && (S.allNew || []).length) {
+    const lim = (S.firstNum || 1) - 1 + S.base, extras = S.slides.filter((x) => x.local > lim).sort((a, b) => a.local - b.local);
+    const target = extras.length === S.newSlots.length ? S.newSlots : extras.length === S.allNew.length ? S.allNew : null;
+    extras.forEach((x, i) => {
+      if (x.n != null) return;
+      const t = target && target[i];
+      if (t && !used.has(t)) { x.n = t; used.add(t); } else { x.n = 0; x.askNew = !target; }
+    });
+  }
   if (working && slots.length) {
     // 3a) working file: the rest fill my assigned positions in order
     const free = slots.filter((n) => !used.has(n));
@@ -1705,9 +1777,11 @@ async function cmpChoose(file) {
     CMP.fmtOld = false; CMP.linkOld = false;
     cmpPut(CMP.key, Object.assign({ savedAt: Date.now(), slides: CMP.slides, first: CMP.first, v: 3 }, CMP.meta));
     CMP.reading = null;
+    if (FCC.pick) { FCC.pick = false; CMP.open = false; CMP.state = "idle"; fccRun(true); return; }
     await cmpCheck();
   } catch (e) {
     CMP.reading = null;
+    if (FCC.pick) { FCC.pick = false; CMP.open = false; CMP.state = "idle"; FCC.state = "error"; FCC.err = e.code === "password" || e.code === "encrypted" ? "This file is password-protected. Choose a copy without a password." : "Couldn't read this file."; fccPaint(); return; }
     if (e.code === "password" || e.code === "encrypted") cmpFail("This file is password-protected. Choose a copy without a password.", "pick");
     else if (e.code === "not-zip" || e.code === "not-pptx") cmpFail("Choose a .pptx file", "pick");
     else cmpFail("Couldn't read this file.", "pick");
@@ -1720,7 +1794,8 @@ async function cmpCheck() {
   CMP.open = true; CMP.state = "checking"; CMP.slideId = cur.id; renderCmp();
   const started = Date.now();
   try {
-    const base = cur.alt || cur.n || cur.local;
+    const cp = S.isDM ? compiledAt(cur.id) : null;   // a compiled slide: its order position from slideshot.compiled (v2.99)
+    const base = cp ? cp.n : cur.alt || cur.n || cur.local;
     const first = CMP.first || 1, last = first + CMP.slides.length - 1;   // the original's own numbering ("Number slides from")
     if (!base || base < first || base > last) { await cmpWait(started); cmpFail("The original has slide" + (first === last ? " " + first : "s " + first + "\u2013" + last) + ", so there's no slide " + base + " to compare.", null); return; }
     const E = await loadEngine();
@@ -1730,7 +1805,7 @@ async function cmpCheck() {
     const items = E.compare(CMP.slides[base - first], mine.slides[0] ? (E.withLinks ? E.withLinks(mine.slides[0]) : mine.slides[0].blocks) : [], { threshold: 0.5 });
     await cmpWait(started);
     if (CMP.slideId !== cur.id) return;   // the designer moved on meanwhile
-    CMP.items = items; CMP.base = base; CMP.local = cur.alt ? null : cur.local; CMP.state = "result";
+    CMP.items = items; CMP.base = base; CMP.local = (cp ? cp.alt : cur.alt) ? null : cur.local; CMP.state = "result";
   } catch (e) { CMP.state = "error"; CMP.err = "Couldn't check this slide."; CMP.retry = "check"; }
   renderCmp();
 }
@@ -2110,7 +2185,9 @@ async function markReady() {
     S.updating[cur.id] = false; S.justSent[cur.id] = Date.now(); say($("msg"), "");
     setTimeout(render, 2700);
   } catch (e) {
-    say($("msg"), what.charAt(0).toUpperCase() + what.slice(1) + " wasn't sent: " + (e.message || e) + ". Check your connection and try again.", "err");
+    const done = String((e && e.message) || e).match(/SLIDESHOT_STAGE_DONE:\s*(.+?) of order/);   // sql/revision-stages.sql
+    if (done) say($("msg"), done[1] + " is already on Google Drive, so " + what + " can't be sent to it. Ask your DM to add the next stage.", "err");
+    else say($("msg"), what.charAt(0).toUpperCase() + what.slice(1) + " wasn't sent: " + (e.message || e) + ". Check your connection and try again.", "err");
   } finally {
     S.busy = false; if (S.sending === cur.id) S.sending = null;
     try { await loadReviews(); } catch (e) {}
@@ -2503,7 +2580,8 @@ function cpShow(steps, problems, btn, btn2) {
   steps.forEach((st, i) => {
     if (st.node) { box.append(st.node); return; }
     const last = i === steps.length - 1 || !!steps[i + 1].node, row = document.createElement("div");
-    row.className = "cp-step" + (st.kind ? " " + st.kind : "") + (last ? "" : " has-line");
+    row.className = "cp-step" + (st.kind ? " " + st.kind : "") + (last ? "" : " has-line") + (st.fcc ? " fcc" : "");
+    if (st.fcc) row.id = "fccStep";
     const rail = document.createElement("div"); rail.className = "cp-rail";
     const ico = document.createElement("span"); ico.className = "cp-ico"; ico.innerHTML = CP_SVG[st.icon];
     if (st.spin) ico.firstChild.classList.add("cp-spin");
@@ -2535,6 +2613,7 @@ function cpShow(steps, problems, btn, btn2) {
   const b2 = $("cpBtn2"); b2.hidden = !btn2;
   if (btn2) { b2.textContent = btn2.label; b2.onclick = btn2.fn; }
   const rs = $("cpReason"), why = (btn && btn.reason) || ""; rs.textContent = why; rs.hidden = !why;
+  if (steps.some((st) => st.fcc)) fccPaint();
 }
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 function cpCount(items) {
@@ -2652,11 +2731,12 @@ const fmtWhen = (at) => { try { return new Date(at).toLocaleString("en-GB", { da
 const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); return f(z.cx) + " × " + f(z.cy) + " in"; };
 // What the current stage needs: its assigned positions, the latest sent slide for each, its alternatives, and what blocks compiling
 async function stagePlan(order) {
-  const [sh, fi, as, dl] = await Promise.all([
-    S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project").ilike("project", "%" + order + "%").limit(3000),
-    S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
+  const [sh, fi, as, dl, os] = await Promise.all([
+    S.sb.from("slide_shots").select("*").ilike("project", "%" + order + "%").limit(3000),
+    S.sb.from("slide_files").select("*").eq("order_key", order),
     S.sb.from("slide_assignments").select("*").ilike("order_key", "%" + order + "%"),
-    S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order)]);
+    S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order),
+    S.sb.from("order_stages").select("*").eq("order_key", order)]);
   if (sh.error) throw sh.error;
   if (as.error) throw as.error;
   const rows = currentStageRows((as.data || []).filter((a) => orderId(a.order_key) === order));
@@ -2670,27 +2750,38 @@ async function stagePlan(order) {
   const earlier = !!upTo || ordRows.some((a) => a.stage && stageIndex(a.stage) >= 0 && stageIndex(a.stage) < si);
   const assigned = rows.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
   const since = !earlier ? "" : [assigned, upTo].filter(Boolean).sort()[0] || "";
-  const fresh = (r) => !since || String(r.created_at) > since;
+  // Explicit stages (v2.98): a slide counts for the stage it was sent in (slide_shots.stage, else the stage model's time
+  // rule); versions restart per stage, so the latest send of a slide is the newest one, not the highest version
+  const recs = os && !os.error ? os.data || [] : [], explicit = recs.some((r) => r.stage === stage);
+  const delivered = {}; ((dl && !dl.error && dl.data) || []).forEach((d) => { if (!delivered[d.stage]) delivered[d.stage] = d.uploaded_at; });
+  const orderShots = (sh.data || []).filter((r) => orderId(r.project) === order);
+  const model = explicit && window.SlideStages ? SlideStages.model({ shots: orderShots, rows: ordRows, stages: recs, delivered, fallback: stage }) : null;
+  const fresh = model ? (r) => model.stageOf(r) === stage : (r) => !since || String(r.created_at) > since;
+  const newer = (r, c) => (model ? String(r.created_at) > String(c.created_at) : r.version > c.version);
   const latest = {}, first = {};
-  (sh.data || []).filter((r) => orderId(r.project) === order).forEach((r) => { const k = r.file_key + "|" + r.slide_id;
-    if (!latest[k] || r.version > latest[k].version) latest[k] = r;
+  orderShots.forEach((r) => { const k = r.file_key + "|" + r.slide_id;
+    if (!latest[k] || newer(r, latest[k])) latest[k] = r;
     if (!first[k] || String(r.created_at) < first[k]) first[k] = String(r.created_at); });
   const files = {}; if (!fi.error) (fi.data || []).forEach((f) => { files[f.file_key + "|" + f.slide_id] = f; });
   let all = Object.entries(latest).map(([k, r]) => Object.assign({ key: k, first: first[k], file: files[k] }, r));
   const owner = {}; rows.forEach((a) => (a.slides || []).forEach((n) => { owner[n] = a; }));
   const replaced = replacedRows(all, assigned, (o, n) => (owner[n] || {}).assignee_id || null); all = all.filter((r) => !replaced.has(r));   // one position = one slide across files (v2.87)
-  const positions = Object.keys(owner).map(Number).sort((a, b) => a - b);
-  const problems = [], items = [];
+  // New slides (kind 'new', v2.98) go after the file's last slide; every other position is replaced in place
+  const newPos = [...new Set(rows.filter((a) => a.kind === "new").flatMap((a) => a.slides || []).map(Number))].sort((a, b) => a - b);
+  const positions = Object.keys(owner).map(Number).filter((n) => !newPos.includes(n)).sort((a, b) => a - b);
+  const problems = [], items = [], news = [];
   const check = (r) => {
     if (r.status !== "approved") problems.push("Slide " + r.label + " (" + r.designer + ") " + (STATUS_TEXT[r.status] || "is " + r.status) + ".");
     else if (!r.file) problems.push("Slide " + r.label + " (" + r.designer + ") isn't saved for compile. Ask them to open it in Slideshot and click Retry.");
-    else if (r.file.version < r.version) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file is v" + r.file.version + ", the approved slide is v" + r.version + ". Ask them to open it in Slideshot and click Retry.");
+    else if (model && r.file.shot_id && r.file.shot_id !== r.id) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file isn't the approved version. Ask them to open it in Slideshot and click Retry.");
+    else if (!model && r.file.version < r.version) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file is v" + r.file.version + ", the approved slide is v" + r.version + ". Ask them to open it in Slideshot and click Retry.");
   };
-  positions.forEach((n) => {
+  positions.concat(newPos).forEach((n) => {
+    const into = newPos.includes(n) ? news : items;
     const a = owner[n], c = all.filter((r) => !r.alternative_of && r.slide_number === n && fresh(r)).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
-    if (!c.length) { problems.push("Slide " + n + " (" + a.assignee_name + ") isn't sent yet" + (since ? " for " + stage : "") + "."); items.push({ n, a, r: null }); return; }
+    if (!c.length) { problems.push((into === news ? "New slide " : "Slide ") + n + " (" + a.assignee_name + ") isn't sent yet" + (since || model ? " for " + stage : "") + "."); into.push({ n, a, r: null }); return; }
     if (c.length > 1) problems.push("Slide " + n + " was sent twice (" + c.map((r) => r.designer).join(", ") + "). Delete one on the dashboard.");
-    c[0].label = String(n); items.push({ n, a, r: c[0] }); check(c[0]);
+    c[0].label = String(n); into.push({ n, a, r: c[0] }); check(c[0]);
   });
   // Alternatives of this stage's slides: labels 1a, 1b… in order of first send (as on the dashboard)
   const altAll = all.filter((r) => r.alternative_of).sort((x, y) => x.alternative_of - y.alternative_of || x.first.localeCompare(y.first));
@@ -2710,12 +2801,19 @@ async function stagePlan(order) {
   const ok = (r) => !!r && r.status === "approved";
   // One row per designer, in order of their first slide: "1–4", "5, 12, 5a"
   const lo = (a) => Math.min(...((a.slides || []).length ? a.slides : [1e9]));
-  const people = rows.filter((a) => (a.slides || []).length).sort((x, y) => lo(x) - lo(y)).map((a) =>
-    [a.assignee_name + (a.assignee_team ? "_" + a.assignee_team : ""), [rangesText(a.slides.slice().sort((x, y) => x - y))].concat(alts.filter((r) => r.designer_id === a.assignee_id).map((r) => r.label)).join(", ")]);
+  // New slides get their own row "New · 11, 12" (brief, 8 Dec 2026); a designer's work slides and alternatives stay on theirs
+  const nm = (a) => a.assignee_name + (a.assignee_team ? "_" + a.assignee_team : ""), byName = {};
+  rows.filter((a) => a.kind !== "new" && (a.slides || []).length).sort((x, y) => lo(x) - lo(y)).forEach((a) => {
+    const o = byName[nm(a)] = byName[nm(a)] || { id: a.assignee_id, sl: [] }; o.sl.push(...a.slides.map(Number)); });
+  const people = Object.entries(byName).map(([k, o]) => [k, [rangesText([...new Set(o.sl)].sort((x, y) => x - y))].concat(alts.filter((r) => r.designer_id === o.id).map((r) => r.label)).join(", ")]);
+  alts.filter((r) => !Object.values(byName).some((o) => o.id === r.designer_id)).forEach((r) => people.push([r.designer, r.label]));
   if (sample.length) people.push(["From the Sample Draft", rangesText(sample.map((i) => i.n))]);
+  if (newPos.length) people.push(["New", newPos.join(", ")]);
   const every = positions.concat(sample.map((i) => i.n)).sort((x, y) => x - y);
-  return { order, stage, since, positions, items, alts, sample, people, problems: [...new Set(problems)],
-    approved: items.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + alts.length,
+  // Slides in the deck when a revision started: the open file should have that many (warning, not blocking)
+  const base = model && model.list.findIndex((x) => x.name === stage) > 0 ? model.baseOf(stage) : null;
+  return { order, stage, since, positions, items, news, alts, sample, people, problems: [...new Set(problems)], explicit: !!model, base,
+    approved: items.filter((i) => ok(i.r)).length + news.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + news.length + alts.length,
     maxPos: every.length ? every[every.length - 1] : 0, minPos: every.length ? every[0] : 0 };
 }
 // The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
@@ -2793,7 +2891,7 @@ function cbHead(p) {
 // Positions to replace: this stage's + approved Sample Draft slides that weren't reassigned (First Draft), in slide order
 const cbReps = (p) => p.items.concat(p.sample || []).sort((x, y) => x.n - y.n);
 // Alternatives this file got at its last compile (removed first when compiling again)
-function cbOldAlts(p) { const mk = compiledMark(); return mk && mk.order === p.order && Array.isArray(mk.alts) ? mk.alts.filter((id) => CB.ids.includes(id)).length : 0; }
+function cbOldAlts(p) { const mk = compiledMark(); return mk && mk.order === p.order ? (mk.alts || []).concat(mk.news || []).filter((id) => CB.ids.includes(id)).length : 0; }
 // A file compiled with "Only approved slides" holds only those slides: slots = [{n, id}] tell which slide is which position
 function onlyFile(p) { const mk = compiledMark(); return mk && mk.order === p.order && mk.mode === "only" && Array.isArray(mk.slots) ? mk : null; }
 // Loading line (B1): "Checking the slides…" and "Checking customer comments…" take turns while the checks run (Uda's note)
@@ -2839,8 +2937,9 @@ async function stageCheck() {
   const mk = compiledMark();
   if (mk && mk.order === p.order && mk.stage === p.stage && !CB.again) {
     // C8: compiled before. Replace reads the comments first (stageConfirm), like a first compile.
-    cpShow([cbHead(p), { icon: "done", text: "This file was compiled for " + p.stage + (mk.at ? " on " + fmtWhen(mk.at) : "") + "." }], null,
+    cpShow([cbHead(p), { icon: "done", text: "This file was compiled for " + p.stage + (mk.at ? " on " + fmtWhen(mk.at) : "") + "." }].concat(fccSteps(p)), null,
       { label: "Continue to upload", fn: stageToDrive }, { label: "Replace", fn: () => { CB.again = true; stageConfirm(true); } });
+    fccRun(false);
     return;
   }
   stageConfirm();
@@ -2860,6 +2959,7 @@ function baseWarning(p) {
 const CO_CHECK = '<svg width="7" height="7" viewBox="0 0 7.00008 6.67381" fill="none"><path d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke-linecap="round" stroke="white"/></svg>';
 function coChoiceShown(p) {
   if (onlyFile(p)) return false;
+  if (stageIndex(p.stage) >= 2) return false;   // revisions always keep every slide (brief, 8 Dec 2026)
   const first = S.firstNum || 1, held = new Set(cbReps(p).map((it) => it.n));
   for (let n = first; n < first + CB.ids.length - cbOldAlts(p); n++) if (!held.has(n)) return true;
   return false;
@@ -2868,15 +2968,15 @@ function coChoiceShown(p) {
 // something) the make-up of the file and the slides whose customer comments move to the new slides.
 function coAfterFill(p) {
   const af = $("cpAfter"); af.innerHTML = "";
-  const reps = cbReps(p), cur = p.items.length, smp = (p.sample || []).length, a = p.alts.length;
+  const reps = cbReps(p), cur = p.items.length, smp = (p.sample || []).length, a = p.alts.length, nw = (p.news || []).length;
   const other = Math.max(0, CB.ids.length - reps.length - cbOldAlts(p)), lines = [];
   let total;
   if (CB.mode === "only") {
-    total = reps.length + a;
+    total = reps.length + nw + a;
     if (other) lines.push(["stack", other + (other === 1 ? " other slide is deleted" : " other slides are deleted")]);
   } else {
-    total = reps.length + a + other;
-    const parts = [cur + " approved"]; if (smp) parts.push(smp + " from sample draft"); if (a) parts.push(plural(a, "alternative")); if (other) parts.push(other + " unchanged");
+    total = reps.length + nw + a + other;
+    const parts = [cur + " approved"]; if (smp) parts.push(smp + " from sample draft"); if (nw) parts.push(nw + " new"); if (a) parts.push(plural(a, "alternative")); if (other) parts.push(other + " unchanged");
     if (parts.length > 1) lines.push(["stack", parts.join(" + ")]);
   }
   const ns = cmtPositions(p);
@@ -2899,6 +2999,10 @@ async function stageConfirm(reading) {
   const warns = [], w = baseWarning(p);
   if (w) warns.push(Object.assign({}, w, { xs: true }));
   if (CB.cmt && CB.cmt.err) warns.push({ icon: "triangleWarn", kind: "warn", text: "Couldn't read the customer comments in this file." });
+  // v2.98: a revision starts from the deck of the stage before; with another slide count, new slides land at other numbers
+  const have = ids.length - cbOldAlts(p);
+  if (p.base && have !== p.base) warns.push({ icon: "triangleWarn", kind: "warn", text: "This file has " + plural(have, "slide") + ", but " + p.stage + " starts from a deck of " + plural(p.base, "slide") + ".",
+    subs: [(p.news || []).length ? "New slides are added after this file's last slide, so their numbers may not match." : baseFileHint(p.stage) + "."] });
   if (warns.length && !CB.anyway) {
     warns[warns.length - 1].action = { label: "Continue anyway", fn: () => { CB.anyway = true; confirmScreen(); } };
     cpShow(warns);
@@ -3183,12 +3287,14 @@ async function appendSlide(b64) {
 async function runStage() {
   if (CB.busy || !CB.plan) return;
   CB.busy = true;
-  const p = CB.plan, reps = cbReps(p), alts = p.alts, total = reps.length + alts.length, of = onlyFile(p);
+  // Order (v2.98): replace positions in place, then new slides after the last slide (by number), then alternatives
+  const p = CB.plan, reps = cbReps(p), news = p.news || [], alts = p.alts, total = reps.length + news.length + alts.length, of = onlyFile(p);
+  const R = reps.length, N = R + news.length;
   confirmScreen({ busy: true });   // D1 (v2.92): the Confirm screen stays, locked, with "Compiling"
   const cmt = (CB.cmt && CB.cmt.byId) || {};
   // compile_errors row (v2.95): the slide being worked on, and its customer comments
   const logRow = (i, step, e, extra) => {
-    const at = i == null ? null : i < reps.length ? String(reps[i].n) : String((alts[i - reps.length] || {}).label || ""), b = i != null && i < reps.length && CB.targets ? cmt[CB.targets[i]] : null;
+    const at = i == null ? null : i < R ? String(reps[i].n) : i < N ? "new " + news[i - R].n : String((alts[i - N] || {}).label || ""), b = i != null && i < reps.length && CB.targets ? cmt[CB.targets[i]] : null;
     logError(Object.assign({ kind: "compile", order_key: String(p.order || "").replace(/\D/g, ""), stage: p.stage || null, slide: at || null, step, mode: CB.mode || null,
       had_comments: !!b, comment_kind: cmtKind(b) }, extra || {}), e);
   };
@@ -3197,46 +3303,52 @@ async function runStage() {
     if (!CB.targets) {
       // Compiling again: first take out the alternatives this file got last time
       const mk = compiledMark();
-      if (mk && mk.order === p.order && Array.isArray(mk.alts) && mk.alts.length) {
-        const have = await deckIds(), gone = mk.alts.filter((id) => have.includes(id));
+      const added = mk && mk.order === p.order ? (mk.alts || []).concat(mk.news || []) : [];
+      if (added.length) {
+        const have = await deckIds(), gone = added.filter((id) => have.includes(id));
         CB.step = "alts";
         if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
-        docStore.set("slideshot.compiled", JSON.stringify(Object.assign({}, mk, { alts: [] })));
+        docStore.set("slideshot.compiled", JSON.stringify(Object.assign({}, mk, { alts: [], news: [] })));
       }
       // An "Only approved slides" file: each position's slide comes from the stored slots, not from its place in the file
       CB.step = "targets"; CB.targets = cbTargets(p, await deckIds());
       if (!CB.targets) throw new Error(of ? "this file doesn't have every slide of " + p.stage + " any more. Open the customer's file again to compile" : "this file has fewer slides than " + p.stage + " needs");
-      CB.altIds = []; CB.newIds = []; CB.trimmed = false; CB.cmtLost = []; CB.probed = false;
+      CB.altIds = []; CB.addIds = []; CB.newIds = []; CB.trimmed = false; CB.cmtLost = []; CB.probed = false;
     }
     for (let i = CB.done; i < total; i++) {
-      const r = i < reps.length ? reps[i].r : alts[i - reps.length];
+      const r = i < R ? reps[i].r : i < N ? news[i - R].r : alts[i - N];
       CB.step = "download";
       const b64 = await fileB64(r.file.storage_path, r.label, r.file.version);
       if (i < reps.length) {
         const res = await replaceSlide(CB.targets[i], b64, cmt[CB.targets[i]] || null, (step, e, attempt, result) => logRow(i, step, e, { result: result || "continued", attempt }));
         CB.newIds[i] = res.id;
         if (res.kept === false) CB.cmtLost.push(reps[i].n);
-      } else { CB.step = "append"; CB.altIds.push(await appendSlide(b64)); }
+      } else if (i < N) { CB.step = "append"; CB.addIds.push(await appendSlide(b64)); }
+      else { CB.step = "append"; CB.altIds.push(await appendSlide(b64)); }
       CB.done = i + 1;
     }
     CB.step = "trim";
     if (CB.mode === "only" && !CB.trimmed) {
       // Only approved slides: delete every slide that wasn't just replaced or added
-      const keep = new Set(CB.newIds.concat(CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id));
+      const keep = new Set(CB.newIds.concat(CB.addIds, CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id));
       if (keep.size !== total) throw new Error("not every approved slide is in the file");
       if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
       CB.trimmed = true;
     }
-    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, mode: CB.mode },
+    // altLabels: which alternative is which slide, for order_stages.alt_positions after the Drive upload
+    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode,
+      altLabels: alts.map((r, k) => [r.label, CB.altIds[k]]).filter((x) => x[1]),
+      checks: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).filter((x) => x.id) },
       CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })) } : {})));
     CB.cache = {}; CB.again = false; CB.targets = null; CB.cmt = null;
     const lost = CB.cmtLost || [];
     cpShow([cbHead(p), { icon: "done", text: CB.mode === "only" ? "Completed. This file now has only the approved slides." : "Completed. The slides have been updated with the approved versions." }].concat(
-      lost.length ? [{ icon: "triangleWarn", kind: "warn", text: "Customer comments on " + (lost.length === 1 ? "slide " : "slides ") + listText(lost) + " couldn't be kept.", subs: ["Copy them from the customer's file if they're needed."] }] : []),
-      null, { label: "Continue to upload", fn: stageToDrive });
+      lost.length ? [{ icon: "triangleWarn", kind: "warn", text: "Customer comments on " + (lost.length === 1 ? "slide " : "slides ") + listText(lost) + " couldn't be kept.", subs: ["Copy them from the customer's file if they're needed."] }] : [],
+      fccSteps(p)), null, { label: "Continue to upload", fn: stageToDrive });
+    fccRun(true);
   } catch (e) {
     console.warn("Slideshot compile:", e);
-    const nx = CB.done < reps.length ? "slide " + reps[CB.done].n : CB.done < total ? "alternative " + ((alts[CB.done - reps.length] || {}).label || "") : "deleting the other slides";
+    const nx = CB.done < R ? "slide " + reps[CB.done].n : CB.done < N ? "new slide " + news[CB.done - R].n : CB.done < total ? "alternative " + ((alts[CB.done - N] || {}).label || "") : "deleting the other slides";
     // v2.95 (Uda 7 Dec 2026): say why, one red line under Try again, and log it
     const where = CB.step === "targets" || CB.step === "alts" ? "" : nx.charAt(0).toUpperCase() + nx.slice(1);
     logRow(CB.done < total && CB.step !== "targets" && CB.step !== "alts" ? CB.done : null, CB.step || "unknown", e, { result: "stopped" });
@@ -3248,6 +3360,125 @@ function stageToDrive() {
   const p = CB.plan, saved = deliverySaved() || {}, same = saved.order === p.order;
   docStore.set("slideshot.delivery", JSON.stringify(same && saved.stage === p.stage ? saved : { order: p.order, stage: p.stage, name: same ? saved.name : undefined }));
   enterDelivery(p.order);
+}
+
+/* ---------- Final content check after compile (v2.99, Figma 1757:29779 / 1757:29838 / 1758:29986) ----------
+   Runs by itself after a compile and when a compiled file is opened again (C8); the refresh icon runs it again. Sample Draft
+   and First Draft only, DMs and active temporary DMs. Checks only what this compile put in: the replaced positions (incl.
+   approved Sample Draft slides in a First Draft), and the alternatives (5a against original slide 5), with the Content check
+   engine (compare-original.js). Positions come from slideshot.compiled, since Only approved slides changes the file order.
+   Results stay in the panel (until Check again or a new compile); nothing is saved. Never blocks Continue to upload / Replace. */
+const FCC = { at: null, state: "idle", list: [], total: 0, err: "", token: 0, pick: false };
+const FCC_SVG = {
+  // Icon/regular/Magnifying-glass-plus (as exported from Figma 1757:29910) and Icon/regular/chevrons/chevron-right
+  search: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 1.6)" d="M9.59531 5.19746C9.59531 2.77365 7.62128 0.79961 5.19746 0.79961C2.77365 0.79961 0.79961 2.77365 0.79961 5.19746C0.79961 7.62128 2.77365 9.59531 5.19746 9.59531C7.62128 9.59531 9.59531 7.62128 9.59531 5.19746ZM8.57082 9.14553C7.67125 9.92016 6.49683 10.3949 5.19746 10.3949C2.32387 10.3949 0 8.07106 0 5.19746C0 2.32387 2.32387 0 5.19746 0C8.07106 0 10.3949 2.32387 10.3949 5.19746C10.3949 6.49683 9.92016 7.67125 9.14553 8.57082L12.6688 12.1191C12.8437 12.269 12.8437 12.5189 12.6688 12.6688C12.5189 12.8437 12.269 12.8437 12.1191 12.6688L8.57082 9.14553Z" fill="#5C6480"/></svg>',
+  chev: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M3.72135 9.8501C3.55955 10.0119 3.55955 10.2742 3.72135 10.4359C3.88314 10.5977 4.1454 10.5977 4.3072 10.4359L8.15729 6.58585C8.48084 6.26227 8.48084 5.73773 8.15729 5.41415L4.3072 1.56405C4.1454 1.40226 3.88314 1.40226 3.72135 1.56405C3.55955 1.72585 3.55955 1.98811 3.72135 2.1499L7.57145 6L3.72135 9.8501Z" fill="#5C6480"/></svg>'
+};
+// Compiled slides of this file with their order position: [{n, id, label, alt}]; null when this file isn't compiled for a
+// Sample Draft / First Draft of this order (or the order moved on to another stage). ids = the file's slide ids, in order.
+function compiledSlots(ids) {
+  const mk = compiledMark(); if (!mk || mk.order !== orderKey()) return null;
+  const si = stageIndex(mk.stage); if (si < 0 || si > 1) return null;
+  if (CB.plan && CB.plan.order === mk.order && CB.plan.stage !== mk.stage) return null;
+  const out = [], list = Array.isArray(mk.checks) ? mk.checks : Array.isArray(mk.slots) ? mk.slots : null;
+  if (list) list.forEach((x) => { if (x && x.id) out.push({ n: x.n, id: x.id, label: String(x.n) }); });
+  else if (CB.plan && CB.plan.order === mk.order && ids) {   // compiled before v2.99 (Keep all slides): position N = slide N of the file
+    const first = S.firstNum || 1; cbReps(CB.plan).forEach((it) => { const id = ids[it.n - first]; if (id) out.push({ n: it.n, id, label: String(it.n) }); });
+  }
+  (mk.altLabels || []).forEach(([label, id]) => { const n = parseInt(label, 10); if (id && n) out.push({ n, id, label, alt: true }); });
+  return out.filter((x) => !ids || ids.includes(x.id)).sort((a, b) => a.n - b.n || (a.alt ? 1 : 0) - (b.alt ? 1 : 0) || a.label.localeCompare(b.label));
+}
+function compiledAt(id) { const l = compiledSlots((S.slides || []).map((x) => x.id)); return l ? l.find((x) => x.id === id) || null : null; }
+// The timeline step (empty until fccPaint fills it); none for revisions, or when nothing was compiled in
+function fccSteps(p) {
+  const si = stageIndex(p && p.stage);
+  if (!S.isDM || si < 0 || si > 1) return [];
+  const mk = compiledMark(); if (!mk || FCC.at !== mk.at) FCC.state = "idle";   // another compile: no old results on screen
+  return [{ fcc: true, icon: "loader", text: "Final content check" }];
+}
+async function fccRun(force) {
+  const mk = compiledMark(); if (!mk || !$("fccStep")) return;
+  if (!force && FCC.at === mk.at && FCC.state !== "idle" && FCC.state !== "checking") { fccPaint(); return; }   // results stay until Check again or a new compile
+  const tok = ++FCC.token, started = Date.now(); FCC.at = mk.at; FCC.list = []; FCC.err = ""; FCC.state = "idle"; fccPaint();
+  try {
+    const ids = await deckIds(), t = compiledSlots(ids) || [];
+    FCC.total = t.length;
+    if (!t.length) { FCC.state = "empty"; fccPaint(); return; }
+    FCC.state = "checking"; fccPaint();
+    await cmpInit();
+    if (tok !== FCC.token) return;
+    if (!CMP.slides) { FCC.state = "none"; fccPaint(); return; }
+    const E = await loadEngine(), first = CMP.first || 1, last = first + CMP.slides.length - 1, list = [];
+    for (const x of t) {
+      let n;
+      if (x.n < first || x.n > last) n = -1;   // the original has no slide there
+      else {
+        let b64 = "";
+        await PowerPoint.run(async (ctx) => { const r = ctx.presentation.slides.getItem(x.id).exportAsBase64(); await ctx.sync(); b64 = r.value; });
+        const mine = await E.readDeck(b64ToBlob(b64, "application/zip"));
+        const items = cmpVisible(E.compare(CMP.slides[x.n - first], mine.slides[0] ? (E.withLinks ? E.withLinks(mine.slides[0]) : mine.slides[0].blocks) : [], { threshold: 0.5 }));
+        n = items.filter((it) => it.cat !== "added").length;   // as in the bar: added text isn't a difference
+      }
+      if (tok !== FCC.token) return;
+      if (n) list.push(Object.assign({ count: n }, x));
+    }
+    await cmpWait(started);
+    if (tok !== FCC.token) return;
+    FCC.list = list; FCC.state = list.length ? "diff" : "ok";
+  } catch (e) {
+    console.warn("Slideshot final content check:", e);
+    if (tok !== FCC.token) return;
+    FCC.state = "error";
+  }
+  fccPaint();
+}
+function fccPaint() {
+  const row = $("fccStep"); if (!row) return;
+  const st = FCC.state, n = FCC.total;
+  if (st === "empty") { const prev = row.previousElementSibling; row.remove(); if (prev && prev.classList.contains("has-line")) { prev.classList.remove("has-line"); const l = prev.querySelector(".cp-line"); if (l) l.remove(); } return; }
+  row.classList.toggle("err", st === "error");
+  const ico = row.querySelector(".cp-ico");
+  ico.innerHTML = st === "ok" ? CP_SVG.done : st === "error" ? CP_SVG.triangle : st === "checking" || st === "idle" ? CP_SVG.loader : FCC_SVG.search;
+  if (st === "checking" || st === "idle") ico.firstChild.classList.add("cp-spin");
+  const txt = row.querySelector(".cp-txt"); txt.innerHTML = "";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const head = el("div", "fcc-head"); head.append(el("p", "cp-strong", "Final content check"));
+  if (st === "diff" || st === "ok") {
+    const b = el("button", "cmp-ib fcc-again end"); b.type = "button"; b.innerHTML = FMT_SVG.rotate + '<span class="cmp-tip">Check again</span>';
+    b.setAttribute("aria-label", "Check again"); b.onclick = () => fccRun(true); head.append(b);
+  }
+  txt.append(head);
+  if (st === "checking") txt.append(el("p", "fcc-sum", "Comparing " + plural(n, "compiled slide") + " with the customer’s original…"));
+  else if (st === "ok") txt.append(el("p", "fcc-sum", "All slides match the original"));
+  else if (st === "none") {
+    txt.append(el("p", "fcc-sum", "Choose the customer’s original file to check the " + plural(n, "compiled slide") + "."));
+    const b = el("button", "fcc-pick"); b.type = "button"; b.innerHTML = CMP_ICON.plus16; b.append(el("span", null, "Choose original"));
+    b.onclick = () => { FCC.pick = true; $("cmpFile").click(); }; txt.append(b);
+  } else if (st === "error") {
+    txt.append(el("p", "fcc-sum", FCC.err || "Couldn't check the slides."));
+    const b = el("button", "cp-act", "Try again"); b.type = "button"; b.onclick = () => fccRun(true); txt.append(b);
+  } else if (st === "diff") {
+    const k = FCC.list.length;
+    txt.append(el("p", "fcc-sum warn", k === 1 ? "1 slide differs from the original" : k + " slides differ from the original"));
+    const card = el("div", "fcc-card");
+    FCC.list.forEach((x) => {
+      const r = el("button", "fcc-row"); r.type = "button";
+      const c = el("span", "fcc-cnt", x.count < 0 ? "Not in the original" : plural(x.count, "difference")); c.insertAdjacentHTML("beforeend", FCC_SVG.chev);
+      r.append(el("span", null, "Slide " + x.label), c);
+      r.setAttribute("aria-label", "Slide " + x.label + ", " + c.textContent + ". Open its content check");
+      r.onclick = () => fccOpen(x); card.append(r);
+    });
+    txt.append(card);
+  }
+}
+// A row: select that slide in PowerPoint, go back to the slide view and open its Content check bar
+async function fccOpen(x) {
+  if (CB.busy || DV.busy) return;
+  try { await selectSlide(x.id); } catch (e) {}
+  $("compileView").hidden = true; $("appView").hidden = false;
+  await refreshDeck(); renderCbar(); cbarLoad();
+  const cur = currentSlide();
+  if (cur && cur.id === x.id) { window.scrollTo(0, 0); cmpCheck(); }
 }
 
 /* ---------- Final file on Google Drive (phase 3) ----------
@@ -3521,6 +3752,7 @@ async function uploadFinal() {
     step = "upload"; const up = await drivePut(st.uploadUrl, blob, (f) => dvBar(verb + mb, f));
     step = "finish"; const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
     DV.size = blob.size;
+    recordStageDeck(DV.order, stage, mk);   // v2.98, fire and forget
     docStore.set("slideshot.delivery", JSON.stringify({ order: DV.order, stage, name, link: fin.link, fileId: up.id }));
     DV.list = DV.list.filter((d) => d.stage !== stage).concat([{ stage, name, link: fin.link }]);
     const opt = [...$("dvStage").options].find((o) => o.value === stage); if (opt) opt.textContent = stage + " · uploaded";
@@ -3538,6 +3770,19 @@ async function uploadFinal() {
   }
 }
 
+// v2.98: after a stage's file is on Drive, order_stages keeps how many slides it has (the next stage's deck) and where its
+// alternatives sit (they become regular slides of the next stage). Only for explicit orders (a row for this stage exists).
+async function recordStageDeck(order, stage, mk) {
+  try {
+    const key = String(order || "").replace(/\D/g, ""), ids = await deckIds(), first = S.firstNum || 1;
+    const alt = {};
+    if (mk && mk.order === order && mk.stage === stage) (mk.altLabels || []).forEach(([label, id]) => { const i = ids.indexOf(id); if (i >= 0) alt[label] = first + i; });
+    const { data, error } = await S.sb.from("order_stages").update({ final_count: ids.length, alt_positions: Object.keys(alt).length ? alt : null })
+      .eq("order_key", key).eq("stage", stage).select("stage");
+    if (error) throw error;
+    if (!(data || []).length) console.info("Slideshot: no order_stages row for", stage, "(order without explicit stages)");
+  } catch (e) { console.warn("Slideshot stage deck:", e); logError({ kind: "drive", order_key: String(order || "").replace(/\D/g, ""), stage, step: "stage_deck", result: "continued" }, e); }
+}
 // The Drive upload's reason (v2.95): the message, or for an Office error what was being done + its code
 const DV_STEP_TEXT = { read: "PowerPoint couldn't read the file", fonts: "couldn't add the embedded fonts", start: "Drive didn't start the upload", upload: "the upload stopped", finish: "Drive didn't finish the upload",
   pdf: "PowerPoint couldn't make the PDF", previews: "PowerPoint couldn't make the slide pictures", gs: "Drive couldn't make the Google Slides" };
@@ -3710,8 +3955,8 @@ Office.onReady(async (info) => {
   $("teamStep").addEventListener("change", () => setFieldError("teamStep", ""));
   ["email", "password"].forEach((id) => $(id).addEventListener("input", () => setFieldError(id, "")));
   $("markBtn").onclick = markReady;
-  $("cmpToggle").onclick = () => { if (!CMP.meta) { if (!CMP.reading) $("cmpFile").click(); return; } if (CMP.open) cmpCollapse(); else { window.scrollTo(0, 0); cmpCheck(); } };
-  $("cmpIcon").onclick = () => { if (!CMP.meta) $("cmpFile").click(); else cmpRemove(); };
+  $("cmpToggle").onclick = () => { FCC.pick = false; if (!CMP.meta) { if (!CMP.reading) $("cmpFile").click(); return; } if (CMP.open) cmpCollapse(); else { window.scrollTo(0, 0); cmpCheck(); } };
+  $("cmpIcon").onclick = () => { FCC.pick = false; if (!CMP.meta) $("cmpFile").click(); else cmpRemove(); };
   $("cmpFile").onchange = () => cmpChoose($("cmpFile").files[0]);
   window.addEventListener("resize", () => { if (CMP.open) cmpSize(); });
   $("altBtn").onclick = (e) => { e.stopPropagation(); if ($("altPop").hidden) openAltPop(); else if (S.closeAltPop) S.closeAltPop(); };

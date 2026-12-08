@@ -1,6 +1,8 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Internal order switch in later stages (reminder, 8 Dec 2026):** today the switch shows only when an order is first assigned; later stages keep the setting and can't change it. Not needed so far. Revisit if a DM needs to fix a wrong setting (e.g. allow it in Adjust while the order is still in its first stage).
+- **Revision rounds:** confirm with stakeholders (back after 11 Dec) that delivered alternatives become regular slides and new slides go after them.
 - **Compile options (v2.90):** test in real PowerPoint: Only approved slides deletes the other slides; Replace again on that file; First Draft after a Sample Draft adds the unreassigned sample slides. Tested with mock data only.
 - **Compile base file (v2.88):** check the stage-specific copy and the warning when Danny compiles Revision 1 in the right file (the warning may show if that file was compiled with the old starter flow).
 - **Revision compile (v2.86) and one slide per position (v2.87):** retest with Danny (order #354513: the strip shows one card per revised slide; compile Revision 1 in the First Draft file, then upload Revision 1 again).
@@ -18,7 +20,9 @@
 - **Also save as (v2.94, mock-tested):** redeploy `drive-upload` (new `kind: "pdf"` and action `slides`); until then the PDF and Google Slides cards show "the Drive upload function needs an update" (the .pptx and JPGs still work). Then test in real PowerPoint, Mac and Windows: the PDF export (`getFileAsync` PDF), a Google Slides copy, a file over 100 MB. To decide: should Replace file keep the Google Slides link (overwrite the copy instead of a new one)?
 
 ## To build (agreed)
-- **Stage-aware positions:** earlier-stage slides don't lock current-stage positions.
+- **Revision rounds: explicit stages** (Uda, 7–8 Dec 2026; Figma 1719:8845; see `design-decisions.md`). **Built 8 Dec 2026 (dashboard + panel v2.98), mock-tested only; nothing committed yet.** Build order was: data and logic, review page, dialog, add-in. Includes the former "stage-aware positions" item (earlier-stage slides don't lock current-stage positions).
+  - **Migration:** orders already running without explicit stages keep the v2.86 rule until they finish.
+  - **To test in real PowerPoint (Mac and Windows):** a slide approved in First Draft and assigned again in Revision 1 can be sent; new slides beyond the base file map to the designer's new slots, and the "Is this slide 12?" question when the counts don't match; revision compile replaces the revised slides and adds the new ones after the last slide in slot order; the slide-count warning (Continue anyway); Replace again and Try again after a stop use the stored positions; customer comments still move on replaced slides; alternatives delivered in First Draft keep their position in Revision 1.
 - **Working-file detection:**
   - a file with at least as many slides as the highest assigned position is the full deck;
   - make the purple note an explicit yes / no;
@@ -50,4 +54,10 @@
 - Per-designer progress on order cards.
 - Slack notifications v2.
 - Deck compile for split orders: now covered by the new compile flow.
+- **Not in Revision rounds (8 Dec 2026):**
+  - deleting slides in a revision: never seen in practice;
+  - picking alternatives: customers keep all of them;
+  - reordering slides: no case yet;
+  - slots created from the preview platform's comments: needs the platform's data;
+  - Inner Platform integration (stages and assignments from the API): double entry is accepted for now.
 - Partial compile: only the slides approved so far, with a warning naming the slides left out. Not needed yet (3 Dec 2026).

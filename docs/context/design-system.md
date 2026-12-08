@@ -25,16 +25,21 @@ Slideshot file `DHcyMFzra5Wi7o18Uy6fW0`.
 | 312:5223 | Panel states |
 | 314:7804 | Change slide position |
 | 156:8747 | Order card |
-| 541:4724 | Compare with original |
+| 541:4724 | Content check (was Compare with original) |
 | 585:6143 | Categories + location |
 | 667:11057 | Striped progress bar |
-| 672:11543 | Compare bar collapsed after a slide change |
+| 672:11543 | Content check bar collapsed after a slide change |
+| 1757:29779 | Final content check: checking (C8) |
+| 1757:29838 | Final content check: differences (list card) |
+| 1758:29986 | Final content check: all match |
+| 1719:8845 | Review page › section "Revision": stage tag + dropdown, stage banners, carried-over slides, Add / edit revision dialog, New slides box, Remove revision |
 
 ## Copy rules
 - **Product UI copy** is short and calm. No exclamation marks except "All done!".
 - **Counts** use "x of y"; singular and plural are handled.
 - **Ranges** are written short: `1–20`, `5, 12`.
 - **Hide zero lines.**
+- **Order IDs** always with "#": "#351265", "Order #351265" (Uda, 7–8 Dec 2026).
 - **Stage-neutral wording** with `{stage}` (works for First Draft and every revision).
 
 ## Mockup canvases (claude.ai)

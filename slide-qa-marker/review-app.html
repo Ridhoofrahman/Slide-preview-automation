@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="positions.js"></script>
+<script src="stages.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Vampiro+One&display=swap" rel="stylesheet">
@@ -1364,6 +1365,90 @@
   .td-dialog .td-banner { margin: 0; padding: 10px 12px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; color: #6035C4; font-size: 14px; line-height: 20px; }
   .td-dialog .td-banner[hidden] { display: none; }
   .td-dialog .as-err:empty { display: none; }
+
+  /* ---- Revision rounds + review page redesign (Figma 1719:8845, 1721:13086; Uda 8 Dec 2026) */
+  .rv-titlewrap { gap: 10px; }                     /* back · Order #N · stage tag: scale/175 */
+  .rv-right, .rv-tools { gap: 12px; }              /* progress · designers · adjust · zoom · strip: scale/200 */
+  .rv-right .rv-dmenu { left: auto; right: 0; }
+  .rv-stage { position: relative; flex: none; display: flex; }
+  .rv-stage:empty { display: none; }
+  .rv-stbtn { display: flex; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+  .rv-stbtn .chev { width: 12px; height: 12px; margin-left: -3px; color: #5C6480; transition: transform .15s ease; }   /* 4px after the label */
+  .rv-stbtn:hover .bd-stat { border-color: #C2CCDB; }
+  .rv-stbtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .rv-stbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .rv-stmenu { top: 28px; min-width: max-content; }
+  .rv-stmenu .rv-ditem { padding: 8px; }
+  /* Progress icon: 20px, tooltip under it */
+  .rv-progress { width: 20px; height: 20px; display: inline-grid; place-items: center; gap: 0; border-radius: 999px; }
+  .rv-progress svg { width: 20px; height: 20px; display: block; }
+  .rv-progress:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  /* Tooltip (Builder DS Tooltip, position Top: the pointer on top, 20px under the element; Figma 1721:12825) */
+  .rv-ftip { position: fixed; z-index: 90; transform: translateX(-50%); padding: 8px; border-radius: 8px; background: #1B212C; color: #FFFFFF; font-size: 14px; line-height: 20px; white-space: nowrap; pointer-events: none;
+    filter: drop-shadow(0 6px 7px rgba(163,173,194,.12)) drop-shadow(0 10px 16px rgba(163,173,194,.1)); }
+  .rv-ftip::before { content: ""; position: absolute; left: 50%; top: -7px; transform: translateX(-50%); border: 6px solid transparent; border-top: 0; border-bottom: 7px solid #1B212C; }
+  .rv-ftip[hidden] { display: none; }
+  /* Slides carried over from the previous stage: greyscale at 50%, not clickable (Figma 1742:25773) */
+  .review .rv-thumb.carried { cursor: default; }
+  .review .rv-thumb.carried:hover { background: none; }
+  .review .rv-thumb.carried img, .review .rv-thumb.carried .n { filter: grayscale(1); opacity: .5; }
+  .review .rv-thumb.carried:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  /* Stage banner under the strip (Builder DS Banner, style Block): green = success strong (Figma 1729:10571), purple = information */
+  .rv-sbanner { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; font-size: 14px; line-height: 20px; }
+  .rv-sbanner[hidden] { display: none; }
+  /* Full width, right under the strip: cancel the column gap (20) and the work area's side padding (24), as the strip does */
+  .review .rv-work > .rv-sbanner { margin: -20px -24px 0; position: sticky; top: var(--strip-h, 0px); z-index: 5; }   /* sticks with the strip (Uda, 8 Dec 2026) */
+  .review.no-strip .rv-work > .rv-sbanner { margin-top: 0; }
+  .rv-sbanner.ok { background: #C2ECD5; color: #0C7F49; }      /* background/accent/strong/success, text/color/success */
+  .rv-sbanner.info { background: #F0EBFC; color: #6035C4; }    /* background/accent/soft/information, text/color/information */
+  .rv-sbbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; cursor: pointer; }
+  .rv-sbbtn:hover { text-decoration: underline; }
+  .rv-sbbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
+  .rv-sbbtn[hidden] { display: none; }
+  /* Panel title: "Slide 1" + "Version 1" (Figma 1721:13086) */
+  .rv-ptitle { justify-content: space-between; gap: 8px; }
+  .rv-slideno { font-size: 16px; line-height: 24px; font-weight: 500; color: #454C63; white-space: nowrap; }   /* text-base/Medium, text/body */
+  .rv-vtext { font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }                       /* text-s/Regular, text/subtle */
+  .rv-vtext[hidden] { display: none; }
+  .rv-ptitle .rv-vsel select { height: 28px; margin-right: -8px; border-color: transparent; background-color: transparent; box-shadow: none; color: #6A7389; padding: 0 28px 0 8px; }
+  .rv-ptitle .rv-vsel select:hover { border-color: #DDE4EE; background-color: #F7F9FC; }
+  /* Approved by (Figma 1725:9449): a 40px band under the sender band, avatar 24 */
+  .rv-approved { flex: none; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 20px; background: #C2ECD5; color: #0C7F49; font-size: 14px; line-height: 20px; }
+  .rv-approved[hidden] { display: none; }
+  .rv-approved .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .rv-approved .l > span:last-child { display: flex; }
+  .rv-apav.bd-av { width: 24px; height: 24px; margin: 0; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; font-size: 10px; line-height: 22px; }
+  .rv-apbtn { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #0C7F49; cursor: pointer; }
+  .rv-apbtn:hover { text-decoration: underline; }
+  .rv-apbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
+  .rv-apbtn[hidden] { display: none; }
+
+  /* ---- Add / adjust a stage (Revision rounds, Figma 1730:11268, 1732:13173, 1733:14960, 1733:15468; copy from Uda's brief) */
+  .as-adds { display: flex; gap: 20px; }                                   /* Add designer · Add additional slide: scale/400 */
+  .as-adds [hidden] { display: none; }
+  .as-news { display: flex; flex-direction: column; gap: 8px; }
+  .as-news:empty { display: none; }
+  .as-newbox { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #DDE4EE; border-radius: 6px; background: #F7F9FC; }   /* background/accent/soft/neutral, outline/soft/neutral, radii/m */
+  .as-nbhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+  .as-nbtitle { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; }   /* text-s/Medium, text/body */
+  .as-nbright { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .as-nbinfo { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: #6A7389; }   /* text-xs/Regular, text/caption */
+  .as-nbinfo svg { flex: none; width: 16px; height: 16px; }
+  .as-dialog input.as-nbbase { width: 44px; height: 20px; padding: 0 4px; border-radius: 4px; font-size: 12px; line-height: 16px; text-align: center; -moz-appearance: textfield; }
+  .as-dialog input.as-nbbase::-webkit-inner-spin-button, .as-dialog input.as-nbbase::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .as-nbdot { flex: none; display: flex; width: 4px; height: 4px; }
+  .as-nbx { flex: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; cursor: pointer; }
+  .as-nbx svg { width: 16px; height: 16px; }
+  .as-nbx:hover { background: #FFF1F1; }
+  .as-nbx:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; }
+  .as-newbox .as-cols, .as-dialog.fb .as-newbox .as-cols { grid-template-columns: minmax(0, 1fr) 376px minmax(0, 1fr); }   /* FU / RD / RW: three 120px fields */
+  .as-nberr { margin: -4px 0 0; font-size: 14px; line-height: 20px; color: #D62020; }   /* text/color/danger, under the field (Figma 1733:14960) */
+  .as-nberr:empty { display: none; }
+  .as-dialog select:disabled { background-color: #F7F9FC; background-image: none; color: #6A7389; cursor: default; opacity: 1; }   /* Stage, read-only */
+  .as-rmstage { padding: 0; border: 0; background: none; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #D62020; cursor: pointer; }   /* Figma 1733:15468 */
+  .as-rmstage:hover { text-decoration: underline; text-underline-position: from-font; }
+  .as-rmstage:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
+  .as-rmstage[hidden], .as-switch[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -1443,11 +1528,10 @@
   <div id="reviewView" class="review" hidden role="dialog" aria-modal="true" aria-labelledby="rvProject">
     <header class="rv-head">
       <button id="backBtn" class="rv-back" aria-label="Back to slides"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.91793 10.2848C6.73032 10.124 6.73032 9.85595 6.91793 9.69514L12.4925 4.1206C12.6533 3.9598 12.9213 3.9598 13.0821 4.1206C13.2697 4.28141 13.2697 4.54941 13.0821 4.71022L7.82915 9.98995L13.0821 15.2697C13.2697 15.4305 13.2697 15.6985 13.0821 15.8593C12.9213 16.0469 12.6533 16.0469 12.4925 15.8593L6.91793 10.2848Z" fill="currentColor"/></svg></button>
-      <div class="rv-titlewrap"><h2 id="rvProject" class="rv-name"></h2><div class="rv-dsel" id="rvFilter"></div></div>
-      <div class="rv-right"><span class="rv-progress" id="rvProgress"></span>
+      <div class="rv-titlewrap"><h2 id="rvProject" class="rv-name"></h2><div class="rv-stage" id="rvStage"></div></div>
+      <div class="rv-right"><span class="rv-progress" id="rvProgress"></span><div class="rv-dsel" id="rvFilter"></div>
         <div class="rv-cgroup" id="rvCompileGroup" hidden><button id="rvCompile" class="rv-cbtn" type="button">Compile slides</button><button id="rvFinal" class="rv-clink" type="button" aria-label="Copy final link" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.4722 5.47211C12.1944 4.80545 13.1111 4.44434 14.0833 4.44434C16.25 4.44434 18 6.19434 18 8.361C18 9.38878 17.5833 10.3888 16.8611 11.111L14.6667 13.3054C13.9167 14.0277 12.9444 14.4443 11.8889 14.4443C9.75 14.4443 8 12.6943 8 10.5554C8 9.97211 8.11111 9.44434 8.36111 8.94434C8.44444 8.72211 8.72222 8.611 8.94444 8.72211C9.16667 8.80545 9.25 9.08323 9.16667 9.30545C8.97222 9.69434 8.88889 10.111 8.88889 10.5554C8.88889 12.2221 10.25 13.5554 11.8889 13.5554C12.6944 13.5554 13.4722 13.2499 14.0278 12.6666L16.2222 10.4721C16.8056 9.91656 17.1111 9.13878 17.1111 8.361C17.1111 6.69434 15.75 5.33322 14.1111 5.33322C13.3611 5.33322 12.6667 5.611 12.1111 6.08323C11.9167 5.861 11.6944 5.63878 11.4722 5.47211ZM8.11111 6.44434C7.30556 6.44434 6.52778 6.74989 5.97222 7.33323L3.77778 9.52767C3.19444 10.0832 2.88889 10.861 2.88889 11.6388C2.88889 13.3054 4.25 14.6666 5.91667 14.6666C6.63889 14.6666 7.36111 14.3888 7.88889 13.9166C8.08333 14.1388 8.30556 14.361 8.52778 14.5554C7.80556 15.1943 6.88889 15.5554 5.91667 15.5554C3.75 15.5554 2 13.8054 2 11.6666C2 10.611 2.41667 9.63878 3.13889 8.88878L5.33333 6.69434C6.08333 5.97211 7.05556 5.55545 8.11111 5.55545C10.25 5.55545 12 7.30545 12 9.47211C12 10.0277 11.8889 10.5832 11.6389 11.0832C11.5556 11.3054 11.2778 11.3888 11.0556 11.3054C10.8333 11.1943 10.75 10.9166 10.8333 10.6943C11.0278 10.3054 11.1111 9.88878 11.1111 9.47211C11.1111 7.80545 9.75 6.44434 8.11111 6.44434Z" fill="currentColor"/></svg></button></div>
       <div class="rv-tools" role="group" aria-label="View">
-        <label class="rv-vsel" id="versionWrap" hidden><span class="sr">Version</span><select id="versionSelect" aria-label="Version"></select></label>
         <button id="rvAdjust" class="rv-ibtn" type="button" aria-label="Adjust slide distribution" title="Adjust slide distribution"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path transform="translate(2 2.5)" d="M15 8.5C15 7.9375 14.5625 7.5 14 7.5H2C1.4375 7.5 1 7.9375 1 8.5V13C1 13.5625 1.4375 14 2 14H14C14.5625 14 15 13.5625 15 13V8.5ZM14 6.5C15.0938 6.5 16 7.40625 16 8.5V13C16 14.0938 15.0938 15 14 15H2C0.90625 15 0 14.0938 0 13V8.5C0 7.40625 0.90625 6.5 2 6.5H14ZM14 3.25C14.2812 3.25 14.5 3.46875 14.5 3.75C14.5 4.03125 14.2812 4.25 14 4.25H2C1.71875 4.25 1.5 4.03125 1.5 3.75C1.5 3.46875 1.71875 3.25 2 3.25H14ZM12.5 0C12.7812 0 13 0.21875 13 0.5C13 0.78125 12.7812 1 12.5 1H3.5C3.21875 1 3 0.78125 3 0.5C3 0.21875 3.21875 0 3.5 0H12.5Z" fill="currentColor"/></svg></button>
         <div class="rv-zoomwrap">
           <button id="zoomToggle" class="rv-toggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="zoomPop" aria-label="Zoom" title="Zoom"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.85005 2.40002C5.10317 2.40002 5.30005 2.60419 5.30005 2.86669C5.30005 3.12919 5.10317 3.33336 4.85005 3.33336H1.70005V6.60002C1.70005 6.86252 1.50317 7.06669 1.25005 7.06669C0.996924 7.06669 0.800049 6.86252 0.800049 6.60002V2.86669C0.800049 2.60419 0.996924 2.40002 1.25005 2.40002H4.85005ZM0.800049 9.40002C0.800049 9.13752 0.996924 8.93336 1.25005 8.93336C1.50317 8.93336 1.70005 9.13752 1.70005 9.40002V12.6667H4.85005C5.10317 12.6667 5.30005 12.8709 5.30005 13.1334C5.30005 13.3959 5.10317 13.6 4.85005 13.6H1.25005C0.996924 13.6 0.800049 13.3959 0.800049 13.1334V9.40002ZM14.75 2.40002C15.0032 2.40002 15.2 2.60419 15.2 2.86669V6.60002C15.2 6.86252 15.0032 7.06669 14.75 7.06669C14.4969 7.06669 14.3 6.86252 14.3 6.60002V3.33336H11.15C10.8969 3.33336 10.7 3.12919 10.7 2.86669C10.7 2.60419 10.8969 2.40002 11.15 2.40002H14.75ZM14.3 9.40002C14.3 9.13752 14.4969 8.93336 14.75 8.93336C15.0032 8.93336 15.2 9.13752 15.2 9.40002V13.1334C15.2 13.3959 15.0032 13.6 14.75 13.6H11.15C10.8969 13.6 10.7 13.3959 10.7 13.1334C10.7 12.8709 10.8969 12.6667 11.15 12.6667H14.3V9.40002Z" fill="currentColor"/></svg></button>
@@ -1468,6 +1552,7 @@
           <nav class="rv-rail" id="rvRail" aria-label="Slides in this order"></nav>
           <button class="rv-scroll" id="railNext" aria-label="Scroll slides right"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.12427 6L14.7 11.5757C14.9343 11.8101 14.9343 12.1899 14.7 12.4243L9.12427 18" stroke="currentColor" stroke-linecap="round"/></svg></button>
         </div></div>
+        <div class="rv-sbanner" id="rvStageBanner" role="status" hidden><span id="rvStageBannerText"></span><button id="rvStageBannerBtn" class="rv-sbbtn" type="button"></button></div>
         <div class="rv-scrollarea" id="rvScroll">
           <div class="rv-empty" id="rvEmpty" hidden>
             <div class="rv-emptyslide" aria-hidden="true"><div class="s" style="left:14px;top:14px;width:70px;height:10px;border-radius:5px;background:var(--lavender);--x:-60px;--y:-40px;--r:-25deg;animation-delay:0s"></div><div class="s" style="left:14px;top:32px;width:56px;height:6px;border-radius:3px;background:var(--blue);--x:-70px;--y:20px;--r:20deg;animation-delay:.12s"></div><div class="s" style="left:14px;top:44px;width:64px;height:6px;border-radius:3px;background:var(--blue);--x:-50px;--y:55px;--r:-15deg;animation-delay:.22s"></div><div class="s" style="left:14px;top:56px;width:40px;height:6px;border-radius:3px;background:var(--blue);--x:-30px;--y:70px;--r:30deg;animation-delay:.32s"></div><div class="s" style="left:98px;top:14px;width:64px;height:50px;border-radius:6px;background:var(--mint);--x:70px;--y:-45px;--r:18deg;animation-delay:.08s"></div><div class="s" style="left:136px;top:24px;width:16px;height:16px;border-radius:50%;background:var(--peach);--x:80px;--y:-10px;--r:0deg;animation-delay:.42s"></div><div class="s" style="left:14px;top:76px;width:22px;height:12px;border-radius:6px;background:var(--pink);--x:-40px;--y:60px;--r:-30deg;animation-delay:.5s"></div><div class="s" style="left:98px;top:72px;width:64px;height:16px;border-radius:4px;background:var(--butter);--x:60px;--y:60px;--r:22deg;animation-delay:.18s"></div></div>
@@ -1479,13 +1564,15 @@
       </div>
       <aside class="rv-panel">
         <div class="rv-ptitle">
-          <div class="rv-ptitle-l"><span>Order ID</span><b id="rvOrderId"></b></div>
-          <div class="rv-ptitle-r"><span id="rvSlideNo"></span><span id="rvStatus" class="rv-tag"></span></div>
+          <b class="rv-slideno" id="rvSlideNo"></b>
+          <span class="rv-vtext" id="rvVerText"></span>
+          <label class="rv-vsel" id="versionWrap" hidden><span class="sr">Version</span><select id="versionSelect" aria-label="Version"></select></label>
         </div>
         <div class="rv-sender" id="rvFacts">
           <div class="who"><span class="l">Sent by</span><b id="rvBy"></b><span class="team" id="rvTeam"></span></div>
           <div class="when"><span class="l">Sent at</span><span class="t"><span id="rvClock" aria-hidden="true"></span><b id="rvTime"></b></span><span class="d" id="rvDate"></span></div>
         </div>
+        <div class="rv-approved" id="approvedStrip" hidden><span class="l"><span>Approved by</span><span id="approvedBy"></span></span><button id="undoApproved" class="rv-apbtn" type="button">Cancel</button></div>
         <div class="rv-decision" id="decisionBox">
           <div class="rv-dmnote" id="rvNoteBox" hidden><span>Note for DM:</span><p id="rvNote"></p></div>
           <div class="rv-actions" id="decisionBtns">
@@ -1544,16 +1631,18 @@
         <div class="as-field"><span class="as-label" id="asDueLbl">Deadline</span><div id="asDueSlot"></div></div>
         <label class="as-field"><span class="as-label">Stage</span><span class="as-stage"><select id="asStage" required></select><button type="button" class="as-clear" id="asStageClear" aria-label="Clear stage" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.2 3.8 3.8 12.2M3.8 3.8l8.4 8.4" stroke="#5C6480" stroke-width="1.1" stroke-linecap="round"/></svg></button></span></label>
       </div>
-      <p class="as-sec">ASSIGN TO</p>
+      <p class="as-sec" id="asSec">ASSIGN TO</p>
       <div class="as-assign" id="asAssign">
         <div class="as-line as-head" aria-hidden="true"><div class="as-cols"><span>Designer</span><span>Slide to work</span><span>Note for designer</span></div><span class="as-xcol"></span></div>
         <div class="as-rows" id="asRows"></div>
-        <button type="button" class="as-add" id="asAdd"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Add designer</span></button>
+        <div class="as-news" id="asNews"></div>
+        <div class="as-adds"><button type="button" class="as-add" id="asAdd"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Add designer</span></button><button type="button" class="as-add" id="asAddNew" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Add additional slide</span></button></div>
       </div>
     </div>
     <p class="as-err" id="asErr" role="alert"></p>
     <div class="as-actions">
-      <label class="as-switch"><input type="checkbox" id="asInternal"><span class="tr" aria-hidden="true"></span><span>Internal order</span></label>
+      <button type="button" class="as-rmstage" id="asRemoveStage" hidden></button>
+      <label class="as-switch" id="asInternalWrap"><input type="checkbox" id="asInternal"><span class="tr" aria-hidden="true"></span><span>Internal order</span></label>
       <span class="sp"></span>
       <button type="button" class="as-cancel" id="asCancel">Cancel</button><button type="submit" class="as-save" id="asSave">Assign order</button>
     </div>
@@ -1589,11 +1678,13 @@ const cfg = window.SLIDE_REVIEW_CONFIG || {};
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Changes requested" };
 const S = { projectStatus: {}, sb: null, user: null, shots: [], comments: {}, urls: {}, versions: {}, projects: {}, filter: "waiting", project: null, slideKey: null, shotId: null, draft: null, hot: null };
 const $ = (id) => document.getElementById(id);
-const keyOf = (s) => s.file_key + "|" + s.slide_id;
-// The review key a shot is listed under (a replaced slide's versions sit under the slide that replaced it)
-const slideKeyOf = (s) => (S.keyFor && S.keyFor[s.id]) || keyOf(s);
-// Version label inside the position's series (v2.87): v1…vN by created_at, across files
-const verLabel = (s) => "v" + SlidePositions.label(S.versions[slideKeyOf(s)] || [s], s);
+// The review key a shot is listed under: its stage + the slide that holds its position in that stage (stages.js); a
+// replaced slide's versions sit under the slide that replaced it (positions.js)
+const keyOf = (s) => (S.keyFor && S.keyFor[s.id]) || s.file_key + "|" + s.slide_id;
+const slideKeyOf = keyOf;
+// Version label inside the position's series of its stage: Version 1…N by created_at (versions restart per stage, 8 Dec 2026)
+const verNum = (s) => SlidePositions.label(S.versions[slideKeyOf(s)] || [s], s);
+const verLabel = (s) => "Version " + verNum(s);
 // Assigning and adjusting: DMs and a temporary DM (who stands in when the DM is out, Uda 2026-12-01); designers only view
 const canAssign = () => !S.viewer;
 // Deleting (orders, slides, housekeeping): real DMs only
@@ -1626,8 +1717,11 @@ async function loadAll() {
   }
   // Final files on Google Drive (phase 3): the latest upload per order; quietly empty if the table isn't there yet
   const dl = await S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").order("uploaded_at", { ascending: false }).limit(1000);
-  S.deliveries = {};
+  S.deliveries = {}; S.allDeliveries = dl.error ? [] : dl.data || [];
   if (!dl.error) dl.data.forEach((d) => { if (!S.deliveries[d.order_key]) S.deliveries[d.order_key] = d; });
+  // Explicit stages (sql/revision-stages.sql); quietly empty if the table isn't there yet
+  const os = await S.sb.from("order_stages").select("*");
+  S.orderStages = os && !os.error ? os.data || [] : [];
   // Inner Platform links, one per order (sql/order-links.sql); quietly empty if the table isn't there yet
   const ol = await S.sb.from("order_links").select("order_key,link");
   S.orderLinks = {};
@@ -1646,7 +1740,14 @@ async function loadAll() {
   buildIndex();
 }
 // Everything a project needs to be sent: every slide of the deck sent and approved
+// Progress of the order's current stage (8 Dec 2026): approved out of the slides assigned in the stage (stages.js).
+// Orders without a distribution keep the old count: approved out of the slides sent.
 function projectProgress(p) {
+  const m = p && p.model, pr = m && m.current ? m.progress(m.current) : null;
+  if (pr && pr.assigned) {
+    const alts = p.slides.filter((s) => s.alternative_of);
+    return { total: pr.assigned, approvedNums: pr.approved, allApproved: pr.approved >= pr.assigned && alts.every((s) => s.status === "approved") };
+  }
   const byNum = {};
   p.slides.filter((s) => !s.alternative_of).forEach((s) => { const prev = byNum[s.slide_number]; byNum[s.slide_number] = prev && prev !== "approved" ? prev : s.status; });
   const approvedNums = Object.values(byNum).filter((st) => st === "approved").length;
@@ -1675,7 +1776,7 @@ function copyText(text, onDone) {
 // so a Revision 1 compile would have kept 7 undesigned slides). Compile replaces slides in the file that is open.
 const baseFileText = (p) => p && stageNum(orderStage(p)) >= 2 ? "Open the file you sent the customer last (or the one they sent back)" : "Open the customer’s original file";
 const compileHint = (p) => baseFileText(p) + " in PowerPoint, then click Compile slides in Slideshot.";
-const allSlidesApproved = (p) => !!p && p.slides.length > 0 && p.slides.every((s) => s.status === "approved");
+const allSlidesApproved = (p) => !!p && p.slides.length > 0 && projectProgress(p).allApproved && p.slides.every((s) => s.status === "approved");
 // "Compile order": a starter .pptx (assets/compile-starter.pptx with the order number filled in). Opened in PowerPoint,
 // Slideshot reads "Compile Order #N" from its first slide and adds the saved slide files (panel: enterCompile).
 function loadScript(src) { return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => fail(new Error("couldn't load " + src)); document.head.append(t); }); }
@@ -1741,28 +1842,39 @@ async function cleanupOldProjects() {
   const keys = [...new Set(stale.map((r) => (r.project || "").trim().toLowerCase()))];
   await S.sb.from("project_status").delete().in("key", keys);
 }
+// The stage of an order that has none recorded (distributions saved before stages existed): the latest Drive upload,
+// or the next stage once slides were sent after it (the pre-stage rule of orderStage)
+function legacyStage(id, shots) {
+  const d = (S.deliveries || {})[id]; if (!d) return "First Draft";
+  const after = (shots || []).some((x) => (x.created_at || "") > (d.uploaded_at || "~"));
+  return after ? SlideStages.nextStage(d.stage) || d.stage : d.stage;
+}
+const stageOfKey = (k) => String(k || "").slice(0, String(k || "").indexOf("|"));
 function buildIndex() {
-  // One position = one slide across files (panel v2.87, positions.js): a slide superseded at its position (same designer,
-  // or sent before the order's current stage was assigned) joins the slide that holds the position now, so the strip
-  // shows one card with every version, v1…vN by created_at. Stage start = first created_at of the current stage's rows.
-  const starts = {}, owners = {};   // owners: "order|position" -> assignee id in the current stage
-  {
-    const by = {}; Object.values(S.assignments || {}).flat().forEach((a) => { const id = orderId(a.order_name || a.order_key); (by[id] = by[id] || []).push(a); });
-    Object.entries(by).forEach(([id, rows]) => { const cur = currentStageRows(rows); starts[id] = cur.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
-      cur.forEach((a) => (a.slides || []).forEach((n) => { owners[id + "|" + n] = a.assignee_id; })); });
-  }
-  S.stageStarts = starts;
-  const g = SlidePositions.groups(S.shots, (id) => starts[id] || "", (id, n) => owners[id + "|" + n] || null);
-  S.versions = g.groups;
-  S.keyFor = {}; Object.entries(S.versions).forEach(([k, a]) => a.forEach((s) => { S.keyFor[s.id] = k; }));
+  // Explicit stages (Revision rounds, 8 Dec 2026; stages.js): every stage of an order is its own round with its own
+  // positions and versions. S.models[order digits] = the order's stage model; S.versions[key] = one slide in one stage,
+  // its rows newest first (key = "<stage>|<file_key>|<slide_id>"). Inside a stage, one position = one slide across files
+  // (positions.js, v2.87): a slide superseded at its position joins the slide that holds the position now.
+  const rowsBy = {}, shotsBy = {}, recBy = {}, delBy = {};
+  Object.values(S.assignments || {}).flat().forEach((a) => { const id = orderId(a.order_name || a.order_key); (rowsBy[id] = rowsBy[id] || []).push(a); });
+  (S.shots || []).forEach((x) => { const id = orderId(x.project); (shotsBy[id] = shotsBy[id] || []).push(x); });
+  (S.orderStages || []).forEach((r) => { (recBy[r.order_key] = recBy[r.order_key] || []).push(r); });
+  (S.allDeliveries || []).forEach((d) => { const o = delBy[d.order_key] = delBy[d.order_key] || {}; if (!o[d.stage]) o[d.stage] = d.uploaded_at; });
+  S.models = {}; S.versions = {}; S.keyFor = {}; S.labelFor = {};
+  new Set(Object.keys(rowsBy).concat(Object.keys(shotsBy))).forEach((id) => {
+    const m = S.models[id] = SlideStages.model({ shots: shotsBy[id] || [], rows: rowsBy[id] || [], stages: recBy[id] || [], delivered: delBy[id] || {}, fallback: legacyStage(id, shotsBy[id]) });
+    m.list.forEach((st) => m.groupsIn(st.name).forEach((g) => { S.versions[g.key] = g.rows; S.labelFor[g.key] = g.label; g.rows.forEach((r) => { S.keyFor[r.id] = g.key; }); }));
+  });
+  // Projects: one per order (keyed by the file's order name); p.slides = the current stage's slides only
   S.projects = {};
-  Object.values(S.versions).forEach((a) => {
-    const l = a[0];
+  Object.entries(S.versions).forEach(([k, a]) => {
+    const l = a[0], id = orderId(l.project), m = S.models[id];
     const pk = (l.project || "").trim().toLowerCase();
     const p = S.projects[pk] = S.projects[pk] || { key: pk, name: (l.project || "").trim(), slides: [], designers: new Set(), waiting: 0, lastAt: "" };
+    a.forEach((x) => { if (x.created_at > p.lastAt) p.lastAt = x.created_at; });
+    if (!m || stageOfKey(k) !== m.current) return;
     p.slides.push(l); p.designers.add(l.designer);
     if (l.status === "ready" && (!l.team || l.team === S.myTeam)) p.waiting++;
-    if (l.created_at > p.lastAt) p.lastAt = l.created_at;
   });
   // File each distribution under the order it belongs to (matched by order number, whatever the file name spelling)
   {
@@ -1795,6 +1907,15 @@ function buildIndex() {
   });
   // Every designer works in a full copy of the deck, so slide numbers match the original: sort by them
   Object.values(S.projects).forEach((p) => p.slides.sort((a, b) => (a.alternative_of ? 1 : 0) - (b.alternative_of ? 1 : 0) || a.slide_number - b.slide_number || firstSent(a).localeCompare(firstSent(b)) || a.designer.localeCompare(b.designer)));
+  // Stage model per project; the card cover falls back to the deck as the previous stage left it (nothing sent yet)
+  Object.values(S.projects).forEach((p) => {
+    p.id = orderId(p.name || p.key); p.model = S.models[p.id] || null;
+    p.cover = p.slides;
+    if (!p.slides.length && p.model) {
+      const i = p.model.list.findIndex((x) => x.name === p.model.current), prev = p.model.list[i - 1];
+      if (prev) p.cover = [...p.model.deckAfter(prev.name).entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v.group.latest);
+    }
+  });
 }
 async function ensureUrls(shots) {
   const now = Date.now();
@@ -1869,11 +1990,14 @@ function openDeepLink() {
   const s = d.slide && p.slides.find((x) => Number(x.slide_number) === d.slide && !!x.alternative_of === !!d.alt);
   if (s) { S.project = p.key; openReview(keyOf(s)); } else openProject(p);
 }
-function openProject(p) {
+// keepStage: stay on the stage being viewed (stage dropdown, banner); from the board an order opens on its current stage
+function openProject(p, keepStage) {
   S.project = p.key;
-  if (!p.slides.length) { openEmptyOrder(); return; }
+  if (!keepStage) delete S.viewStage[p.key];
+  const list = stageSlides(p, viewStage(p));
+  if (!list.length) { openEmptyOrder(); return; }
   if (designerFilter() !== "all") { pickDesigner(designerFilter()); return; }   // the designer picked last time in this order
-  const first = p.slides.find((x) => x.status === "ready") || p.slides.find((x) => x.status === "changes") || p.slides[0];
+  const first = list.find((x) => x.status === "ready") || list.find((x) => x.status === "changes") || list[0];
   if (first) openReview(keyOf(first));
 }
 function cardMenu(p, anchor) {
@@ -1898,6 +2022,7 @@ const ELLIPSIS_V = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><pat
 // Stage of an order: FIRST DRAFT until a final file is on Drive. After an upload, the order stays on that stage until
 // someone sends slides again; then it is the next stage (Sample Draft → First Draft → Revision 1 → Revision 2…).
 function orderStage(p) {
+  if (p && p.model && p.model.current) return p.model.current;   // explicit stages (stages.js)
   const set = orderMeta((S.assignments || {})[p.key]).stage;   // the DM's stage (Assign order dialog) wins
   if (set) return set;
   const d = finalFile(p);
@@ -1941,8 +2066,8 @@ function orderCard(p) {
   const c = el("article", "bd-card"); c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open " + p.name);
   // Cover + the next two slides (normal slides by number; alternatives come last)
   const fan = el("div", "bd-fan");
-  p.slides.slice(0, 3).forEach((x, i) => { const w = el("span", "sl s" + i); const im = new Image(); im.alt = ""; im.dataset.k = keyOf(x); w.append(im); fan.append(w); });
-  if (!p.slides.length) { c.classList.add("empty"); fan.classList.add("empty"); const n = el("span", "sl s0 nsy"); const im = new Image(); im.alt = ""; im.src = "assets/order-empty.svg"; im.width = 135; im.height = 72; n.append(im); fan.append(n); }   // nothing sent yet
+  (p.cover || p.slides).slice(0, 3).forEach((x, i) => { const w = el("span", "sl s" + i); const im = new Image(); im.alt = ""; im.dataset.k = keyOf(x); w.append(im); fan.append(w); });
+  if (!(p.cover || p.slides).length) { c.classList.add("empty"); fan.classList.add("empty"); const n = el("span", "sl s0 nsy"); const im = new Image(); im.alt = ""; im.src = "assets/order-empty.svg"; im.width = 135; im.height = 72; n.append(im); fan.append(n); }   // nothing sent yet
   c.append(fan);
   const stats = el("div", "bd-stats"), stage = orderStage(p);
   stats.append(stageChip(stage));
@@ -2530,7 +2655,7 @@ function actEvents() {
   shots.forEach((x) => {
     const what = x.alternative_of ? "an alternative of slide " + x.alternative_of : "slide " + x.slide_number;
     ev.push({ t: x.created_at, kind: "sent", shot: x, note: (x.note || "").trim(),
-      parts: [[who(x.designer), 1], [" sent " + (verLabel(x) !== "v1" ? verLabel(x) + " of " : "") + what + " of ", 0], [order(x) + ((x.note || "").trim() ? " with note" : ""), 1]] });
+      parts: [[who(x.designer), 1], [" sent " + (verNum(x) > 1 ? "v" + verNum(x) + " of " : "") + what + " of ", 0], [order(x) + ((x.note || "").trim() ? " with note" : ""), 1]] });
     if (x.reviewed_at && (x.status === "approved" || x.status === "changes"))
       ev.push({ t: x.reviewed_at, kind: x.status, shot: x,
         parts: [[who(x.reviewed_by), 1], [(x.status === "approved" ? " approved slide " : " requested changes on slide ") + slideLabel(x) + " of ", 0], [order(x), 1]] });
@@ -2641,8 +2766,9 @@ function dueField(iso, ph, labelId) {
 }
 // The × shows only when there is more than one designer (Figma: one line by default)
 function updateRemoveButtons() { const rows = [...$("asRows").children]; rows.forEach((r) => r.querySelector(".as-remove").classList.toggle("off", rows.length < 2)); $("asAssign").classList.toggle("single", rows.length < 2); }
-function assignRow(a) {
-  const r = el("div", "as-row as-line"); const cols = el("div", "as-cols");
+// kind "new": a new slide after the deck's last slide (inside a "New slide" box): always Fix-up / Redesign / Redraw, no ×
+function assignRow(a, kind) {
+  const r = el("div", "as-row as-line" + (kind === "new" ? " new" : "")); const cols = el("div", "as-cols"); r.kind = kind || "work";
   const who = designerSelect(a ? a.assignee_id : "", a && a.assignee_name);
   const syncWho = () => { who.classList.toggle("ph", !who.value); who.title = who.value ? who.selectedOptions[0].textContent : ""; };
   const trs = el("div", "as-trs"), t = treatmentsOf(a), vals = {};
@@ -2658,20 +2784,20 @@ function assignRow(a) {
       f.append(tg, inp); trs.append(f);
     });
   };
-  r.setMode(treatsFor($("asStage").value));
+  r.setMode(kind === "new" ? TREATS : treatsFor($("asStage").value));
   const note = document.createElement("input"); note.className = "as-note"; note.placeholder = "Add note..."; note.setAttribute("aria-label", "Note for designer"); note.maxLength = 500; note.value = (a && a.note) || "";
   const x = el("button", "as-remove"); x.type = "button"; x.setAttribute("aria-label", "Remove designer"); x.innerHTML = ICONS.xmark;
   x.onclick = () => { r.remove(); if (!$("asRows").children.length) $("asRows").append(assignRow()); updateRemoveButtons(); };
   r.addEventListener("input", () => { $("asErr").textContent = ""; r.classList.remove("bad"); });
   r.addEventListener("change", () => { $("asErr").textContent = ""; r.classList.remove("bad"); });
   who.addEventListener("change", syncWho); syncWho();
-  cols.append(who, trs, note); r.append(cols, x); return r;
+  cols.append(who, trs, note); r.append(cols); if (kind !== "new") r.append(x); return r;
 }
 // preset (new order only): { assignee_id } fills the first designer row (empty Distribution card)
 // Revision stages switch every row to the feedback weights (dialog 1002 wide, Figma 1221:42000); × clears the stage
 function syncStageMode() {
   const st = $("asStage").value, fb = isFeedbackStage(st);
-  $("asStageClear").hidden = !st; $("asStage").parentElement.classList.toggle("has", !!st);
+  $("asStageClear").hidden = !st || $("asStage").disabled; $("asStage").parentElement.classList.toggle("has", !!st);   // read-only stage: no ×
   const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
 }
 // Link to the order in the Inner Platform (pilot request, 4 Dec 2026): one per order, table order_links (sql/order-links.sql).
@@ -2686,52 +2812,136 @@ function innerLink(v) {
 const orderLinkOf = (name) => (S.orderLinks || {})[orderId(name || "")] || "";
 const LINK_ERR = "Use a link from the Inner Platform (https://\u202624slides.com/\u2026).";
 function setLinkErr(msg) { $("asLinkErr").textContent = msg || ""; $("asLink").classList.toggle("bad-f", !!msg); $("asLink").setAttribute("aria-invalid", msg ? "true" : "false"); }
-function openAssign(key, title, preset) {
+// The dialog's mode (Revision rounds, 8 Dec 2026): "new" = Assign order; "add" = Add {next stage} from the green banner;
+// "adjust" = Adjust slide distribution (the stage shown, filled in). In add and adjust the order and the stage are fixed.
+// base = the deck's slide count when the stage starts ({n, known}); new slides start at n + 1. null on a first stage.
+const AS = { mode: "new", stage: "", name: "", base: null, baseEdited: false };
+const INFO16 = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path transform="translate(1.6 1.6)" d="M6.4 0.8C3.3 0.8 0.8 3.3 0.8 6.4C0.8 9.5 3.3 12 6.4 12C9.5 12 12 9.5 12 6.4C12 3.3 9.5 0.8 6.4 0.8ZM6.4 12.8C2.875 12.8 0 9.925 0 6.4C0 2.875 2.875 0 6.4 0C9.925 0 12.8 2.875 12.8 6.4C12.8 9.925 9.925 12.8 6.4 12.8ZM5.2 8.8H6V6.4H5.2C4.975 6.4 4.8 6.225 4.8 6C4.8 5.775 4.975 5.6 5.2 5.6H6.4C6.625 5.6 6.8 5.775 6.8 6V8.8H7.6C7.825 8.8 8 8.975 8 9.2C8 9.425 7.825 9.6 7.6 9.6H5.2C4.975 9.6 4.8 9.425 4.8 9.2C4.8 8.975 4.975 8.8 5.2 8.8ZM6.4 4.6C6.075 4.6 5.8 4.325 5.8 4C5.8 3.675 6.075 3.4 6.4 3.4C6.725 3.4 7 3.675 7 4C7 4.325 6.725 4.6 6.4 4.6Z" fill="#5C6480"/></svg>';   // Icon/regular/circle-info (Figma 1732:13173)
+const XRED16 = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path transform="translate(2.4 2.4)" d="M11.0471 0.77342L6.26996 5.58906L11.0471 10.4047C11.251 10.5798 11.251 10.8717 11.0471 11.0468C10.8723 11.2511 10.581 11.2511 10.4062 11.0468L5.6 6.26033L0.793758 11.0468C0.618986 11.2511 0.327698 11.2511 0.152926 11.0468C-0.0509753 10.8717 -0.0509753 10.5798 0.152926 10.4047L4.93004 5.58906L0.152926 0.77342C-0.0509753 0.598306 -0.0509753 0.30645 0.152926 0.131335C0.327698 -0.0437785 0.618986 -0.0437785 0.793758 0.131335L5.6 4.91779L10.4062 0.131335C10.581 -0.0437785 10.8723 -0.0437785 11.0471 0.131335C11.251 0.30645 11.251 0.598306 11.0471 0.77342Z" fill="#D62020"/></svg>';   // Icon/regular/xmark, icon/danger text colour (Figma)
+const DOT4 = '<svg viewBox="0 0 4 4" width="4" height="4" fill="none" aria-hidden="true"><path d="M0.5 2C0.5 1.17383 1.17383 0.5 2 0.5C2.82617 0.5 3.5 1.17383 3.5 2C3.5 2.82617 2.82617 3.5 2 3.5C1.17383 3.5 0.5 2.82617 0.5 2Z" fill="#C2CCDB"/></svg>';   // Divider (Icon/Solid/circle)
+// "This deck has 10 slides. New slides should start at 11." When the count is only Slideshot's guess (older orders: no
+// recorded count), the number is a small field the DM can correct (brief, 8 Dec 2026; not in Figma).
+function newInfo(box) {
+  const t = box.querySelector(".as-nbtext"), b = AS.base; t.innerHTML = "";
+  if (b.known) { t.textContent = "This deck has " + b.n + " slide" + (b.n === 1 ? "" : "s") + ". New slides should start at " + (b.n + 1) + "."; return; }
+  const inp = document.createElement("input"); inp.type = "number"; inp.min = "1"; inp.className = "as-nbbase"; inp.value = b.n; inp.setAttribute("aria-label", "Slides in this deck");
+  inp.title = "Slideshot counted " + b.n + " slides. Change it if the deck has more or fewer.";
+  inp.onchange = () => { const v = Math.round(Number(inp.value)); if (v > 0) { AS.base.n = v; AS.baseEdited = true; } [...$("asNews").children].forEach(newInfo); };
+  t.append("This deck has ", inp, " slides. New slides should start at " + (b.n + 1) + ".");
+}
+function newBox(a) {
+  const b = el("div", "as-newbox"), head = el("div", "as-nbhead"), right = el("div", "as-nbright");
+  const info = el("span", "as-nbinfo"); info.innerHTML = INFO16; info.append(el("span", "as-nbtext"));
+  const dot = el("span", "as-nbdot"); dot.innerHTML = DOT4;
+  const x = el("button", "as-nbx"); x.type = "button"; x.setAttribute("aria-label", "Remove this new slide"); x.title = "Remove"; x.innerHTML = XRED16;
+  x.onclick = () => { b.remove(); $("asErr").textContent = ""; $("asAddNew").focus(); };
+  right.append(info, dot, x); head.append(el("span", "as-nbtitle", "New slide"), right);
+  const row = assignRow(a, "new"), err = el("p", "as-nberr"); err.setAttribute("aria-live", "polite");
+  row.addEventListener("input", () => { err.textContent = ""; row.querySelectorAll(".bad-f").forEach((f) => f.classList.remove("bad-f")); });
+  b.append(head, row, err); newInfo(b); return b;
+}
+// An order that already has a distribution (any stage): {internal}; null for a new order
+function orderInternal(id) {
+  if (!id || !/^\d+$/.test(id)) return null;
+  const rows = Object.values(S.assignAll || S.assignments || {}).flat().filter((a) => orderId(a.order_name || a.order_key) === id);
+  return rows.length ? { internal: rows.some((a) => a.internal) } : null;
+}
+function openAddStage(p) { const m = p && p.model; if (!m || !m.canAdd || !canAssign()) return; openAssign(p.key, "Add " + m.next, null, { mode: "add", stage: m.next }); }
+function openAssign(key, title, preset, opt) {
   if (!canAssign()) return;   // designers only look at Distribution
+  opt = opt || {};
+  const p = key ? S.projects[key] : null, m = p && p.model;
+  AS.mode = opt.mode || (key ? "adjust" : "new"); AS.baseEdited = false;
+  AS.stage = opt.stage || (AS.mode === "adjust" && m ? m.current : ""); AS.name = p ? p.name : "";
+  const fixed = AS.mode !== "new" && !!AS.stage;
+  // Deck size: add = the next stage's (from the stage now on Drive); adjust = this stage's; none on an order's first stage
+  AS.base = null;
+  if (m && AS.mode === "add") AS.base = m.nextBase();
+  else if (m && fixed && m.list.findIndex((x) => x.name === AS.stage) > 0) { const st = m.stage(AS.stage), prev = m.list[m.list.indexOf(st) - 1]; AS.base = { n: m.baseOf(AS.stage) || 0, known: Number(st.rec.base_count) > 0 || Number(prev.final) > 0 }; }
   $("asTitle").textContent = title || "Assign order";
-  $("asSave").textContent = key ? "Save" : "Assign order";
-  const rows = key ? (S.assignments || {})[key] || [] : [];
-  const p = key ? S.projects[key] : null, meta = orderMeta(rows);
-  $("asOrder").value = p ? p.name : rows[0] ? rows[0].order_name : "";
+  $("asSave").textContent = AS.mode === "add" ? (isFeedbackStage(AS.stage) ? "Add revision" : "Add " + AS.stage) : key ? "Save" : "Assign order";
+  const rows = AS.mode === "add" ? [] : key ? (S.assignments || {})[key] || [] : [];
+  const meta = orderMeta(key ? (S.assignments || {})[key] || [] : []);
+  $("asOrder").value = p ? "#" + orderId(p.name) : rows[0] ? rows[0].order_name : "";   // Order ID always with "#" (Uda, 8 Dec 2026)
   $("asOrder").readOnly = !!key;
   // The saved link of this order; on a new distribution it follows the typed order number until the DM edits it
   const lk = $("asLink"); lk.value = orderLinkOf($("asOrder").value); lk.dataset.edited = ""; setLinkErr("");
   lk.oninput = () => { lk.dataset.edited = "1"; setLinkErr(""); $("asErr").textContent = ""; };
-  const slot = $("asDueSlot"); slot.innerHTML = ""; slot.append(dueField(meta.deadline));
-  const st = $("asStage"); fillStages(key, meta.stage);
-  st.dataset.picked = ""; $("assignDialog").dataset.origStage = key ? meta.stage || "" : "";
+  const slot = $("asDueSlot"); slot.innerHTML = ""; slot.append(dueField(AS.mode === "add" ? null : meta.deadline));
+  const st = $("asStage"); fillStages(key, fixed ? AS.stage : meta.stage);
+  if (fixed) { if (![...st.options].some((o) => o.value === AS.stage)) st.append(new Option(AS.stage, AS.stage)); st.value = AS.stage; st.classList.remove("ph"); }
+  st.disabled = fixed;   // add / adjust: the stage is read-only (a new stage comes from "Add …" once the last one is on Drive)
+  st.dataset.picked = ""; $("assignDialog").dataset.origStage = AS.mode === "adjust" ? (fixed ? AS.stage : meta.stage || "") : "";
   st.onchange = () => { st.dataset.picked = st.value ? "1" : ""; st.classList.toggle("ph", !st.value); st.classList.remove("bad-f"); $("asErr").textContent = ""; syncStageMode(); };
   $("asStageClear").onclick = () => { st.value = ""; st.onchange(); st.focus(); };
-  $("asInternal").checked = meta.internal;
+  // Internal order is set once, when the order is first assigned (Uda, 8 Dec 2026): every later stage keeps it
+  const syncInternal = (id) => { const ex = orderInternal(id); $("asInternalWrap").hidden = !!ex; $("asInternal").checked = ex ? ex.internal : false; };
+  syncInternal(key ? orderId(p ? p.name : key) : "");
+  $("asSec").textContent = fixed ? "ASSIGNMENT" : "ASSIGN TO";
+  // Remove {stage}: only after it was added and before anything is sent in it (never the order's first stage)
+  const rm = $("asRemoveStage"); rm.hidden = !(AS.mode === "adjust" && fixed && m && m.canRemove(AS.stage) && canManage());
+  rm.textContent = "Remove " + AS.stage; rm.onclick = () => askRemoveStage(p, AS.stage);
+  // New slides: only when the stage starts from an earlier stage's deck
+  $("asAddNew").hidden = !AS.base;
+  $("asAddNew").onclick = () => { const b = newBox(); $("asNews").append(b); b.querySelector("select").focus(); };
   // A new distribution for an order that already exists: its completed stages can't be chosen again
   $("asOrder").classList.remove("bad-f");
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
     if (!lk.dataset.edited) lk.value = orderLinkOf(orderNameFrom($("asOrder").value));
+    if (!key) syncInternal(orderId(orderNameFrom($("asOrder").value)));   // a typed order that already exists keeps its setting
     if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } syncStageMode(); } };
-  const box = $("asRows"); box.innerHTML = "";
-  (rows.length ? rows : [preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
+  const box = $("asRows"); box.innerHTML = ""; $("asNews").innerHTML = "";
+  const work = rows.filter((a) => a.kind !== "new");
+  (work.length ? work : [preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
+  if (AS.base) rows.filter((a) => a.kind === "new").forEach((a) => $("asNews").append(newBox(a)));
   updateRemoveButtons(); syncStageMode();
   $("asErr").textContent = "";
   $("assignDialog").showModal();
   (key ? box.querySelector("select") : $("asOrder")).focus();
 }
+// Remove {stage} (Figma 1733:15468): deletes the stage's distribution and its order_stages row; the earlier stage is current again
+function askRemoveStage(p, stage) {
+  if (!p || !stage) return;
+  const prev = p.model && p.model.list[p.model.list.findIndex((x) => x.name === stage) - 1];
+  pendingDelete = () => removeStage(p, stage); $("delConfirm").className = "danger"; $("delWarn").hidden = true;
+  $("delTitle").textContent = "Remove " + stage + "?";
+  $("delBody").textContent = "Removes the " + stage + " distribution. Nothing was sent in it yet." + (prev ? " The order goes back to " + prev.name + ", as it is on Google Drive." : "");
+  $("delConfirm").textContent = "Remove " + stage;
+  say($("delMsg"), ""); $("delConfirm").disabled = false;
+  $("deleteDialog").showModal(); $("delCancel").focus();
+}
+async function removeStage(p, stage) {
+  $("delConfirm").disabled = true; say($("delMsg"), "Removing…");
+  try {
+    const key = orderId(p.name), keys = [...new Set([key, "order #" + key, p.name.toLowerCase(), p.key].filter(Boolean))];
+    const found = await S.sb.from("slide_assignments").select("id,stage").in("order_key", keys); if (found.error) throw found.error;
+    const ids = (found.data || []).filter((x) => x.stage === stage).map((x) => x.id);
+    if (ids.length) { const del = await S.sb.from("slide_assignments").delete().in("id", ids); if (del.error) throw del.error; }
+    const os = await S.sb.from("order_stages").delete().eq("order_key", key).eq("stage", stage); if (os.error) console.warn("order_stages:", os.error);
+    $("deleteDialog").close(); $("assignDialog").close();
+    delete S.viewStage[p.key];
+    await loadAll(); renderBoard();
+    const q = S.projects[p.key]; if (!$("reviewView").hidden) { if (q) openProject(q); else closeReview(); }
+    toast(stage + " removed");
+  } catch (e) { say($("delMsg"), "Couldn't remove: " + (e.message || e) + ".", "err"); $("delConfirm").disabled = false; }
+}
 // Columns added by sql/assignment-details.sql; left out of the save when that SQL hasn't run yet
-const ASSIGN_EXTRA = ["stage", "internal", "treatments", "note"];
+const ASSIGN_EXTRA = ["stage", "internal", "treatments", "note", "kind"];
 async function saveAssign() {
   const err = (m, row, field) => { $("asErr").textContent = m; if (row) row.classList.add("bad"); if (field) { field.classList.add("bad-f"); field.focus && field.focus(); } };
-  const name = orderNameFrom($("asOrder").value); if (!name) { err("Enter the order number.", null, $("asOrder")); return; }
+  const name = AS.name && $("asOrder").readOnly ? AS.name : orderNameFrom($("asOrder").value); if (!name) { err("Enter the order number.", null, $("asOrder")); return; }
   const key = orderId(name);
   const link = innerLink($("asLink").value);
   if (link === null) { setLinkErr(LINK_ERR); $("asErr").textContent = ""; $("asLink").focus(); return; }
   const dueBox = $("asDueSlot").querySelector(".as-due"), due = dueBox.querySelector(".as-duein").value;
   if (!due) { err("Set the order's deadline.", null, dueBox); dueBox.querySelector(".as-duein").addEventListener("change", () => dueBox.classList.remove("bad-f"), { once: true }); return; }
   const stage = $("asStage").value; if (!stage) { err("Choose the stage of this order.", null, $("asStage")); return; }
-  const internal = $("asInternal").checked, deadline = new Date(due).toISOString();
-  const rows = [], owner = {};
-  for (const r of $("asRows").children) {
-    const id = r.querySelector(".as-who").value, note = r.querySelector(".as-note").value.trim();
+  const ex = orderInternal(key), internal = ex ? ex.internal : $("asInternal").checked, deadline = new Date(due).toISOString();
+  const rows = [], owner = {}, base = AS.base ? AS.base.n : 0;
+  for (const r of [...$("asRows").children, ...$("asNews").querySelectorAll(".as-row")]) {
+    const id = r.querySelector(".as-who").value, note = r.querySelector(".as-note").value.trim(), kind = r.kind || "work";
     const txt = {}; r.querySelectorAll(".as-sl").forEach((i) => { txt[i.dataset.t] = i.value.trim(); });
-    const TR = treatsFor(stage);
+    const TR = kind === "new" ? TREATS : treatsFor(stage);
     if (!id && !note && TR.every(([k]) => !txt[k])) continue;
     if (!id) { err("Choose a designer for every row.", r); return; }
     // Not in profiles: keep the name the select shows (from the existing distribution or the card)
@@ -2742,13 +2952,20 @@ async function saveAssign() {
       tr[k] = [];
       if (!txt[k]) continue;
       const nums = parseSlides(txt[k]); if (!nums) { err("Write slides as numbers or ranges, like 1-5 or 1-3, 7.", r); return; }
+      // New slides go after the deck's last slide (Figma 1733:14960: the field turns red, the message sits under it)
+      if (kind === "new" && base && nums.some((n) => n <= base)) {
+        const f = [...r.querySelectorAll(".as-sl")].find((i) => i.dataset.t === k).closest(".as-tr"), msg = r.parentElement.querySelector(".as-nberr");
+        f.classList.add("bad-f"); msg.textContent = "New slides start at " + (base + 1) + "."; msg.style.paddingLeft = (f.getBoundingClientRect().left - r.getBoundingClientRect().left) + "px";
+        $("asErr").textContent = ""; f.querySelector("input").focus(); return;
+      }
+      if (kind === "work" && base && AS.mode !== "new") { const out = nums.find((n) => n > base); if (out) { err("Slide " + out + " isn't in the deck yet. Add it with Add additional slide.", r); return; } }
       for (const n of nums) { if (mine[n]) { err("Slide " + n + " is in both " + mine[n] + " and " + label + ".", r); return; } mine[n] = label; }
       tr[k] = nums;
     }
     const nums = Object.keys(mine).map(Number).sort((a, b) => a - b);
     if (!nums.length) { err("Add the slides to work for every designer.", r); return; }
-    for (const n of nums) { if (owner[n] && owner[n].id !== id) { err("Slide " + n + " is given to both " + owner[n].name + " and " + prof.name + ".", r); return; } owner[n] = { id, name: prof.name }; }
-    const same = rows.find((x) => x.assignee_id === id);
+    for (const n of nums) { if (owner[n] && owner[n].id !== id) { err("Slide " + n + " is given to both " + owner[n].name + " and " + prof.name + ".", r); return; } if (owner[n] && owner[n].kind !== kind) { err("Slide " + n + " is given to " + prof.name + " twice.", r); return; } owner[n] = { id, name: prof.name, kind }; }
+    const same = rows.find((x) => x.assignee_id === id && x.kind === kind);
     if (same) {
       for (const n of nums) { if (same.slides.includes(n)) { err("Slide " + n + " is given to " + prof.name + " twice.", r); return; } }
       same.slides = same.slides.concat(nums).sort((a, b) => a - b);
@@ -2756,14 +2973,14 @@ async function saveAssign() {
       if (note) same.note = same.note ? same.note + "\n" + note : note;
       continue;
     }
-    rows.push({ order_key: key, order_name: name, assignee_id: id, assignee_name: prof.name || "Designer", assignee_team: prof.team || null, slides: nums, deadline, stage, internal, treatments: tr, note: note || null, created_by: displayName(S.user), created_team: S.myTeam });
+    rows.push({ order_key: key, order_name: name, assignee_id: id, assignee_name: prof.name || "Designer", assignee_team: prof.team || null, slides: nums, deadline, stage, internal, treatments: tr, note: note || null, kind, created_by: displayName(S.user), created_team: S.myTeam });
   }
   if (!rows.length) { err("Add at least one designer and their slides."); return; }
   $("asSave").disabled = true;
   try {
     // Replace only this stage's rows (and, when adjusting, the stage being edited); other stages stay as history
     const keys = [...new Set([key, "order #" + key, name.toLowerCase(), S.project || ""].filter(Boolean))];
-    const orig = $("assignDialog").dataset.origStage || "", editing = $("asOrder").readOnly;
+    const orig = $("assignDialog").dataset.origStage || "", editing = AS.mode === "adjust";
     const found = await S.sb.from("slide_assignments").select("id,stage,created_at").in("order_key", keys); if (found.error) throw found.error;
     const gone = (found.data || []).filter((x) => (x.stage || "") === stage || (editing && (x.stage || "") === orig) || (!x.stage && !(found.data || []).some((y) => y.stage)));
     const ids = gone.map((x) => x.id).filter(Boolean);
@@ -2777,6 +2994,14 @@ async function saveAssign() {
       lite = true; ins = await S.sb.from("slide_assignments").insert(rows.map((x) => { const y = Object.assign({}, x); ASSIGN_EXTRA.forEach((c) => delete y[c]); return y; }));
     }
     if (ins.error) throw ins.error;
+    // The stage itself (sql/revision-stages.sql): makes the order explicit. Add and a new distribution record it; adjust
+    // only writes when the DM corrected the deck size. base_count = slides in the deck when the stage starts.
+    let stageFailed = false;
+    if (AS.mode !== "adjust" || AS.baseEdited) {
+      const rec = { order_key: key, stage }; if (AS.base && AS.mode !== "new") rec.base_count = AS.base.n;
+      const sr = await S.sb.from("order_stages").upsert(rec, { onConflict: "order_key,stage" });
+      if (sr.error) { stageFailed = true; console.warn("order_stages:", sr.error); }
+    }
     // One link per order, kept apart from the per-stage rows; only written when it changed
     let linkFailed = false;
     if (link !== orderLinkOf(name)) {
@@ -2786,8 +3011,11 @@ async function saveAssign() {
     }
     $("assignDialog").close();
     if (linkFailed) toast("Saved without the Inner Platform link: the database needs an update");
+    if (stageFailed) toast("Saved, but the stage wasn't recorded: the database needs an update");
+    if (AS.mode === "add") { const q = S.projects[S.project]; if (q) delete S.viewStage[q.key]; }   // show the new stage
     if (lite) toast("Saved without stage, notes and slide types: the database needs an update");
-    await loadAll(); renderBoard(); if (!$("reviewView").hidden) renderReview();
+    await loadAll(); renderBoard();
+    if (!$("reviewView").hidden) { const q = S.projects[S.project]; if (AS.mode === "add" && q) openProject(q); else renderReview(); }
   } catch (e) { err("Couldn't save: " + e.message); }
   finally { $("asSave").disabled = false; }
 }
@@ -2795,13 +3023,12 @@ async function saveAssign() {
 const firstSent = (s) => { const v = S.versions[slideKeyOf(s)] || [s]; return v[v.length - 1].created_at || ""; };
 function slideLabel(s) {
   if (!s || !s.alternative_of) return s ? String(s.slide_number) : "";
-  const p = S.projects[(s.project || "").trim().toLowerCase()];
-  const same = (p ? p.slides : [s]).filter((x) => x.alternative_of === s.alternative_of).sort((a, b) => firstSent(a).localeCompare(firstSent(b)));
-  return s.alternative_of + String.fromCharCode(97 + Math.min(25, Math.max(0, same.findIndex((x) => keyOf(x) === keyOf(s)))));
+  return (S.labelFor && S.labelFor[keyOf(s)]) || s.alternative_of + "a";   // 1a, 1b… per stage (stages.js)
 }
-function projectSlides() { const p = S.projects[S.project]; return p ? p.slides : []; }
+function projectSlides() { const p = S.projects[S.project]; return p ? stageSlides(p, viewStage(p)) : []; }
 function openReview(slideKey, shotId) {
   if (ACT.open) actSet(false);
+  { const st = stageOfKey(slideKey), p = S.projects[S.project]; if (st && p) S.viewStage[p.key] = st; }   // a slide of an earlier stage opens that stage
   $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true;
   S.slideKey = slideKey; S.shotId = shotId || null; S.draft = null; S.hot = null;
   $("commentBody").value = ""; say($("rvMsg"), "");
@@ -2834,7 +3061,8 @@ function applyView() {
   if (fit) {
     fig.style.width = "";
     const sw = $("rvStripWrap"), strip = VIEW.strip ? sw.offsetHeight : 24;
-    let banners = 0; ["olderBanner", "decidedBanner"].forEach((id) => { const b = $(id); if (!b.hidden) banners += b.offsetHeight + 16; });
+    let banners = 0; { const sb = $("rvStageBanner"); if (!sb.hidden) banners += sb.offsetHeight; }   // stage banner: no gap above it
+    ["olderBanner", "decidedBanner"].forEach((id) => { const b = $(id); if (!b.hidden) banners += b.offsetHeight + 16; });
     const h = work.clientHeight - strip - 20 - banners - 24;
     rv.style.setProperty("--fit-h", Math.max(200, h) + "px");
   } else {
@@ -2863,16 +3091,90 @@ function openEmptyOrder() {
   renderEmptyOrder();
   $("backBtn").focus({ focusVisible: false });
 }
-// Header: always the progress ring; when every slide is approved it is a full green circle (Figma 1488:67293).
-// The Compile slides button group (#rvCompileGroup) is no longer shown: compiling happens in the add-in.
+// ---- Stages on the review page (Revision rounds, Figma 1719:8845). S.viewStage[project key] = the stage being viewed
+// (default: the order's current stage). A stage other than the current one, or one already on Drive, is read-only.
+S.viewStage = {};
+function viewStage(p) { const m = p && p.model; if (!m || !m.list.length) return ""; const v = S.viewStage[p.key]; return v && m.stage(v) ? v : m.current; }
+function stageReadOnly(p) { const m = p && p.model, v = viewStage(p); if (!m || !v) return false; const st = m.stage(v); return v !== m.current || !!(st && st.done); }
+const bySlideOrder = (a, b) => (a.alternative_of ? 1 : 0) - (b.alternative_of ? 1 : 0) || (a.alternative_of || a.slide_number) - (b.alternative_of || b.slide_number) || a.slide_number - b.slide_number || firstSent(a).localeCompare(firstSent(b));
+// Slides sent in a stage: the newest version of each, normal slides by number, then alternatives
+function stageSlides(p, name) { const m = p && p.model; if (!m || !name || name === m.current) return p ? p.slides : []; return m.groupsIn(name).map((g) => g.latest).sort(bySlideOrder); }
+// Who works in the viewed stage: one entry per designer (their work and new-slide rows together)
+function stagePeople(p) {
+  const m = p && p.model, v = viewStage(p), st = m && v ? m.stage(v) : null;
+  const rows = st && st.rows.length ? st.rows : ((S.assignments || {})[p && p.key] || []), by = new Map();
+  rows.forEach((a) => { const x = by.get(a.assignee_id) || { assignee_id: a.assignee_id, assignee_name: a.assignee_name, assignee_team: a.assignee_team, slides: [] }; x.slides = [...new Set(x.slides.concat((a.slides || []).map(Number)))].sort((q, r) => q - r); by.set(a.assignee_id, x); });
+  return [...by.values()];
+}
+// Progress icon (Figma 1672:15043 empty / 1672:15253 all approved): a pie for part of the stage approved (agreed 7 Dec 2026)
+function progressSvg(f) {
+  if (f >= 1) return '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#12A45F"/><path transform="translate(5.25 5.16)" d="M0.750003 5.32154L3.49718 8.26494C3.724 8.50797 4.12042 8.46609 4.29145 8.18103L8.75 0.750113" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  let pie = "";
+  if (f > 0) { const a = 2 * Math.PI * f, x = 10 + 10 * Math.sin(a), y = 10 - 10 * Math.cos(a); pie = '<path d="M10 10V0A10 10 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + x.toFixed(3) + " " + y.toFixed(3) + 'Z" fill="#12A45F"/>'; }
+  return '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#F7F9FC" stroke="#DDE4EE"/>' + pie + "</svg>";
+}
+// Approved out of the slides assigned in the viewed stage (old orders without a distribution: out of the slides sent)
+function stageProgress(p) {
+  const m = p && p.model, v = viewStage(p);
+  if (m && v) { const pr = m.progress(v); if (pr.assigned) return { total: pr.assigned, approved: pr.approved }; }
+  const r = projectProgress(p); return { total: r.total, approved: r.approvedNums };
+}
 function renderHeaderState(proj) {
   $("rvCompileGroup").hidden = true; $("rvProgress").hidden = !proj;
+  $("rvAdjust").hidden = !!proj && stageReadOnly(proj);   // a stage on Drive, or an earlier one, can't be adjusted
   if (proj) {
-    const r = projectRingState(proj); const pr = $("rvProgress");
-    pr.innerHTML = '<span class="ic">' + ringSvg(r.frac) + "</span>";
-    pr.append(document.createTextNode(r.prog.approvedNums + "/" + r.total + " slides approved"));
+    const pr = stageProgress(proj), all = pr.total > 0 && pr.approved >= pr.total, box = $("rvProgress");
+    const tip = all ? pr.total + (pr.total === 1 ? " slide" : " slides") + " approved" : pr.approved + " of " + pr.total + (pr.total === 1 ? " slide" : " slides") + " approved";
+    box.innerHTML = progressSvg(all ? 1 : pr.total ? pr.approved / pr.total : 0);
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", tip); box.tabIndex = 0;
+    if (!box.dataset.tip) { box.dataset.tip = "1"; floatTip(box, "", 0); }
+    box.dataset.text = tip;
   }
+  renderStageTag(proj); renderStageBanner(proj);
   renderDoneBanner(proj);
+}
+const CHEV12 = '<svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3.3 4.8L6 7.5L8.7 4.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Stage tag next to the order name; a dropdown of the order's stages once there is an earlier one
+function renderStageTag(p) {
+  const box = $("rvStage"); box.innerHTML = "";
+  const m = p && p.model, v = viewStage(p); if (!m || !v) return;
+  if (m.list.length < 2) { box.append(stageChip(v)); return; }
+  const btn = el("button", "rv-stbtn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-label", "Stage: " + v + ". Show another stage");
+  const chip = stageChip(v); chip.insertAdjacentHTML("beforeend", CHEV12); btn.append(chip);
+  const menu = el("div", "rv-dmenu rv-stmenu"); menu.setAttribute("role", "listbox"); menu.setAttribute("aria-label", "Stages of this order"); menu.hidden = true;
+  const outside = (e) => { if (!box.contains(e.target)) close(); };
+  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside); };
+  btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); setTimeout(() => document.addEventListener("click", outside), 0); };
+  box.onkeydown = (e) => { if (e.key === "Escape" && !menu.hidden) { close(); btn.focus(); } };
+  m.list.forEach((st) => {
+    const o = el("button", "rv-ditem"); o.type = "button"; o.setAttribute("role", "option"); o.setAttribute("aria-selected", String(st.name === v));
+    o.append(stageChip(st.name)); o.onclick = () => { close(); goStage(p, st.name); }; menu.append(o);
+  });
+  box.append(btn, menu);
+}
+// One floating tooltip for the review page (the strip scrolls, so a tooltip inside it would be clipped)
+function floatTip(target, text, dx) {
+  const tip = () => { let t = $("rvFtip"); if (!t) { t = el("div", "rv-ftip"); t.id = "rvFtip"; t.setAttribute("role", "tooltip"); t.hidden = true; document.body.append(t); } return t; };
+  const show = () => { const t = tip(), r = target.getBoundingClientRect(); t.textContent = text || target.dataset.text || ""; t.style.left = (r.left + r.width / 2 + (dx || 0)) + "px"; t.style.top = (r.bottom + 20) + "px"; t.hidden = false; };
+  const hide = () => { const t = $("rvFtip"); if (t) t.hidden = true; };
+  target.addEventListener("mouseenter", show); target.addEventListener("mouseleave", hide);
+  target.addEventListener("focus", show); target.addEventListener("blur", hide);
+}
+function goStage(p, name) { S.viewStage[p.key] = name; S.slideKey = null; S.shotId = null; openProject(p, true); }
+// One banner slot under the strip (Uda, 8 Dec 2026): an earlier stage → purple, with a way back to the current stage;
+// the current stage on Drive → green, with Add {next stage}; a running stage → none
+function renderStageBanner(p) {
+  const b = $("rvStageBanner"), m = p && p.model, v = viewStage(p), btn = $("rvStageBannerBtn");
+  let kind = "", text = "", label = "", act = null;
+  if (m && v && m.list.length) {
+    const st = m.stage(v);
+    if (v !== m.current) { kind = "info"; text = "This order is in " + m.current + "."; label = "Go to " + m.current; act = () => goStage(p, m.current); }
+    else if (st && st.done) { kind = "ok"; text = v + " is uploaded successfully."; if (m.canAdd && canAssign()) { label = "Add " + m.next; act = () => openAddStage(p); } }
+  }
+  b.hidden = !kind; b.className = "rv-sbanner " + kind;
+  $("rvStageBannerText").textContent = text;
+  btn.hidden = !label; btn.textContent = label; btn.onclick = act;
 }
 // "All slides approved" banner (Figma 1488:67469 / 1488:67471): bottom of the review panel while every slide of the
 // order is approved. Closing it is remembered per order and slide count, until the order is seen not fully approved
@@ -2883,10 +3185,10 @@ function doneStore() { try { return JSON.parse(localStorage.getItem(DONE_KEY) ||
 function doneSave(o) { try { const k = Object.keys(o); k.slice(0, Math.max(0, k.length - 200)).forEach((x) => delete o[x]); localStorage.setItem(DONE_KEY, JSON.stringify(o)); } catch (e) {} }
 function renderDoneBanner(proj) {
   const box = $("rvDone"); if (!box) return;
-  const done = !!proj && !S.viewer && allSlidesApproved(proj);
+  const done = !!proj && !S.viewer && !stageReadOnly(proj) && allSlidesApproved(proj);   // not on a stage that is already on Drive, nor an earlier stage
   const sig = done ? proj.key + ":" + proj.slides.length : "";
   const st = done ? doneStore()[sig] || {} : {};
-  if (!done && proj && !S.viewer && proj.slides.length) {   // not all approved (e.g. one approval cancelled): forget closed, so the next 5/5 shows the banner again
+  if (!done && !stageReadOnly(proj) && proj && !S.viewer && proj.slides.length) {   // not all approved (e.g. one approval cancelled): forget closed, so the next 5/5 shows the banner again
     const all = doneStore(), pre = proj.key + ":"; let hit = false;
     Object.keys(all).forEach((k) => { if (k.startsWith(pre)) { delete all[k]; hit = true; } });
     if (hit) doneSave(all);
@@ -2902,10 +3204,10 @@ function closeDoneBanner() {
   const box = $("rvDone"), sig = box.dataset.sig; box.hidden = true;
   if (sig) { const all = doneStore(); all[sig] = Object.assign({}, all[sig], { closed: Date.now() }); doneSave(all); }
 }
-// Sent slides of one designer in the open order (their assigned numbers, plus alternatives they sent); "all" = every slide
+// Sent slides of one designer in the viewed stage (their assigned numbers, plus alternatives they sent); "all" = every slide
 function designerSlides(id) {
   const every = projectSlides(); if (!id || id === "all") return every;
-  const a = ((S.assignments || {})[S.project] || []).find((x) => x.assignee_id === id); if (!a) return every;
+  const a = stagePeople(S.projects[S.project]).find((x) => x.assignee_id === id); if (!a) return every;
   return every.filter((x) => (x.alternative_of ? x.designer_id === id : a.slides.includes(x.slide_number)));
 }
 const designerFilter = () => (S.railFilter && S.railFilter[S.project]) || "all";
@@ -2917,51 +3219,46 @@ function pickDesigner(id) {
   if (S.slideKey && mine.some((x) => keyOf(x) === S.slideKey)) { renderRail(); applyView(); return; }
   openReview(keyOf(mine[0]));
 }
+// Nothing sent in the viewed stage (or by the picked designer): the strip and the "busy" animation (Figma 1742:25773)
 function renderEmptyOrder() {
   const p = S.projects[S.project]; if (!p) { closeReview(); return; }
   const f = designerFilter(), mine = designerSlides(f);
-  if (mine.length) { if (f === "all") openProject(p); else openReview(keyOf(mine[0])); return; }   // the first slide arrived
-  const who = f !== "all" && ((S.assignments || {})[S.project] || []).find((x) => x.assignee_id === f);
+  if (mine.length) { if (f === "all") openProject(p, true); else openReview(keyOf(mine[0])); return; }   // the first slide arrived
+  const who = f !== "all" && stagePeople(p).find((x) => x.assignee_id === f);
   $("rvEmptyMsg").textContent = who ? firstName(who.assignee_name) + " is busy putting together slides right now\u2026" : "The designers are busy putting together slides right now\u2026";
-  $("rvProject").textContent = p.name;
-  if (p.slides.length) {   // another designer has sent slides: the header keeps the order's real progress
-    renderHeaderState(p); $("versionWrap").hidden = true;
-    ["olderBanner", "decidedBanner"].forEach((id) => { $(id).hidden = true; });
-    $("rvEmpty").hidden = false; renderRail(); return;
-  }
-  const r = projectRingState(p); const pr = $("rvProgress");
-  pr.innerHTML = '<span class="ic">' + ringSvg(0) + "</span>"; pr.append(document.createTextNode("0/" + ((S.assignments[S.project] || []).reduce((n, a) => n + a.slides.length, 0)) + " slides approved"));
-  $("rvCompileGroup").hidden = true; $("rvProgress").hidden = false; $("versionWrap").hidden = true; $("rvDone").hidden = true;
-  ["olderBanner", "decidedBanner"].forEach((id) => { $(id).hidden = true; });
+  $("rvProject").textContent = shownName(p);
+  renderHeaderState(p);
+  $("versionWrap").hidden = true; $("rvVerText").textContent = ""; $("rvSlideNo").textContent = "";
+  ["olderBanner", "decidedBanner", "approvedStrip"].forEach((id) => { $(id).hidden = true; });
   $("rvEmpty").hidden = false;
   renderRail();
 }
+// "Order #351265" everywhere (Uda, 8 Dec 2026)
+function shownName(p) { const id = p && orderId(p.name || p.key); return /^\d+$/.test(id || "") ? "Order #" + id : (p && p.name) || ""; }
 async function renderReview() {
   if (!S.slideKey && S.project && $("reviewView").classList.contains("empty")) { renderEmptyOrder(); return; }
   const shot = currentShot(); if (!shot) { closeReview(); return; }
   S.shotId = shot.id;
   const vers = S.versions[S.slideKey];
   const latest = vers[0], isLatest = shot.id === latest.id;
-  S.readOnly = !isLatest;
+  const proj = S.projects[S.project] || S.projects[(shot.project || "").trim().toLowerCase()];
+  const ro = stageReadOnly(proj);   // an earlier stage, or a stage already on Drive: nothing changes there
+  S.readOnly = !isLatest || ro;
   // Comments are written once the DM asks for a change; earlier comments stay visible
-  S.canComment = isLatest && shot.status === "changes" && canReview(shot);
+  S.canComment = isLatest && !ro && shot.status === "changes" && canReview(shot);
 
-  $("rvProject").textContent = shot.project;
-  const proj = S.projects[(shot.project || "").trim().toLowerCase()];
+  $("rvProject").textContent = shownName(proj) || shot.project;
   renderHeaderState(proj);
+  $("rvEmpty").hidden = true;
+  // Panel title (Figma 1721:13086): "Slide 1" and "Version 1"; with more versions the version is a dropdown
+  $("rvSlideNo").textContent = "Slide " + slideLabel(shot);
   const sel = $("versionSelect"); sel.innerHTML = "";
   vers.forEach((v) => { const o = el("option", "", verLabel(v)); o.value = v.id; if (v.id === shot.id) o.selected = true; sel.append(o); });
   $("versionWrap").hidden = vers.length < 2;
+  $("rvVerText").hidden = vers.length >= 2; $("rvVerText").textContent = verLabel(shot);
   // Older version: a purple banner in the panel points to the latest one
   $("olderBanner").hidden = isLatest;
   $("olderText").textContent = verLabel(latest) + " is available";
-
-  // Panel title: Order ID, slide number and status
-  const oid = orderId(shot.project);
-  $("rvOrderId").textContent = /^\d+$/.test(oid) ? "#" + oid : (shot.project || "");
-  $("rvSlideNo").textContent = "Slide " + slideLabel(shot);
-  const tag = $("rvStatus"); tag.className = "rv-tag " + shot.status; tag.textContent = REVIEW_LABEL[shot.status] || shot.status;
-  tag.hidden = false;
 
   $("rvNoteBox").hidden = !shot.note; $("rvNote").textContent = shot.note ? "\u201C" + shot.note + "\u201D" : "";
   $("rvBy").textContent = shot.designer || "\u2014"; $("rvBy").title = shot.designer || "";
@@ -2971,20 +3268,24 @@ async function renderReview() {
   if (!$("rvClock").firstChild) $("rvClock").innerHTML = CLOCK20;
   $("rvTime").title = new Date(shot.created_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-  // Decision: two buttons until the DM decides, then a banner with Cancel
-  const decided = isLatest && (shot.status === "approved" || shot.status === "changes");
-  $("decisionBtns").hidden = !isLatest || decided || !canReview(shot);
-  // Tag team: another team's slides are reviewed by their own DM, so no decision buttons here
-  $("undoDecision").hidden = !canReview(shot);
-  const box = $("decidedBanner"); box.hidden = !decided;
-  if (decided) {
-    box.className = "rv-pbanner " + shot.status;
-    $("decidedText").textContent = (shot.status === "approved" ? "Approved" : "Change requested") + (shot.reviewed_by ? " by " + shot.reviewed_by : "");
+  // Decision: two buttons until the DM decides. Approved = the "Approved by" strip under the sender band (Figma
+  // 1721:13086); a change request keeps its banner (no new design). A read-only stage shows neither (Uda, 8 Dec 2026).
+  const decided = isLatest && !ro && (shot.status === "approved" || shot.status === "changes");
+  $("decisionBtns").hidden = !isLatest || ro || decided || !canReview(shot);
+  $("undoDecision").hidden = !canReview(shot); $("undoApproved").hidden = !canReview(shot);
+  $("approvedStrip").hidden = !(decided && shot.status === "approved");
+  if (!$("approvedStrip").hidden) {
+    const who = $("approvedBy"); who.innerHTML = "";
+    const prof = (S.profiles || []).find((x) => x.name && shot.reviewed_by && x.name.toLowerCase() === String(shot.reviewed_by).toLowerCase());
+    if (shot.reviewed_by) { const av = avatar({ name: shot.reviewed_by, photo: prof && prof.avatar_url }); av.classList.add("rv-apav"); who.append(av); }
+    $("approvedStrip").setAttribute("aria-label", "Approved" + (shot.reviewed_by ? " by " + shot.reviewed_by : ""));
   }
+  const box = $("decidedBanner"); box.hidden = !(decided && shot.status === "changes");
+  if (!box.hidden) { box.className = "rv-pbanner changes"; $("decidedText").textContent = "Change requested" + (shot.reviewed_by ? " by " + shot.reviewed_by : ""); }
 
   renderRail();
   if (S.lastScrollKey !== S.slideKey) { $("rvWork").scrollTop = 0; $("rvStripWrap").classList.remove("stuck"); S.lastScrollKey = S.slideKey; }
-  const img = $("rvImg"); img.alt = "Slide " + slideLabel(shot) + ", version " + verLabel(shot).slice(1);
+  const img = $("rvImg"); img.alt = "Slide " + slideLabel(shot) + ", version " + verNum(shot);
   try { await ensureUrls([shot]); } catch (e) {}
   if (img.src !== urlFor(shot)) img.src = urlFor(shot);
 
@@ -2994,6 +3295,7 @@ async function renderReview() {
   // A rule under the slide info only when something follows it (comments or the closed note)
   $("decisionBox").classList.toggle("ruled", !$("thread").hidden || !$("closedNote").hidden);
   $("figure").classList.toggle("readonly", !S.canComment);
+  $("closedNote").hidden = isLatest || ro;
   renderDetails(shot, vers);
   applyView();
 }
@@ -3001,7 +3303,7 @@ async function renderReview() {
 // Designer filter above the strip: All slides, or one designer's assigned slides (unsent ones as placeholders)
 function renderFilter(all) {
   const box = $("rvFilter"); box.innerHTML = "";
-  const rows = ((S.assignments || {})[S.project] || []).slice().sort((a, b) => Math.min(...a.slides) - Math.min(...b.slides));
+  const rows = stagePeople(S.projects[S.project]).sort((a, b) => Math.min(...a.slides) - Math.min(...b.slides));
   S.railFilter = S.railFilter || {};
   let f = S.railFilter[S.project] || "all";
   if (f !== "all" && !rows.some((a) => a.assignee_id === f)) f = S.railFilter[S.project] = "all";
@@ -3033,37 +3335,50 @@ function renderFilter(all) {
   return f === "all" ? null : rows.find((a) => a.assignee_id === f);
 }
 const THUMB_DEL = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.47273 2.6424L6.20607 3.53937H9.81819L9.55152 2.6424C9.50304 2.49695 9.33334 2.37573 9.16364 2.37573H6.83637C6.66667 2.37573 6.52122 2.49695 6.47273 2.6424ZM5.38182 3.53937L5.72122 2.42422C5.86667 1.93937 6.32728 1.59998 6.83637 1.59998H9.16364C9.67273 1.59998 10.1333 1.93937 10.2788 2.42422L10.6182 3.53937H13.0424C13.2606 3.53937 13.4303 3.70907 13.4303 3.92725C13.4303 4.14543 13.2606 4.31513 13.0424 4.31513H2.95758C2.7394 4.31513 2.5697 4.14543 2.5697 3.92725C2.5697 3.70907 2.7394 3.53937 2.95758 3.53937H5.38182ZM3.34546 5.47876H4.12122V12.8485C4.12122 13.2848 4.46061 13.6242 4.89698 13.6242H11.103C11.5394 13.6242 11.8788 13.2848 11.8788 12.8485V5.47876H12.6546V12.8485C12.6546 13.6969 11.9515 14.4 11.103 14.4H4.89698C4.04849 14.4 3.34546 13.6969 3.34546 12.8485V5.47876ZM6.06061 7.03028V11.6848C6.06061 11.903 5.89091 12.0727 5.67273 12.0727C5.45455 12.0727 5.28485 11.903 5.28485 11.6848V7.03028C5.28485 6.8121 5.45455 6.6424 5.67273 6.6424C5.89091 6.6424 6.06061 6.8121 6.06061 7.03028ZM8.38788 7.03028V11.6848C8.38788 11.903 8.21819 12.0727 8.00001 12.0727C7.78182 12.0727 7.61213 11.903 7.61213 11.6848V7.03028C7.61213 6.8121 7.78182 6.6424 8.00001 6.6424C8.21819 6.6424 8.38788 6.8121 8.38788 7.03028ZM10.7152 7.03028V11.6848C10.7152 11.903 10.5455 12.0727 10.3273 12.0727C10.1091 12.0727 9.9394 11.903 9.9394 11.6848V7.03028C9.9394 6.8121 10.1091 6.6424 10.3273 6.6424C10.5455 6.6424 10.7152 6.8121 10.7152 7.03028Z" fill="currentColor"/></svg>';
+// The strip of the viewed stage (stages.js view): slides sent in the stage, "Not sent yet" slots for assigned slides,
+// slides carried over from the previous stage greyed and not clickable ("Done in First Draft"), then alternatives
 async function renderRail() {
-  const every = projectSlides(); const rail = $("rvRail"); rail.innerHTML = "";
-  const all = every.filter((x) => !x.alternative_of), alts = every.filter((x) => x.alternative_of);
-  const only = renderFilter(all);
-  // With a designer picked: their slide numbers, in order; prefer the copy they sent
-  const assigned = [...new Set(((S.assignments || {})[S.project] || []).flatMap((a) => a.slides))];
-  const nums = [...new Set(assigned.concat(all.map((x) => x.slide_number)))].sort((a, b) => a - b);
-  const list = !only ? (assigned.length ? nums.flatMap((n) => { const sent = all.filter((x) => x.slide_number === n); return sent.length ? sent : [{ placeholder: true, slide_number: n }]; }) : all) : only.slides.map((n) => all.find((x) => x.slide_number === n && x.designer_id === only.assignee_id) || all.find((x) => x.slide_number === n) || { placeholder: true, slide_number: n });
-  list.push(...(only ? alts.filter((x) => x.designer_id === only.assignee_id) : alts));
-  list.forEach((s) => {
-    if (s.placeholder) {
-      const b = el("div", "rv-thumb pending"); b.setAttribute("aria-label", "Slide " + s.slide_number + ", not sent yet");
-      b.append(el("span", "n", s.slide_number)); const ph = el("span", "ph"); ph.append(el("span", "", "Not sent yet")); b.append(ph);
+  const p = S.projects[S.project], rail = $("rvRail"); rail.innerHTML = "";
+  const m = p && p.model, v = viewStage(p); if (!m || !v) { renderFilter([]); return; }
+  const view = m.view(v), ro = stageReadOnly(p);
+  const only = renderFilter(view.slots.filter((x) => x.group).map((x) => x.group.latest));
+  const mineSlot = (sl) => !only || (sl.assignee && sl.assignee.assignee_id === only.assignee_id) || (sl.group && sl.group.latest.designer_id === only.assignee_id);
+  const list = [];
+  view.slots.forEach((sl) => {
+    if (!mineSlot(sl)) return;
+    if (sl.group) list.push({ shot: sl.group.latest });
+    else if (sl.kind === "carried") { if (sl.before) list.push({ carried: sl.before.group.latest, from: sl.before.stage, n: sl.n }); }
+    else list.push({ placeholder: true, n: sl.n });
+  });
+  view.alts.forEach((g) => { if (!only || g.latest.designer_id === only.assignee_id) list.push({ shot: g.latest }); });
+  const imgs = [];
+  list.forEach((it) => {
+    if (it.placeholder) {
+      const b = el("div", "rv-thumb pending"); b.setAttribute("aria-label", "Slide " + it.n + ", not sent yet");
+      b.append(el("span", "n", it.n)); const ph = el("span", "ph"); ph.append(el("span", "", "Not sent yet")); b.append(ph);
       rail.append(b); return;
     }
-    const b = el("button", "rv-thumb"); b.type = "button";
-    if (keyOf(s) === S.slideKey) b.setAttribute("aria-current", "true");
-    b.setAttribute("aria-label", (s.alternative_of ? "Alternative " + slideLabel(s) + " of slide " + s.alternative_of : "Slide " + s.slide_number) + (s.designer ? ", " + s.designer : ""));
-    b.append(el("span", "n", slideLabel(s)));
-    const im = new Image(); im.alt = ""; im.loading = "lazy"; im.dataset.path = s.image_path; b.append(im);
-    b.onclick = () => openReview(keyOf(s));
-    if (!canReview(s) || !canManage()) { rail.append(b); return; }
+    if (it.carried) {
+      const b = el("div", "rv-thumb carried"); b.tabIndex = 0; b.setAttribute("aria-label", "Slide " + it.n + ", done in " + it.from);
+      b.append(el("span", "n", it.n)); const im = new Image(); im.alt = ""; im.loading = "lazy"; b.append(im);
+      floatTip(b, "Done in " + it.from, 14);   // centred on the slide image (number column 24 + gap 4)
+      imgs.push([im, it.carried]); rail.append(b); return;
+    }
+    const sh = it.shot, b = el("button", "rv-thumb"); b.type = "button";
+    if (keyOf(sh) === S.slideKey) b.setAttribute("aria-current", "true");
+    b.setAttribute("aria-label", (sh.alternative_of ? "Alternative " + slideLabel(sh) + " of slide " + sh.alternative_of : "Slide " + sh.slide_number) + (sh.designer ? ", " + sh.designer : ""));
+    b.append(el("span", "n", slideLabel(sh)));
+    const im = new Image(); im.alt = ""; im.loading = "lazy"; b.append(im); imgs.push([im, sh]);
+    b.onclick = () => openReview(keyOf(sh));
+    if (ro || !canReview(sh) || !canManage()) { rail.append(b); return; }
     const box = el("div", "rv-thumbbox"); box.append(b);
     const del = el("button", "rv-thumbdel"); del.type = "button"; del.innerHTML = THUMB_DEL;
-    del.setAttribute("aria-label", "Delete slide " + slideLabel(s)); del.title = "Delete slide (the designer can send it again)";
-    del.onclick = (e) => { e.stopPropagation(); askDeleteSlide(keyOf(s)); };
+    del.setAttribute("aria-label", "Delete slide " + slideLabel(sh)); del.title = "Delete slide (the designer can send it again)";
+    del.onclick = (e) => { e.stopPropagation(); askDeleteSlide(keyOf(sh)); };
     box.append(del); rail.append(box);
   });
-  const sent = list.filter((x) => !x.placeholder);
-  try { await ensureUrls(sent); } catch (e) {}
-  rail.querySelectorAll("img").forEach((im, i) => { const u = urlFor(sent[i]); if (u && im.src !== u) im.src = u; });
+  try { await ensureUrls(imgs.map((x) => x[1])); } catch (e) {}
+  imgs.forEach(([im, sh]) => { const u = urlFor(sh); if (u && im.src !== u) im.src = u; });
   const cur = rail.querySelector('[aria-current="true"]'); if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
   updateRailArrows();
 }
@@ -3377,7 +3692,8 @@ async function deleteProject() {
     }
     await S.sb.from("project_status").delete().eq("key", key);
     { const p = S.projects[key] || {}; const id = orderId(p.name || key); await S.sb.from("slide_assignments").delete().in("order_key", [...new Set([key, id, "order #" + id])]);
-      await S.sb.from("order_links").delete().eq("order_key", id); }   // errors (no table yet) don't matter here
+      await S.sb.from("order_links").delete().eq("order_key", id);
+      await S.sb.from("order_stages").delete().eq("order_key", id); }   // errors (no table yet) don't matter here
     $("deleteDialog").close(); deleteKey = null;
     if (S.project === key) S.project = null;
     await loadAll(); renderBoard();
@@ -3662,6 +3978,7 @@ async function enter(user, team) {
   $("approveBtn").onclick = () => decide("approved");
   $("changesBtn").onclick = () => decide("changes");
   $("undoDecision").onclick = () => { const sh = currentShot(); if (sh) decide(sh.status); };
+  $("undoApproved").onclick = () => { const sh = currentShot(); if (sh) decide(sh.status); };
   // Slide strip: arrows scroll about three thumbnails at a time
   $("railPrev").onclick = () => { $("rvRail").scrollBy({ left: -3 * 165 }); };
   $("railNext").onclick = () => { $("rvRail").scrollBy({ left: 3 * 165 }); };
@@ -3689,6 +4006,8 @@ async function enter(user, team) {
   $("rvImg").addEventListener("load", () => { if (!$("reviewView").hidden) applyView(); });
   window.addEventListener("resize", () => { if (!$("reviewView").hidden) applyView(); });
   // Shadow under the floating strip only once the slide is scrolling beneath it
+  // The stage banner sticks right under the strip: keep its top at the strip's height (0 when the strip is hidden)
+  if (window.ResizeObserver) new ResizeObserver(() => $("rvWork").style.setProperty("--strip-h", $("rvStripWrap").offsetHeight + "px")).observe($("rvStripWrap"));
   $("rvWork").addEventListener("scroll", () => $("rvStripWrap").classList.toggle("stuck", $("rvWork").scrollTop > 2), { passive: true });
   window.addEventListener("resize", () => { if (!$("reviewView").hidden) updateRailArrows(); });
   $("sendComment").onclick = addComment;

@@ -22,6 +22,20 @@ Side nav with **Distribution** and **Assigned orders**.
 - Assigning a designer from another team makes the order a **tag team** order automatically.
 - Each stage gets its own distribution rows. **Only the latest stage counts** for assignments and progress.
 
+## Add and edit a revision (decided 7–8 Dec 2026; dashboard built 8 Dec 2026, mock-tested; Figma 1719:8845)
+Uses the existing Assign form (`openAssign(key, title, preset, {mode, stage})`, modes new / add / adjust; `AS` holds mode, stage and deck size).
+- **Built details:** in add and adjust the Stage field is read-only without ×, the Internal switch is hidden and the section reads ASSIGNMENT (Figma; its ⋮ button has no defined action, not built). The deck size comes from `model.nextBase()` (add) or `baseOf` (adjust). When the size is only Slideshot's guess, the number in the info line is a small field the DM can change (not in Figma). Saving writes `kind: 'new'` rows for the New slide boxes and an `order_stages` row (`base_count`; a new order records its stage without one). A work slide above the deck size is refused ("Slide 12 isn't in the deck yet. Add it with Add additional slide."). The Adjust button is hidden on a stage that is on Drive or an earlier one. Remove asks for confirmation, deletes the stage's rows and its `order_stages` row, and the order is back on the earlier stage. Deleting an order also deletes its `order_stages` rows.
+- **Open:** "Add {next stage}" in the green banner on the review page ("{stage} is uploaded successfully."). Only after the previous stage is on Drive.
+- **Header:** title "Add Revision 1", primary button "Add revision". Order number is filled automatically and not editable; Stage is read-only.
+- **Revision rows:** Designer + "Slides to work" as Feedback 0.25 / 0.5 / 1 / 4 + note. "Add designer" adds a row.
+- **New slides:** "Add additional slide" opens a "New slide" box (Figma 1732:13173): Designer + FU / RD / RW + note, info line "This deck has 10 slides. New slides should start at 11." and a red × that removes the box. Numbers start after the deck's last slide; an earlier number shows "New slides start at 11." Deck size = the previous stage's recorded count; for older orders, highest position + delivered alternatives, editable by the DM.
+- **Sample Draft → First Draft** goes through "Add First Draft" too, with FU / RD / RW rows.
+- **Edit:** the existing "Adjust slide distribution" button on the review page opens the same dialog filled with the current setup. No separate edit button.
+- **Remove Revision 1:** shown only after the revision was added and before any slide is sent in it.
+- Double entry with the Inner Platform is accepted for this phase.
+
+- **Internal order** is set once, when the order is first assigned (Uda, 8 Dec 2026). Every later stage keeps it: the switch shows only for an order number with no distribution yet (also when a DM types an existing order in Assign an order), and saving copies the order's setting to the new rows (`orderInternal`).
+
 ## Distribution view
 - One day per page, one card per designer.
 - Assigned points per designer.

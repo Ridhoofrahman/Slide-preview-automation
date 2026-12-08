@@ -8,7 +8,8 @@
     "check": "node dev/check-syntax.mjs",
     "shot": "node dev/shot.mjs",
     "docs": "python3 docs/gen/gen.py",
-    "docs:shots": "node dev/feature-shots.mjs"
+    "docs:shots": "node dev/feature-shots.mjs",
+    "test": "node dev/test/stages.test.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0"
