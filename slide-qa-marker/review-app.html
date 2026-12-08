@@ -377,7 +377,6 @@
   .rv-details .row { border-bottom: 1px solid #DDE4EE; padding: 4px 0 8px; }
   .rv-details .row:last-child { border-bottom: 0; }
   .rv-decision { padding: 16px 16px 0; gap: 16px; border-bottom: 0; }
-  #rvSlideNo { font-size: 14px; line-height: 20px; font-weight: 500; color: #6A7389; }
   .rv-actions { padding-bottom: 16px; }
   .rv-comment.resolved { background: #E6F7EE; border-color: #7ED9A8; }
 
@@ -389,11 +388,11 @@
   .rv-ptitle-l span { font-size: 12px; line-height: 16px; color: #6A7389; }
   .rv-ptitle-l b { font-size: 20px; line-height: 32px; font-weight: 500; color: #1A1F2E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rv-ptitle-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
-  #rvSlideNo { font-size: 12px; line-height: 16px; font-weight: 400; color: #6A7389; white-space: nowrap; }
   .rv-ptitle .rv-tag { min-width: 24px; padding: 4px 8px; border-radius: 999px; font-size: 12px; line-height: 16px; white-space: nowrap; box-shadow: var(--sh-xs); margin-right: -8px; } /* 8px past "Slide x" so the tag's last letter lines up with the number */
   /* Decision: note, sender facts, buttons or the decision banner */
   .review .rv-decision { flex: none; padding: 16px; gap: 16px; border-bottom: 0; }
   .review .rv-decision.ruled { border-bottom: 1px solid #DDE4EE; }
+  .review .rv-decision[hidden] { display: none; }   /* nothing to show: no note, no buttons (the decision is a band now) */
   .rv-dmnote { display: flex; flex-direction: column; gap: 4px; }
   .rv-dmnote span { font-size: 12px; line-height: 16px; color: #6A7389; }
   #rvNote { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
@@ -404,13 +403,6 @@
   .rv-facts dd { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .review .rv-actions { padding-bottom: 0; gap: 8px; }
   .rv-approve, .rv-change { box-shadow: var(--sh-xs); }
-  .rv-pbanner { margin: 0; display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #DDE4EE; border-radius: 8px; background: #F7F9FC; color: #454C63; font-size: 14px; line-height: 20px; }
-  .rv-pbanner > span { flex: 1; min-width: 0; }
-  .rv-pbanner.approved { background: #E6F7EE; border-color: #7ED9A8; color: #0A6139; }
-  .rv-pbanner.changes { background: #FFF1F1; border-color: #FFB0B0; color: #A81A1A; } /* Banner type Error */
-  .rv-pbanner.older { background: #F0EBFC; border-color: #BDA6EE; color: #4A2999; }
-  .rv-pbtn { flex: none; border: 0; background: none; padding: 0; border-radius: 8px; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: inherit; cursor: pointer; }
-  .rv-pbtn:hover { text-decoration: underline; }
   /* Comments */
   .rv-thread { background: #F7F9FC; }
   .rv-comment.hot { background: #F7F9FC; }
@@ -1160,9 +1152,6 @@
   .rv-approve:hover { background: #0C7F49; }
   .rv-change { color: #454C63; }
   .rv-change:hover { background: #F7F9FC; border-color: #DDE4EE; }
-  .rv-pbanner.approved { background: #E6F7EE; border-color: #7ED9A8; color: #0C7F49; }
-  .rv-pbanner.changes { background: #FFF1F1; border-color: #FFB0B0; color: #D62020; }
-  .rv-pbanner.older { background: #F0EBFC; border-color: #BDA6EE; color: #6035C4; }
 
   /* Comments and voice (Figma 950:26094-26259, R5 880:20734): pin shape with a sharp bottom-right corner, the pin number
      in the meta row, voice pill on elevation/sunken with a brand waveform, composer in brand outline while recording */
@@ -1406,7 +1395,7 @@
   .rv-sbbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
   .rv-sbbtn[hidden] { display: none; }
   /* Panel title: "Slide 1" + "Version 1" (Figma 1721:13086) */
-  .rv-ptitle { justify-content: space-between; gap: 8px; }
+  .rv-ptitle { justify-content: space-between; gap: 8px; height: 71px; padding: 12px 20px; }   /* 71 + the sender band's top line = the 72px header: the band lines up with the slide strip */
   .rv-slideno { font-size: 16px; line-height: 24px; font-weight: 500; color: #454C63; white-space: nowrap; }   /* text-base/Medium, text/body */
   .rv-vtext { font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }                       /* text-s/Regular, text/subtle */
   .rv-vtext[hidden] { display: none; }
@@ -1415,10 +1404,12 @@
   /* Approved by (Figma 1725:9449): a 40px band under the sender band, avatar 24 */
   .rv-approved { flex: none; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 20px; background: #C2ECD5; color: #0C7F49; font-size: 14px; line-height: 20px; }
   .rv-approved[hidden] { display: none; }
+  .rv-approved.changes { background: #FFDADA; color: #D62020; }   /* background/accent/strong/danger, text/color/danger */
+  .rv-approved.ver { background: #DED2F7; color: #6035C4; }     /* background/accent/strong/information, text/color/information */
   .rv-approved .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .rv-approved .l > span:last-child { display: flex; }
   .rv-apav.bd-av { width: 24px; height: 24px; margin: 0; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; font-size: 10px; line-height: 22px; }
-  .rv-apbtn { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #0C7F49; cursor: pointer; }
+  .rv-apbtn { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; cursor: pointer; }
   .rv-apbtn:hover { text-decoration: underline; }
   .rv-apbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
   .rv-apbtn[hidden] { display: none; }
@@ -1573,14 +1564,14 @@
           <div class="when"><span class="l">Sent at</span><span class="t"><span id="rvClock" aria-hidden="true"></span><b id="rvTime"></b></span><span class="d" id="rvDate"></span></div>
         </div>
         <div class="rv-approved" id="approvedStrip" hidden><span class="l"><span>Approved by</span><span id="approvedBy"></span></span><button id="undoApproved" class="rv-apbtn" type="button">Cancel</button></div>
+        <div class="rv-approved changes" id="decidedBanner" hidden><span class="l"><span>Change requested by</span><span id="decidedBy"></span></span><button id="undoDecision" class="rv-apbtn" type="button">Cancel</button></div>
+        <div class="rv-approved ver" id="olderBanner" hidden><span class="l"><span id="olderText"></span></span><button id="toLatest" class="rv-apbtn" type="button">Check</button></div>
         <div class="rv-decision" id="decisionBox">
           <div class="rv-dmnote" id="rvNoteBox" hidden><span>Note for DM:</span><p id="rvNote"></p></div>
           <div class="rv-actions" id="decisionBtns">
             <button id="approveBtn" class="rv-approve">Approve slide</button>
             <button id="changesBtn" class="rv-change">Request change</button>
           </div>
-          <div id="decidedBanner" class="rv-pbanner" hidden><span id="decidedText"></span><button id="undoDecision" class="rv-pbtn">Cancel</button></div>
-          <div id="olderBanner" class="rv-pbanner older" hidden><span id="olderText"></span><button id="toLatest" class="rv-pbtn">Check</button></div>
         </div>
         <div class="rv-thread" id="thread">
           <h3>Comments</h3>
@@ -3062,7 +3053,6 @@ function applyView() {
     fig.style.width = "";
     const sw = $("rvStripWrap"), strip = VIEW.strip ? sw.offsetHeight : 24;
     let banners = 0; { const sb = $("rvStageBanner"); if (!sb.hidden) banners += sb.offsetHeight; }   // stage banner: no gap above it
-    ["olderBanner", "decidedBanner"].forEach((id) => { const b = $(id); if (!b.hidden) banners += b.offsetHeight + 16; });
     const h = work.clientHeight - strip - 20 - banners - 24;
     rv.style.setProperty("--fit-h", Math.max(200, h) + "px");
   } else {
@@ -3256,7 +3246,7 @@ async function renderReview() {
   vers.forEach((v) => { const o = el("option", "", verLabel(v)); o.value = v.id; if (v.id === shot.id) o.selected = true; sel.append(o); });
   $("versionWrap").hidden = vers.length < 2;
   $("rvVerText").hidden = vers.length >= 2; $("rvVerText").textContent = verLabel(shot);
-  // Older version: a purple banner in the panel points to the latest one
+  // Older version: a purple band under the sender band points to the latest one
   $("olderBanner").hidden = isLatest;
   $("olderText").textContent = verLabel(latest) + " is available";
 
@@ -3269,19 +3259,23 @@ async function renderReview() {
   $("rvTime").title = new Date(shot.created_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   // Decision: two buttons until the DM decides. Approved = the "Approved by" strip under the sender band (Figma
-  // 1721:13086); a change request keeps its banner (no new design). A read-only stage shows neither (Uda, 8 Dec 2026).
+  // 1721:13086); a change request gets the same band in red. A read-only stage shows neither (Uda, 8 Dec 2026).
   const decided = isLatest && !ro && (shot.status === "approved" || shot.status === "changes");
   $("decisionBtns").hidden = !isLatest || ro || decided || !canReview(shot);
   $("undoDecision").hidden = !canReview(shot); $("undoApproved").hidden = !canReview(shot);
   $("approvedStrip").hidden = !(decided && shot.status === "approved");
-  if (!$("approvedStrip").hidden) {
-    const who = $("approvedBy"); who.innerHTML = "";
+  $("decidedBanner").hidden = !(decided && shot.status === "changes");
+  // Both bands: "<decision> by" + the reviewer's avatar (Slack photo, else initials); the name is in the tooltip
+  const reviewer = (strip, slot, label) => {
+    if ($(strip).hidden) return;
+    const who = $(slot); who.innerHTML = "";
     const prof = (S.profiles || []).find((x) => x.name && shot.reviewed_by && x.name.toLowerCase() === String(shot.reviewed_by).toLowerCase());
     if (shot.reviewed_by) { const av = avatar({ name: shot.reviewed_by, photo: prof && prof.avatar_url }); av.classList.add("rv-apav"); who.append(av); }
-    $("approvedStrip").setAttribute("aria-label", "Approved" + (shot.reviewed_by ? " by " + shot.reviewed_by : ""));
-  }
-  const box = $("decidedBanner"); box.hidden = !(decided && shot.status === "changes");
-  if (!box.hidden) { box.className = "rv-pbanner changes"; $("decidedText").textContent = "Change requested" + (shot.reviewed_by ? " by " + shot.reviewed_by : ""); }
+    who.previousElementSibling.textContent = shot.reviewed_by ? label + " by" : label;
+    $(strip).setAttribute("aria-label", label + (shot.reviewed_by ? " by " + shot.reviewed_by : ""));
+  };
+  reviewer("approvedStrip", "approvedBy", "Approved");
+  reviewer("decidedBanner", "decidedBy", "Change requested");
 
   renderRail();
   if (S.lastScrollKey !== S.slideKey) { $("rvWork").scrollTop = 0; $("rvStripWrap").classList.remove("stuck"); S.lastScrollKey = S.slideKey; }
@@ -3293,6 +3287,7 @@ async function renderReview() {
   renderComments(shot);
   $("composer").hidden = !S.canComment; $("closedNote").hidden = isLatest;
   // A rule under the slide info only when something follows it (comments or the closed note)
+  $("decisionBox").hidden = $("rvNoteBox").hidden && $("decisionBtns").hidden;
   $("decisionBox").classList.toggle("ruled", !$("thread").hidden || !$("closedNote").hidden);
   $("figure").classList.toggle("readonly", !S.canComment);
   $("closedNote").hidden = isLatest || ro;
