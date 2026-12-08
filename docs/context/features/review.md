@@ -4,6 +4,7 @@
 - **Strip** of every slide in order position, including "Not sent yet" placeholders.
   - One card per position (v2.87): sends of that position from every file (e.g. a revision done in another file) are one slide; the version picker lists them all as v1…vN by send time. Approved and progress counts use the same rule. If the DM moved the slide to another designer, the new assignee's send takes over (one card); otherwise two designers at one position within the current stage still show two cards.
 - **Designer filter** when 2+ designers work on the order.
+- The slide area doesn't rubber-band at the top or bottom (`overscroll-behavior: none`, 8 Dec 2026): the sticky strip stays still.
 - **Zoom.**
 - **Per slide:**
   - Approve slide / Request change;

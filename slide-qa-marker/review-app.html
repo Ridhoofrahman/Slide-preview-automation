@@ -443,7 +443,7 @@
   .rv-live #recClock { flex: none; font: 10px/16px "Geist Mono", ui-monospace, Menlo, monospace; color: #6A7389; text-align: right; }
 
   /* Slide strip floats above the slide while it scrolls underneath */
-  .review .rv-work { overflow-x: hidden; overflow-y: auto; padding-top: 0; padding-bottom: 24px; }
+  .review .rv-work { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; padding-top: 0; padding-bottom: 24px; }   /* no rubber-band bounce at the top or bottom (macOS): the sticky strip stays still (Uda, 8 Dec 2026) */
   .rv-stripwrap { position: sticky; top: 0; z-index: 5; flex: none; padding-top: 24px; background: linear-gradient(#F7F9FC 24px, transparent 24px); }
   .rv-stripwrap .rv-strip { transition: box-shadow .2s ease; }
   .rv-stripwrap.stuck .rv-strip { box-shadow: 0 1px 2px rgba(18,18,23,.06), 0 6px 16px rgba(18,18,23,.10); }
