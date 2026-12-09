@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (9 Dec 2026)
-- Panel **v3.03**:
+- Panel **v3.04**:
+  - Drive uploads (final file, PDF, previews, too-big slide files) go in 8 MB chunks, resume after a dropped connection, and show "Uploading 120 of 431 MB · 6 min left", plus a note over 200 MB (v3.04, pilot #354635, mock-tested; 9 Dec 2026);
   - every purple info banner has the purple border (`outline/soft/information`), also the new Order ID note and the working-file note (v3.03, 9 Dec 2026);
   - the header Order ID is read-only text; a pencil on hover / keyboard focus opens the order step again with Cancel and a note when slides were already sent to the old order; the panel only shows sends from the file's current order (pilot #354971; v3.02, 9 Dec 2026, mock-tested);
   - a slide with the same slide id as a teammate's sent slide stays on its own position (pilot #354635); slide files over 50 MB are recorded and copied to the order's Drive folder, skipped by compile and named on Confirm and Done with an Open slide file link for the DM to paste in, with a "Too big to compile" band and Open on Drive on the dashboard (v3.01, mock-tested; SQL and `drive-upload` live 9 Dec 2026);

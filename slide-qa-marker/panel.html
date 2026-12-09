@@ -507,7 +507,10 @@
   .cp-dock { position: sticky; bottom: 0; z-index: 4; }
   .dv-bar { background: #EEF2F8; }   /* elevation/sunken, same as .cp-body: no box */
   .dv-bar[hidden] { display: none; }
-  .dv-bar-row { display: flex; justify-content: space-between; padding: 4px 20px; font-size: 12px; line-height: 20px; color: #6A7389; }
+  .dv-bar-note { margin: 0; padding: 8px 20px 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #454C63; }   /* v3.04: over 200 MB (not in Figma) */
+  .dv-bar-note::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 999px; background: #E09600; }   /* icon/warning, same dot as .sbar-dot */
+  .dv-bar-note[hidden] { display: none; }
+  .dv-bar-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 20px; font-size: 12px; line-height: 20px; color: #6A7389; }
   /* Status indicator (Figma 836:16295): 10 x 6 tile, #6D9BFF slant on background/brand/default, moving while busy */
   .dv-bar-track { height: 6px; background: #2557D4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M10 0H5.5L0 6H4.5L10 0Z' fill='%236D9BFF'/%3E%3C/svg%3E") repeat-x 0 0 / 10px 6px; animation: dvstripes .5s linear infinite; }
   @keyframes dvstripes { to { background-position: 10px 0; } }
@@ -905,7 +908,7 @@
       </div>
     </div>
     <div class="cp-dock">
-    <div class="dv-bar" id="dvBar" hidden><div class="dv-bar-row"><span id="dvBarText"></span><span id="dvBarPct"></span></div><div class="dv-bar-track" role="progressbar" aria-label="Upload progress"></div></div>
+    <div class="dv-bar" id="dvBar" hidden><p class="dv-bar-note" id="dvBarNote" hidden></p><div class="dv-bar-row"><span id="dvBarText"></span><span id="dvBarPct"></span></div><div class="dv-bar-track" role="progressbar" aria-label="Upload progress"></div></div>
     <footer class="foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
     </div>
   </section>
@@ -1001,7 +1004,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.03";
+const APP_VERSION = "3.04";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -3772,15 +3775,73 @@ async function driveCall(action, body) {
   if (!r.ok || j.error) throw new Error(j.error || "HTTP " + r.status);
   return j;
 }
-function drivePut(url, blob, onPct, type) {
-  if (window.__drivePut) return window.__drivePut(url, blob, onPct);   // dev mock
+// v3.04 (pilot #354635, Danny on Windows: a 431 MB final file sat at "0%" and he gave up): Drive uploads go in 8 MB
+// chunks (a multiple of 256 KB) to the resumable session, each with Content-Range. On a network error, a timeout or a
+// 5xx the session is asked what it has ("Content-Range: bytes */size") and the upload continues from there; up to 3
+// tries per chunk (1 s, 3 s, 6 s apart), then the usual error. Progress moves with every finished chunk, also where the
+// webview fires no upload progress events. A file of one chunk or less goes in one plain PUT, as before.
+const DRIVE_CHUNK = 8 * 1048576, DRIVE_TRIES = 3, DRIVE_CHUNK_TIMEOUT = 300000;
+const driveWait = () => window.__retryWait || [1000, 3000, 6000];   // dev mock: shorter
+// One request to the session: resolves {status, range, text}; rejects only on a network error or timeout
+function driveSend(url, body, headers, onLoaded) {
+  if (window.__driveSend) return window.__driveSend(url, body, headers, onLoaded);   // dev mock
   return new Promise((ok, fail) => {
-    const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("Content-Type", type || PPTX_MIME);
-    x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(e.loaded / e.total); };
-    x.onload = () => { if (x.status >= 200 && x.status < 300) { try { return ok(JSON.parse(x.responseText)); } catch (e) {} } fail(new Error("Drive upload " + x.status)); };
+    const x = new XMLHttpRequest(); x.open("PUT", url); x.timeout = DRIVE_CHUNK_TIMEOUT;
+    Object.keys(headers).forEach((k) => x.setRequestHeader(k, headers[k]));
+    if (onLoaded) x.upload.onprogress = (e) => { if (e.lengthComputable) onLoaded(e.loaded); };
+    x.onload = () => ok({ status: x.status, range: x.getResponseHeader("Range"), text: x.responseText });
     x.onerror = () => fail(new Error("the upload was interrupted (check your connection)"));
-    x.send(blob);
+    x.ontimeout = () => fail(new Error("the upload timed out (check your connection)"));
+    x.send(body);
   });
+}
+const rangeEnd = (r) => { const m = /bytes=\d+-(\d+)/.exec(r || ""); return m ? +m[1] + 1 : 0; };   // "bytes=0-8388607" → 8388608 received
+async function drivePut(url, blob, onPct, type) {
+  if (window.__drivePut) return window.__drivePut(url, blob, onPct);   // dev mock (old style)
+  const total = blob.size, base = { "Content-Type": type || PPTX_MIME }, report = (n) => onPct(total ? Math.min(1, n / total) : 1, n, total);
+  const done = (r) => { try { return JSON.parse(r.text); } catch (e) { throw new Error("Drive upload " + r.status); } };
+  let at = 0, tries = 0;
+  for (;;) {
+    const end = Math.min(total, at + DRIVE_CHUNK), whole = at === 0 && end === total;
+    const h = whole ? base : Object.assign({ "Content-Range": "bytes " + at + "-" + (end - 1) + "/" + total }, base);
+    let r = null, err = null;
+    try { r = await driveSend(url, whole ? blob : blob.slice(at, end), h, (n) => report(at + n)); } catch (e) { err = e; }
+    if (r && r.status >= 200 && r.status < 300) { report(total); return done(r); }
+    if (r && r.status === 308) { at = r.range ? rangeEnd(r.range) : end; tries = 0; report(at); continue; }   // chunk taken (Range = what Google has)
+    if (r && !(r.status >= 500 || r.status === 408 || r.status === 429)) throw new Error("Drive upload " + r.status);   // e.g. 404/410: the session is gone
+    // Dropped, timed out or a server error: wait, ask the session what it has, go on from there
+    if (++tries > DRIVE_TRIES) throw err || new Error("Drive upload " + r.status);
+    console.warn("Slideshot: Drive chunk at " + at + " failed (" + (err ? err.message : r.status) + "), try " + tries);
+    await new Promise((w) => setTimeout(w, driveWait()[tries - 1] || 6000));
+    try {
+      const q = await driveSend(url, null, { "Content-Range": "bytes */" + total }, null);
+      if (q.status >= 200 && q.status < 300) { report(total); return done(q); }   // everything had arrived
+      if (q.status === 308) { at = rangeEnd(q.range); report(at); }
+      else if (q.status === 404 || q.status === 410) throw new Error("Drive upload " + q.status + ": the upload session expired, try again");
+    } catch (e) { if (/expired/.test(e.message || "")) throw e; }   // the question failed too: retry the same chunk
+  }
+}
+// Progress text for the upload bar (v3.04): "Uploading 120 of 431 MB · 6 min left" (time left from the average
+// speed so far, after ~10 s). Returns the onPct callback for drivePut.
+const BIG_UPLOAD = 200 * 1048576;
+const mbOf = (n, total) => { const v = n / 1048576; return total >= 10 * 1048576 ? String(Math.round(v)) : v.toFixed(1); };
+function upProgress(verb, size) {
+  const t0 = Date.now(), note = size > BIG_UPLOAD ? "Large file. Keep PowerPoint open." : "";
+  let last = 0;
+  const show = (f, sent) => {
+    sent = sent == null ? f * size : sent; last = sent;
+    let text = verb + " " + mbOf(sent, size) + " of " + mbOf(size, size) + "\u00A0MB";
+    const secs = (Date.now() - t0) / 1000;
+    if (secs >= 10 && sent > 0 && sent < size) {
+      const left = ((size - sent) / sent) * secs;
+      text += " \u00B7 " + (left < 60 ? "<1" : Math.round(left / 60)) + "\u00A0min left";
+    }
+    dvBar(text, f, note);
+  };
+  show(0, 0);
+  const tick = setInterval(() => show(last / size, last), 5000);   // time left keeps moving between chunks
+  show.stop = () => clearInterval(tick);
+  return show;
 }
 // ---- Embedded fonts: exported slides don't carry the fonts a customer's deck embeds (e.g. brand fonts that aren't
 // installed), so the compiled deck falls back to other fonts. The DM chooses the customer's original once per order;
@@ -3863,8 +3924,9 @@ async function dvFontsChoose(file) {
   try { DV.fonts = await readEmbeddedFonts(file); await cmpPut("fonts:" + DV.order, DV.fonts); dvFontsShow(); }
   catch (e) { dvFontsShow("err", "Couldn't read " + file.name + ": " + (e.message || e) + "."); }
 }
-function dvBar(text, f) {
+function dvBar(text, f, note) {
   $("dvBar").hidden = false; $("dvBarText").textContent = text;
+  $("dvBarNote").hidden = !note; $("dvBarNote").textContent = note || "";
   $("dvBarPct").textContent = f == null ? "" : Math.round(f * 100) + "%";
 }
 function dvLock(on) {
@@ -3893,11 +3955,9 @@ async function uploadFinal() {
     dvBar("Reading the file…", 0);
     let blob = await readWholeFile((f) => dvBar("Reading the file…", f));
     if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { step = "fonts"; dvBar("Adding the embedded fonts…", null); blob = (await addFonts(blob, DV.fonts)).blob; }
-    const mb = (blob.size / 1048576).toFixed(1) + " MB";
     step = "start"; const st = await driveCall("start", { order: DV.order, stage, name, size: blob.size });
-    const verb = st.replacing ? "Replacing file " : "Uploading file ";
-    dvBar(verb + mb, 0);
-    step = "upload"; const up = await drivePut(st.uploadUrl, blob, (f) => dvBar(verb + mb, f));
+    const prog = upProgress(st.replacing ? "Replacing" : "Uploading", blob.size);
+    step = "upload"; let up; try { up = await drivePut(st.uploadUrl, blob, prog); } finally { prog.stop(); }
     step = "finish"; const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
     DV.size = blob.size;
     recordStageDeck(DV.order, stage, mk);   // v2.98, fire and forget
@@ -3959,22 +4019,22 @@ async function uploadPreviews(order, stage) {
     dvBar("Making previews " + (i + 1) + "/" + n, i / n);
     jpgs.push({ name: order + "_Slide " + String(first + i).padStart(w, "0") + ".jpg", blob: await slideJpeg(ids[i]) });
   }
-  const mb = (jpgs.reduce((t, j) => t + j.blob.size, 0) / 1048576).toFixed(1) + " MB", total = jpgs.reduce((t, j) => t + j.blob.size, 0);
-  dvBar("Uploading previews " + mb, 0);
+  const total = jpgs.reduce((t, j) => t + j.blob.size, 0);
   let st;
   try { st = await driveCall("previews", { order, stage, files: jpgs.map((j) => ({ name: j.name, size: j.blob.size })) }); }
   catch (e) { if (/unknown action/i.test(e.message || "")) throw new Error("the Drive upload function needs an update"); throw e; }
   const url = {}; (st.uploads || []).forEach((u) => { url[u.name] = u.uploadUrl; });
+  const prog = upProgress("Uploading previews", total);
   let next = 0, sent = 0;
   const worker = async () => {
     while (next < n) {
       const j = jpgs[next++];
       if (!url[j.name]) throw new Error("no upload link for " + j.name);
       await drivePut(url[j.name], j.blob, () => {}, "image/jpeg");
-      sent += j.blob.size; dvBar("Uploading previews " + mb, sent / total);
+      sent += j.blob.size; prog(sent / total, sent);
     }
   };
-  await Promise.all([worker(), worker(), worker()]);
+  try { await Promise.all([worker(), worker(), worker()]); } finally { prog.stop(); }
   return { count: n, link: st.folderLink };
 }
 function dvPrevShow() {
@@ -4021,9 +4081,8 @@ async function uploadPdf(stage) {
   const blob = await readWholeFile((f) => dvBar("Making the PDF\u2026", f), true);
   const st = await driveCall("start", { order: DV.order, stage, name: d.name, size: blob.size, kind: "pdf" });
   if (st.kind !== "pdf" || !/\.pdf$/i.test(st.fileName || "")) throw new Error("the Drive upload function needs an update");   // an older function would aim at the .pptx
-  const mb = (blob.size / 1048576).toFixed(1) + " MB";
-  dvBar("Uploading PDF " + mb, 0);
-  const up = await drivePut(st.uploadUrl, blob, (f) => dvBar("Uploading PDF " + mb, f), "application/pdf");
+  const prog = upProgress("Uploading PDF", blob.size);
+  let up; try { up = await drivePut(st.uploadUrl, blob, prog, "application/pdf"); } finally { prog.stop(); }
   const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name: d.name, kind: "pdf" });
   return { link: fin.link };
 }

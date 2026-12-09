@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Chunked Drive upload (v3.04):** test a 400 MB+ upload on Windows first, then Mac (pulling the network cable mid-way should resume, not restart).
 - **Too-big slide files (v3.01):** SQL ran and `drive-upload` redeployed (9 Dec 2026). Test with a real slide over 50 MB: the file lands in `<order>/Slides for compile/`, the DM opens it from the compile screen and the dashboard.
 - **Big slide files:** compile inserting the Drive copy by itself (later; today the DM pastes it in).
 - **Internal order switch in later stages (reminder, 8 Dec 2026):** today the switch shows only when an order is first assigned; later stages keep the setting and can't change it. Not needed so far. Revisit if a DM needs to fix a wrong setting (e.g. allow it in Adjust while the order is still in its first stage).
@@ -35,6 +36,7 @@
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
+- **#354635 (Danny, Windows):** a 431 MB upload looked stuck at 0%; DM saved by hand. Chunked upload in v3.04.
 - **#354971 (Anwar):** wrong Order ID; the old order's sends kept showing after switching. Fixed in v3.02; resolved by hand (Danny deleted the wrong sends).
 - **#354635 (Ria):** a slide copied from a teammate's file took the teammate's position 20. Workaround: duplicate the slide. Fixed in v3.01.
 - **#354635 (Bagus):** slide with a video was 56 MB, over the 50 MB limit. v3.01: the file goes to the order's Drive folder; the DM opens the link and pastes it in.

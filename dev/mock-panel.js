@@ -177,18 +177,37 @@ if(qs.get('bigids')){setTimeout(()=>{if(!/^cust/.test(ids[0]||''))return;ids.spl
 // Drive (phase 3): ?drive=fail makes the upload fail (prevfail: only the slide previews, prevold: drive-upload not redeployed yet; v2.94: big = 245 MB file, pdffail, gsfail); ?delivery=1 = a compiled file opened again (needs dm=1)
 {const dm=qs.get('drive'),files={};
  if(qs.get('delivery')){ids.splice(3);settings['slideshot.delivery']=JSON.stringify({order:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock1/view'});settings['slideqa.orderSet']='';db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock1/view',uploaded_at:iso(60)});}
- window.__readFile=(onPct,pdf)=>new Promise(ok=>{let i=0;const iv=setInterval(()=>{onPct(++i/4);if(i===4){clearInterval(iv);ok(new Blob([new Uint8Array((pdf?1.6:dm==='big'?245:3)*1048576)]))}},120)});
- window.__fileSize=()=>new Promise(ok=>setTimeout(()=>ok((dm==='big'?245:3)*1048576),300));
+ window.__readFile=(onPct,pdf)=>new Promise(ok=>{let i=0;const iv=setInterval(()=>{onPct(++i/4);if(i===4){clearInterval(iv);ok(new Blob([new Uint8Array(Math.round((pdf?1.6:dm==='huge'?430:dm==='big'?245:3)*1048576))]))}},120)});
+ window.__fileSize=()=>new Promise(ok=>setTimeout(()=>ok((dm==='huge'?430:dm==='big'?245:3)*1048576),300));
  window.__driveCall=async(action,b)=>{await new Promise(r=>setTimeout(r,150));
   // v3.01 too-big slide files to Drive: ?bigdrive=old (drive-upload not redeployed: DMs only) | fail (the upload fails)
   const bd=qs.get('bigdrive');
-  if(action==='bigslide_start'){if(bd==='old')return Promise.reject(new Error('Only a DM can upload final files.'));const k='big/'+b.order+'/'+b.slide;files[k]=files[k]||{id:'mockbig'+Math.random().toString(36).slice(2,8),fn:b.order+'_Slide '+b.slide+'.pptx'};return{uploadUrl:'mock:'+k,fileName:files[k].fn}}
+  if(action==='bigslide_start'){if(bd==='old')return Promise.reject(new Error('Only a DM can upload final files.'));const k='big/'+b.order+'/'+b.slide;files[k]=files[k]||{id:'mockbig'+Math.random().toString(36).slice(2,8),fn:b.order+'_Slide '+b.slide+'.pptx'};window.__driveReset('mock:'+k);return{uploadUrl:'mock:'+k,fileName:files[k].fn}}
   if(action==='bigslide_finish'){if(bd==='fail')return Promise.reject(new Error('Drive 503: backend error'));return{link:'https://drive.google.com/file/d/'+b.fileId+'/view',name:'x'}}
   if(action==='slides'){if(dm==='gsfail')return Promise.reject(new Error('Drive 500: conversion failed'));return{link:'https://docs.google.com/presentation/d/mockgs'+Math.random().toString(36).slice(2,6)+'/edit',name:b.order+'_'+b.name+'_'+b.stage}}
-  if(action==='start'){const pdf=b.kind==='pdf',fn=b.order+'_'+b.name+'_'+b.stage+(pdf?'.pdf':'.pptx'),k=b.order+'/'+b.stage+(pdf?'/pdf':'');const rep=!!files[k]&&files[k].fn===fn;files[k]=files[k]&&rep?files[k]:{id:'mock'+Math.random().toString(36).slice(2,8),fn};return{uploadUrl:'mock:'+k,fileName:fn,path:k+'/'+fn,replacing:rep,kind:pdf?'pdf':'pptx'}}
-  if(action==='previews'){if(dm==='prevold')return Promise.reject(new Error('unknown action'));return{folderLink:'https://drive.google.com/drive/folders/mockprev',uploads:b.files.map(f=>({name:f.name,uploadUrl:'mockjpg:'+f.name})),removed:0}}
+  if(action==='start'){const pdf=b.kind==='pdf',fn=b.order+'_'+b.name+'_'+b.stage+(pdf?'.pdf':'.pptx'),k=b.order+'/'+b.stage+(pdf?'/pdf':'');const rep=!!files[k]&&files[k].fn===fn;files[k]=files[k]&&rep?files[k]:{id:'mock'+Math.random().toString(36).slice(2,8),fn};window.__driveReset('mock:'+k);return{uploadUrl:'mock:'+k,fileName:fn,path:k+'/'+fn,replacing:rep,kind:pdf?'pdf':'pptx'}}
+  if(action==='previews'){if(dm==='prevold')return Promise.reject(new Error('unknown action'));return{folderLink:'https://drive.google.com/drive/folders/mockprev',uploads:b.files.map(f=>(window.__driveReset('mockjpg:'+f.name),{name:f.name,uploadUrl:'mockjpg:'+f.name})),removed:0}}
   if(action==='finish'){const f=Object.values(files).find(x=>x.id===b.fileId);const link='https://drive.google.com/file/d/'+b.fileId+'/view';const i=db.deliveries.findIndex(d=>d.order_key===b.order&&d.stage===b.stage);const row={order_key:b.order,stage:b.stage,name:b.name,link,uploaded_at:new Date().toISOString()};if(i>=0)db.deliveries[i]=row;else db.deliveries.push(row);return{link,name:f.fn}}};
- window.__drivePut=(url,blob,onPct)=>url.startsWith('mockjpg:')?new Promise((ok,fail)=>setTimeout(()=>dm==='prevfail'?fail(new Error('Drive upload 503')):ok({id:'j'+Math.random().toString(36).slice(2,8)}),120)):new Promise((ok,fail)=>{let i=0;const iv=setInterval(()=>{onPct(++i/5);if(i===5){clearInterval(iv);if(dm==='fail'||(dm==='pdffail'&&url.endsWith('/pdf')))fail(new Error('the upload was interrupted (check your connection)'));else ok({id:files[url.slice(5)].id})}},150)});}
+ // v3.04: a fake resumable session per upload URL (chunks with Content-Range, "bytes */size" asks what it has).
+ // ?drive=huge: 430 MB file. &net=drop: the connection drops once at 60% (half a chunk arrived); noprog: no upload progress
+ // events (as a webview might); slow: ~0.6 s per 8 MB chunk (time left shows after 10 s). window.__upLog lists every request.
+ const net=qs.get('net'),sess={};let dropped=false;window.__retryWait=[150,150,150];window.__upLog=[];
+ const idFor=(url)=>url.startsWith('mockjpg:')?'j'+Math.random().toString(36).slice(2,8):files[url.slice(5)].id;
+ window.__driveReset=(url)=>{delete sess[url]};
+ window.__driveSend=(url,body,h,onLoaded)=>new Promise((ok,fail)=>{
+  const st=sess[url]=sess[url]||{got:0},cr=h['Content-Range'],total=cr?+cr.split('/')[1]:body.size,rng=()=>st.got?'bytes=0-'+(st.got-1):null;
+  const fin=()=>({status:200,range:null,text:JSON.stringify({id:idFor(url)})});
+  window.__upLog.push({url,cr:cr||'(whole)',size:body?body.size:0,had:st.got});
+  if(!body)return setTimeout(()=>ok(st.got>=total?fin():{status:308,range:rng(),text:''}),40);
+  if(url.startsWith('mockjpg:')&&dm==='prevfail')return setTimeout(()=>ok({status:503,range:null,text:''}),40);
+  const start=cr?+cr.slice(6).split('-')[0]:0,n=body.size;
+  if(start!==st.got)return setTimeout(()=>ok({status:308,range:rng(),text:''}),30);
+  const ms=!cr?750:net==='slow'?600:Math.max(60,n/8388608*60),steps=5;
+  const bad=dm==='fail'||(dm==='pdffail'&&url.endsWith('/pdf')),drop=net==='drop'&&!dropped&&!url.startsWith('mockjpg:')&&(start+n)/total>=0.6;
+  let i=0;const iv=setInterval(()=>{i++;if(onLoaded&&net!=='noprog')onLoaded(Math.round(n*i/steps));
+   if((drop||bad)&&i===3){clearInterval(iv);if(drop){dropped=true;st.got=start+Math.floor(n*0.5/262144)*262144;}return fail(new Error('the upload was interrupted (check your connection)'))}
+   if(i===steps){clearInterval(iv);st.got=start+n;ok(st.got>=total?fin():{status:308,range:'bytes=0-'+(st.got-1),text:''})}},ms/steps);
+ });}
 // Slide files: seeded shots count as saved unless ?file=missing; uploads take ~1.5 s (?file=slow: 6 s, ?file=fail: always fail)
 // ?big=N (v3.01, pilot #354635): the slide file at position N was too big to store (56 MB): a slide_files row with status
 // too_big and no file. With stage=…&dm=1 compile skips it; for a designer (st=seed&n=8&big=8) the bar says so.
