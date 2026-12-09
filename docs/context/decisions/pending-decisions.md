@@ -16,6 +16,7 @@
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
 - **Figma design** for the compile options (Confirm screen) and for FB in Assign an order (3 Dec 2026).
+- **FB treatment (built, one question left):** Revision stages have the four Feedback weights 0.25 / 0.5 / 1 / 4 per designer (a range is split by putting its slides under different weights), points show decimals, and the weights are stored in `slide_assignments.treatments` (no new column needed). Sample Draft and First Draft rows offer only FU / RD / RW. Is FB also needed there (the 3 Dec decision says feedback is a kind of work, not a stage)? **To discuss with Uda later (9 Dec 2026):** while a First Draft is being made the customer can also ask for revisions to the Sample Draft slides, so one order has two kinds of work at once (FU / RD / RW for the First Draft slides, FB for the revised sample slides).
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 - **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Choice made while building, to confirm: Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar.
@@ -29,12 +30,12 @@
   - a file with at least as many slides as the highest assigned position is the full deck;
   - make the purple note an explicit yes / no;
   - clear a wrongly saved flag on load;
-  - add a way to re-enter the Order ID. **Partly done:** the "Order ID has already been used" banner has **Go back** (v2.72).
+  - ~~add a way to re-enter the Order ID~~ **Done:** Go back on the "Order ID has already been used" banner (v2.72) and the pencil next to the Order ID (v3.02).
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
-- **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues
+- **#354971 (Anwar):** wrong Order ID; the old order's sends kept showing after switching. Fixed in v3.02; resolved by hand (Danny deleted the wrong sends).
 - **#354635 (Ria):** a slide copied from a teammate's file took the teammate's position 20. Workaround: duplicate the slide. Fixed in v3.01.
 - **#354635 (Bagus):** slide with a video was 56 MB, over the 50 MB limit. v3.01: the file goes to the order's Drive folder; the DM opens the link and pastes it in.
 - **Pilot #354830 (Danny, Windows):** compile stopped at slide 4 with a customer comment. Cause: the customer's deck had slide ids at PowerPoint's limit (2147483646), so the comments named an impossible id. **Fixed in v2.97, confirmed by Danny on Windows (7 Dec 2026): slide 4 kept its comments.** Kept: the v2.95 fallback (insert without comments if PowerPoint still refuses), the stop reason line and the `compile_errors` log.
@@ -64,4 +65,5 @@
   - reordering slides: no case yet;
   - slots created from the preview platform's comments: needs the platform's data;
   - Inner Platform integration (stages and assignments from the API): double entry is accepted for now.
+- Move sends to the right order when a designer changes the Order ID (option A, ~2–3× the work: RPC, slide files, feedback, clashes). Only if wrong Order IDs keep happening.
 - Partial compile: only the slides approved so far, with a warning naming the slides left out. Not needed yet (3 Dec 2026).

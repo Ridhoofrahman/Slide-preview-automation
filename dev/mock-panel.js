@@ -5,7 +5,11 @@ const qs=new URLSearchParams(location.search); const st=qs.get('st')||'notsent';
 const ids=[...Array(10)].map((_,i)=>'deck'+(i+1)+'#'+(i+1));
 const user={id:'u-bela',email:'bela@24slides.com',user_metadata:{name:'Bela',team:'Cascade'}};
 const settings={'slideqa.orderSet':'1','slideqa.project':'Order #45236','slideqa.fileKey':'fk-1234'};
-window.Office={HostType:{PowerPoint:1},EventType:{DocumentSelectionChanged:1},context:{requirements:{isSetSupported:()=>true},document:{url:'/x/45236_Deck.pptx',settings:{get:k=>settings[k]||'',set:(k,v)=>settings[k]=v,remove:k=>{delete settings[k]},saveAsync(cb){cb&&cb()}},addHandlerAsync(){}}},onReady(cb){setTimeout(()=>cb({host:'PowerPoint'}),20)}};
+// Document settings survive a reload of the panel (as in PowerPoint), so Change Order ID's reload keeps the new order
+{let saved=null;try{const nav=performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='reload')saved=JSON.parse(sessionStorage.getItem('mock.settings')||'null');else sessionStorage.removeItem('mock.settings');}catch(e){}
+ window.__mockSettingsSaved=saved;}
+const keepSettings=()=>{try{sessionStorage.setItem('mock.settings',JSON.stringify(settings))}catch(e){}};
+window.Office={HostType:{PowerPoint:1},EventType:{DocumentSelectionChanged:1},context:{requirements:{isSetSupported:()=>true},document:{url:'/x/45236_Deck.pptx',settings:{get:k=>settings[k]||'',set:(k,v)=>settings[k]=v,remove:k=>{delete settings[k]},saveAsync(cb){keepSettings();cb&&cb()}},addHandlerAsync(){}}},onReady(cb){setTimeout(()=>cb({host:'PowerPoint'}),20)}};
 window.PowerPoint={run:async(fn)=>{await fn({sync:async()=>{},presentation:{insertSlidesFromBase64(b64,o){if(window.__insThrow&&window.__insThrow(b64,ids,o))return;const i=ids.indexOf(o.targetSlideId);ids.splice(i<0?ids.length:i+1,0,window.__nextInsertId||('compiled'+(++window.__ins||(window.__ins=1))+'#'+Math.random().toString(36).slice(2,6)));window.__nextInsertId=null;window.__inserted=(window.__inserted||[]).concat([{after:o.targetSlideId,fmt:o.formatting,bytes:b64.length}])},slides:{load(){},get items(){return ids.map(id=>({id}))},getItem:(gid)=>({delete(){const i=ids.indexOf(gid);if(i>=0)ids.splice(i,1);window.__deleted=(window.__deleted||[]).concat(gid)},shapes:{load(){},items:(window.__shapes||[])},setSelectedShapes(ids){window.__selectedShapes=ids;},getImageAsBase64:()=>({value:window.__imgB64||'iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAACKElEQVR4nO3TMQ0AIQDAwOeFsGAI/2rwwEKa3Cno0jHX/oCm/3UAcM/AEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIO6hIAfmFdwRCAAAAAElFTkSuQmCC'}),exportAsBase64:()=>({value:window.__fccExport?btoa('SLIDE:'+gid):(window.__exportB64||'')})})},setSelectedSlides(a){const i=ids.indexOf(a[0]);if(i>=0)window.__sel=i+1;},getSelectedSlides:()=>({load(){},items:[{id:ids[(window.__sel||n)-1]}]})}})}};
 const now=Date.now(),iso=(m)=>new Date(now-m*60000).toISOString();
 const db={design_managers:new URLSearchParams(location.search).get('dm')?[{user_id:'u-bela'}]:[],slide_shots:[],shot_comments:[],
@@ -51,6 +55,15 @@ if(st==='waiting'||st==='ready'||st==='update') db.slide_shots.push({id:'s1',fil
 // ?gone=1: the file's saved order (#99999) was deleted, so it has no distribution rows: the order step asks again with a banner
 // ?gone=err: same file, but the distribution query fails (network): the saved order is kept
 if(qs.get('gone'))settings['slideqa.project']='Order #99999';
+// ?wrong=1 (v3.02, pilot #354971): the file was first linked to the wrong order #11111 (Bela assigned 1-5 there) and Bela sent
+// slides 1 and 10 (the latter moved to Slide 2) there; slide 1 has changes requested with Danny's comment. Change the Order ID to
+// 45236 with the pencil: none of #11111's sends, status or feedback may show. (Settings survive the reload, see above.)
+if(qs.get('wrong')){settings['slideqa.project']='Order #11111';
+ db.slide_assignments.push({order_key:'11111',order_name:'Order #11111',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[1,2,3,4,5]});
+ db.slide_shots.push({id:'w1',file_key:'fk-1234:u-bela',slide_id:ids[0],project:'Order #11111',slide_number:1,designer:'Bela',designer_id:'u-bela',team:'Cascade',status:'changes',reviewed_by:'Danny',reviewed_at:iso(30),version:2,image_path:'p',created_at:iso(40),total_slides:10},
+  {id:'w10',file_key:'fk-1234:u-bela',slide_id:ids[9],project:'Order #11111',slide_number:2,designer:'Bela',designer_id:'u-bela',team:'Cascade',status:'ready',version:1,image_path:'p',created_at:iso(35),total_slides:10});
+ db.shot_comments.push({id:'wc1',shot_id:'w1',author:'Danny',author_id:'u-danny',body:'Wrong order: this feedback belongs to #11111.',x:0.5,y:0.5,resolved:false,created_at:iso(30)});}
+if(window.__mockSettingsSaved)Object.keys(settings).forEach(k=>delete settings[k]),Object.assign(settings,window.__mockSettingsSaved);
 // ?ask=1: the file has no order yet ("Which order is this?")
 if(qs.get('ask'))settings['slideqa.orderSet']='';
 {const cm=qs.get('compile');if(cm){

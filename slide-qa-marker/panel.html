@@ -47,9 +47,13 @@
   .head-order { display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .head-slide { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
   .head-slideno { font-size: 12px; line-height: 16px; color: #6A7389; padding-right: 9px; }
-  .project { width: 100%; height: 32px; border: 1px solid transparent; background: transparent; font-size: 20px; line-height: 32px; font-weight: 500; padding: 0; border-radius: 6px; color: var(--ink); text-overflow: ellipsis; }
-  .project:hover { border-color: var(--line); }
-  .project:focus { border-color: var(--input-focus); background: var(--surface); outline: none; }
+  /* Order ID: read-only, selectable (v3.02); the pencil (Figma 1780:30660) shows on hover of the header box or on keyboard focus */
+  .project { display: block; height: 32px; font-size: 20px; line-height: 32px; font-weight: 500; color: #1B212C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; -webkit-user-select: text; cursor: text; }
+  .order-top { display: flex; align-items: center; gap: 4px; }
+  .order-edit { position: relative; flex: none; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 2px; background: none; color: #5C6480; cursor: pointer; opacity: 0; pointer-events: none; }   /* icon/neutral */
+  .order-edit::before { content: ""; position: absolute; inset: -6px; }   /* 24px hit area around the 12px icon */
+  .order-edit svg { width: 12px; height: 12px; }
+  .head-bar:hover .order-edit, .order-edit:focus-visible { opacity: 1; pointer-events: auto; }
   .link { border: 0; background: none; padding: 0; color: var(--link); cursor: pointer; text-decoration: underline; text-underline-position: from-font; font-size: 13px; line-height: 1.45; font-family: var(--font); }
   a.link { align-self: flex-start; }
   #reviewLinkWrap { display: flex; line-height: 0; }
@@ -543,7 +547,7 @@
   .order-label { font-size: 12px; line-height: 16px; color: #6A7389; }
 
   /* Working-file confirm (Figma: "Is this your working file for …") */
-  .work-confirm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 8px; background: #F0EBFC; }
+  .work-confirm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 9px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; }
   .wc-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #6035C4; }
   .wc-body { margin: 0; font-size: 12px; line-height: 16px; color: #454C63; }
   .wc-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
@@ -557,7 +561,7 @@
   .map-opt.on { background: #EEF4FF; color: #2557D4; font-weight: 500; }
   .map-used { font-size: 12px; color: #A3ADC2; }
 
-  .work-note { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; background: #F0EBFC; }
+  .work-note { display: flex; flex-direction: column; gap: 6px; padding: 9px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; }
   .work-note .wc-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #6035C4; }
   .work-note .wc-body { margin: 0; font-size: 12px; line-height: 16px; color: #454C63; }
 
@@ -576,6 +580,12 @@
   .order-gate .og-field input { height: 40px; padding: 8px; border: 1px solid #C2CCDB; border-radius: 8px; background: #FFFFFF; font-size: 14px; line-height: 20px; color: #1A1F2E; }
   .order-gate .og-field input::placeholder { color: #6A7389; }
   .order-gate .og-btn { height: 40px; border-radius: 8px; background: #2557D4; color: #FFFFFF; font: 500 14px/20px var(--font); box-shadow: var(--sh-xs); }
+  /* Change Order ID (v3.02, Figma 1782:30728): note 12px under the field, Cancel 8px under Continue */
+  .og-note { margin-top: -8px; padding: 7px 9px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; }   /* outline/soft/information (Uda, 9 Dec 2026: every purple banner has the border), background/accent/soft/information */
+  .og-note[hidden] { display: none; }
+  .og-note p { margin: 0; font-size: 14px; line-height: 20px; color: #454C63; overflow-wrap: anywhere; }
+  .og-btns { display: flex; flex-direction: column; gap: 8px; }
+  .order-gate .og-cancel { height: 40px; border-color: #DDE4EE; box-shadow: 0 2px 2px rgba(24, 39, 75, .05); }
   .og-band { margin-top: auto; height: 117px; line-height: 0; overflow: hidden; }
   .og-band-svg { width: 100%; height: 152px; display: block; }
   .og-wordmark { width: 79px; height: 13px; display: block; }
@@ -786,8 +796,9 @@
       </div>
       <div class="og-gone" id="orderGone" role="status" hidden><p id="orderGoneText"></p></div>
       <label class="field og-field"><span class="field-label">Order ID</span><input id="orderInput" inputmode="numeric" autocomplete="off" placeholder="#123456" aria-describedby="orderInputError"><span class="field-error" id="orderInputError" aria-live="polite"></span></label>
+      <div class="og-note" id="orderSent" hidden><p id="orderSentText"></p></div>
       <div class="work-note" id="orderWork" hidden><p class="wc-title" id="orderWorkTitle"></p><p class="wc-body">You're building these slides in a new file. We'll place them into the positions your DM assigned you. You can adjust the order later.</p></div>
-      <button id="orderBtn" class="primary og-btn" type="submit">Continue</button>
+      <div class="og-btns"><button id="orderBtn" class="primary og-btn" type="submit">Continue</button><button id="orderCancel" class="secondary og-cancel" type="button" hidden>Cancel</button></div>
     </form>
     <div class="og-band" aria-hidden="true"><svg class="og-band-svg" viewBox="0 0 320 152" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMin slice">
 <g clip-path="url(#ogb0)">
@@ -902,7 +913,7 @@
     <div class="container">
       <header class="head">
         <div class="head-bar">
-          <div class="head-order"><label class="order-label" for="projectName">Order ID</label><input id="projectName" class="project" aria-label="Order ID" spellcheck="false"></div>
+          <div class="head-order"><div class="order-top"><span class="order-label" id="orderLabel">Order ID</span><button type="button" class="order-edit" id="orderEdit" aria-label="Change Order ID"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.2 1.2036)" d="M7.5757 0.599793C7.36952 0.599793 7.18209 0.674767 7.05088 0.824715L5.94501 1.91184L7.68816 3.65499L8.77529 2.56786C8.92523 2.41791 9.00021 2.23048 9.00021 2.0243C9.00021 1.81812 8.92523 1.63069 8.77529 1.49948L8.11926 0.824715C7.96931 0.674767 7.78188 0.599793 7.5757 0.599793ZM1.74646 6.11039L3.48961 7.85354L7.25706 4.08609L5.51391 2.34294L1.74646 6.11039ZM1.35285 6.57898C1.31536 6.63521 1.27788 6.71018 1.25913 6.78516L0.678083 8.94066L2.81484 8.34087C2.88982 8.32212 2.96479 8.28464 3.02102 8.24715L1.35285 6.57898ZM6.61978 0.393614C6.86345 0.149948 7.21957 0 7.5757 0C7.93183 0 8.28795 0.149948 8.53162 0.393614L9.20639 1.06838C9.45005 1.31205 9.6 1.66817 9.6 2.0243C9.6 2.38043 9.45005 2.73655 9.20639 2.98022L3.69579 8.49082C3.48961 8.69699 3.24595 8.84694 2.96479 8.92192L0.565622 9.57794C0.415674 9.61543 0.246982 9.57794 0.134521 9.46548C0.0220595 9.35302 -0.034171 9.18433 0.0220595 9.03438L0.678083 6.63521C0.7718 6.35405 0.903005 6.11039 1.10918 5.90421L6.61978 0.393614Z" fill="currentColor"/></svg></button></div><span id="projectName" class="project" aria-labelledby="orderLabel projectName"></span></div>
           <div class="head-slide"><span class="head-slideno" id="headSlide"></span><span class="tag none" id="curStatus" hidden>Not sent yet</span></div>
         </div>
         <span id="reviewLinkWrap"></span>
@@ -990,7 +1001,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.01";
+const APP_VERSION = "3.03";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1226,9 +1237,13 @@ async function saveProfile(user) {
 }
 async function loadReviews() {
   // Mine = sent by this account from this file (including slides sent before per-designer keys existed)
-  const { data, error } = await S.sb.from("slide_shots").select("*").eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
+  let { data, error } = await S.sb.from("slide_shots").select("*").eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
   if (error) throw error;
-  S.myRows = data; pickLatest();
+  // v3.02 (pilot #354971): only my sends from this file's current order. Sends made while the file had another Order ID stay
+  // in that order (the DM deletes them) and never drive positions, status, versions or feedback here.
+  const ord = orderKey();
+  S.myRows = (data || []).filter((r) => orderId(r.project) === ord); pickLatest();
+  data = S.myRows;
   const ids = data.map((r) => r.id);   // every stage: the latest of the current stage is picked again when the stage model loads
   S.comments = {};
   if (ids.length) {
@@ -1239,7 +1254,7 @@ async function loadReviews() {
   // Slide files saved for compile (this file, mine); skipped quietly if the table isn't there yet
   const sf = await S.sb.from("slide_files").select("*").eq("file_key", fileKey());   // * : status / drive_link only after sql/slide-files-too-big.sql
   S.filesLoaded = !sf.error; S.savedFiles = {};
-  if (!sf.error) (sf.data || []).forEach((r) => { S.savedFiles[r.slide_id] = r; });
+  if (!sf.error) (sf.data || []).filter((r) => !(r.order_key || r.project) || orderId(r.order_key || r.project) === ord).forEach((r) => { S.savedFiles[r.slide_id] = r; });
   // Teammates working on the same order, in their own copies of the deck
   let team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage").eq("project", projectName()).neq("designer_id", S.user.id);
   if (team.error && /stage/.test(team.error.message || "")) team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of").eq("project", projectName()).neq("designer_id", S.user.id);
@@ -1305,7 +1320,7 @@ function render() {
   const status = shot ? shot.status : v.team ? v.team.status : null;
   const me = displayName(S.user);
 
-  if (document.activeElement !== $("projectName")) $("projectName").value = shownOrder(projectName());
+  $("projectName").textContent = shownOrder(projectName());
   const myTeam = S.myTeam;
   document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = me; });
   document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = myTeam || ""; });
@@ -2346,20 +2361,22 @@ async function enterApp(user, team) {
     const gone = await savedOrderGone();
     if (gone) { clearSavedOrder(); await askOrder(gone); }
   }
-  doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
   $("idBack").onclick = forgetOrder;
   if (!S.handlerAdded) {
     Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, debounce(refreshDeck, 250));
     S.handlerAdded = true;
   }
   S.isDM = await isDm();   // DMs and active temporary DMs: compile bar, no clash banner (v2.77)
-  await refreshDeck();
+  // v3.02: read the deck, my sends and the distribution before the first render, so a slide never shows its place in the
+  // file first and then jumps to its order position (the loading screen stays until then)
+  try { await readDeck(); S.thumbKey = null; } catch (e) { say($("msg"), "Couldn't read the presentation: " + e.message, "err"); }
   readFirstNum();   // background; re-maps and re-renders if the file doesn't start at slide 1
   try { await loadReviews(); } catch (e) { say($("msg"), "Couldn't load review status: " + e.message, "err"); }
   saveProfile(user);
   showDashboardLink(user);
   try { await loadAssignments(); } catch (e) {}
   applyWorkingMap();
+  doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
   render();
   subscribe();
   if (S.isDM) { cbarLoad(); setInterval(() => { if (!document.hidden && !CB.busy && $("compileView").hidden) cbarLoad(); }, 30000); }
@@ -2404,10 +2421,24 @@ function forgetOrder() {
   $("idBack").disabled = true;
   st.saveAsync(() => location.reload());
 }
+// Change Order ID (v3.02, pilot #354971; Figma 1780:30660, 1782:30728): the pencil next to "Order ID" opens the order step
+// again, with Cancel. Only a confirmed new order replaces this file's order and the positions tied to it (ORDER_KEYS); sends
+// already made stay in the old order (the DM deletes them), and the panel then reads only the new order's sends.
+function changeOrder() {
+  askOrder(null, { change: true, old: orderKey(), sent: (S.myRows || []).length > 0 });
+}
 // goneId: the file's saved order was deleted (by a DM or the 30-day retention), so the step says which one (v2.80)
-function askOrder(goneId) {
+// opts.change: opened from the pencil (Cancel, the "stay there" note; a new order reloads the panel instead of resolving)
+function askOrder(goneId, opts) {
+  opts = opts || {};
   return new Promise((resolve) => {
     doneLoading(); $("appView").hidden = true; $("orderView").hidden = false;
+    $("orderBtn").disabled = false; $("orderWork").hidden = true;
+    $("orderCancel").hidden = !opts.change;
+    $("orderSent").hidden = !(opts.change && opts.sent);
+    if (opts.change && opts.sent) $("orderSentText").textContent = "Slides you sent to #" + opts.old + " stay there. Ask your DM to delete them.";
+    const close = () => { $("orderView").hidden = true; $("appView").hidden = false; $("orderCancel").hidden = true; $("orderSent").hidden = true; render(); $("orderEdit").focus({ focusVisible: false }); resolve(null); };
+    $("orderCancel").onclick = close;
     $("orderGone").hidden = !goneId;
     if (goneId) $("orderGoneText").textContent = "This file is linked to Order ID #" + goneId + ", which no longer exists. Enter a new Order ID for this deck.";
     document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = displayName(S.user); });
@@ -2446,8 +2477,18 @@ function askOrder(goneId) {
         }
         checkedId = id;
       }
+      const workfile = $("orderWork").hidden ? "" : orderId(order);
+      if (opts.change) {
+        if (orderId(order) === opts.old) { close(); return; }   // the same order: nothing changes
+        const st = Office.context.document.settings;
+        ORDER_KEYS.forEach((k) => { try { st.remove(k); } catch (e2) {} });
+        st.set("slideqa.project", order); st.set("slideqa.orderSet", "1"); st.set("slideqa.workfile", workfile);
+        btn.disabled = true; $("orderCancel").disabled = true;
+        st.saveAsync(() => location.reload());   // start clean: positions, sends, feedback and subscriptions of the new order
+        return;
+      }
       docStore.set("slideqa.project", order); docStore.set("slideqa.orderSet", "1");
-      docStore.set("slideqa.workfile", $("orderWork").hidden ? "" : orderId(order));
+      docStore.set("slideqa.workfile", workfile);
       $("orderGone").hidden = true;
       resolve();
     };
@@ -4100,13 +4141,7 @@ Office.onReady(async (info) => {
   $("summaryToggle").onclick = () => { S.summaryOpen = !S.summaryOpen; try { localStorage.setItem("qa.summaryOpen", S.summaryOpen ? "1" : "0"); } catch (e) {} render(); };
   document.querySelectorAll(".foot-top").forEach((b) => { b.onclick = () => setFootOpen(!S.footOpen); });
   document.querySelectorAll(".foot-signout").forEach((b) => { b.onclick = async () => { setFootOpen(false); await signOutSafe(); showLogin(); }; });
-  hashAsYouType($("projectName"));
-  $("projectName").addEventListener("change", (e) => {
-    const v = canonicalOrder(e.target.value);
-    docStore.set("slideqa.project", v && v !== fileTitle() ? v : ""); if (v) docStore.set("slideqa.orderSet", "1");
-    render();
-    loadAssignments().then(render).catch(() => {});
-  });
+  $("orderEdit").onclick = changeOrder;
 
   const { data } = await S.sb.auth.getSession();
   if (data.session) afterSignIn(data.session.user); else showLogin();

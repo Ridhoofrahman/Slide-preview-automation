@@ -24,8 +24,10 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (8 Dec 2026)
-- Panel **v3.01**:
+## Status (9 Dec 2026)
+- Panel **v3.03**:
+  - every purple info banner has the purple border (`outline/soft/information`), also the new Order ID note and the working-file note (v3.03, 9 Dec 2026);
+  - the header Order ID is read-only text; a pencil on hover / keyboard focus opens the order step again with Cancel and a note when slides were already sent to the old order; the panel only shows sends from the file's current order (pilot #354971; v3.02, 9 Dec 2026, mock-tested);
   - a slide with the same slide id as a teammate's sent slide stays on its own position (pilot #354635); slide files over 50 MB are recorded and copied to the order's Drive folder, skipped by compile and named on Confirm and Done with an Open slide file link for the DM to paste in, with a "Too big to compile" band and Open on Drive on the dashboard (v3.01, mock-tested; SQL and `drive-upload` live 9 Dec 2026);
   - Content check, fewer false positives: moved text (a heading split into its own shape) isn't reported, table marks that became icons are one **Marks in table** row with row · column labels, slide numbers are ignored (v3.00, 8 Dec 2026, pilot deck Manhattan Yard Management; engine run in Node on the real files, panel mock-tested);
   - "Compare original" is renamed **Content check**; a **Final content check** runs by itself after compiling a Sample Draft or First Draft (and when a compiled file is reopened) and lists the slides that differ from the customer's original; on a compiled file DMs get Content check on every compiled slide (v2.99, 8 Dec 2026, mock-tested);

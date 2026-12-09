@@ -18,6 +18,7 @@
 - Assignments map to order positions. Positions held by sent slides are locked; a sent slide may move with its next version. A designer may replace their own sent slide with another slide; it becomes the next version of that position. A designer's sent slide that is no longer in the file frees its position. Other designers' positions stay locked.
 - One position = one slide across files: the newest send replaces the same designer's older sends and sends from earlier stages; versions continue across files (v2.87). When the DM moves a position to another designer mid-stage, the new assignee's send takes over and the earlier designer's stays as history. Two designers at one position within the current stage are otherwise still "sent twice". **With explicit stages (Revision rounds, below) positions are per stage**; this cross-stage rule stays for orders running under the v2.86 rule.
 - A deck whose saved order was deleted (by a DM or by the 30-day retention) asks for the Order ID again, with a banner naming the old ID.
+- A file's sends belong to its current order; the Order ID is changed only through the pencil and the order step; changing it never moves earlier sends (the DM deletes them) (Uda, 9 Dec 2026, v3.02).
 
 - Order IDs are always written with "#" (#351265), also in titles ("Order #351265") (Uda, 7–8 Dec 2026).
 
@@ -161,6 +162,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 
 ## Visual
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
+- Purple info banners (rounded boxes on `background/accent/soft/information`) always have the 1px purple border `outline/soft/information` #BDA6EE, also where Figma draws none (Uda, 9 Dec 2026, panel v3.03). Not for the full-width review band (`.rv-sbanner.info`) or tags.
+- New order-step notes follow the step's existing spacing (20px between blocks), not a tighter Figma frame (Uda, 9 Dec 2026).
 
 ## Pilot
 - Teams Cosmic and Horme, one week from 1 Dec 2026.

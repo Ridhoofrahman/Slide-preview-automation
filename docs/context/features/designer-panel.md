@@ -6,6 +6,13 @@
 - The choice is saved inside the .pptx (document settings).
 - **Same Order ID, different deck:** the banner "Order ID has already been used" has **Go back** (v2.72), which clears the saved order and asks again.
 - Deleted order: if the saved order no longer exists, the panel clears it and asks again, with the banner 'This file is linked to Order ID #{id}, which no longer exists. Enter a new Order ID for this deck.' (v2.80). A failed check keeps the order.
+- **Change Order ID** (v3.02, pilot #354971; Figma 1780:30660, 1782:30728):
+  - the Order ID in the header is plain text: it can be selected and copied, not typed into;
+  - a pencil button ("Change Order ID") sits right after the "Order ID" label. It shows only while the pointer is over the header box (Order ID, slide number, status) or while it has keyboard focus (reachable with Tab). Nothing else in the header moves;
+  - the pencil opens "Which order is this?" with an empty Order ID field and a **Cancel** button under Continue (Cancel returns to the slide, nothing changes). The first-time step has no Cancel;
+  - if this file already sent slides to the current order, a note under the field says "Slides you sent to #{old} stay there. Ask your DM to delete them." (purple banner with border, v3.03). Nothing is moved or deleted;
+  - the usual checks still run (format, order not found, working-file note). Continue with a new order replaces this file's order and the positions tied to it, then reloads the panel; the same order changes nothing.
+- **The panel only reads my sends from the file's current order** (v3.02): sends made while the file had another Order ID don't show (status, feedback, positions, versions, slide files). Switching back shows them again. The first screen waits until sends and distribution are loaded, so a slide no longer shows its place in the file first and then jumps.
 
 ## Header and tags
 - Header: Order ID, and Slide N (or "Slide 9 → Slide 4" when moved), plus a status tag.
