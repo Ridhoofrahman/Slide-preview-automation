@@ -25,14 +25,15 @@
 6. The DM copies the link for the PM.
 
 ## Status (8 Dec 2026)
-- Panel **v3.00**:
+- Panel **v3.01**:
+  - a slide with the same slide id as a teammate's sent slide stays on its own position (pilot #354635); slide files over 50 MB are recorded and copied to the order's Drive folder, skipped by compile and named on Confirm and Done with an Open slide file link for the DM to paste in, with a "Too big to compile" band and Open on Drive on the dashboard (v3.01, mock-tested; SQL and `drive-upload` live 9 Dec 2026);
   - Content check, fewer false positives: moved text (a heading split into its own shape) isn't reported, table marks that became icons are one **Marks in table** row with row · column labels, slide numbers are ignored (v3.00, 8 Dec 2026, pilot deck Manhattan Yard Management; engine run in Node on the real files, panel mock-tested);
   - "Compare original" is renamed **Content check**; a **Final content check** runs by itself after compiling a Sample Draft or First Draft (and when a compiled file is reopened) and lists the slides that differ from the customer's original; on a compiled file DMs get Content check on every compiled slide (v2.99, 8 Dec 2026, mock-tested);
   - Revision rounds: every stage has its own slides and versions; new slides map to their numbers (or the panel asks); revision compile adds new slides after the last slide and alternatives last, warns on another slide count, records the final file's slide count after the Drive upload (v2.98, 8 Dec 2026, mock-tested; dashboard stages and Add revision built the same day);
   - customer comments on compile work in decks whose slide ids are at PowerPoint's limit (the real cause of #354830; v2.97, confirmed by Danny in PowerPoint for Windows on 7 Dec 2026);
   - customer comments on compile: the slide file's own id now matches the id its comments name (guess for PowerPoint for Windows refusing it with InvalidArgument), plus a logged one-time probe when Windows still refuses (v2.96, pilot order #354830, mock-tested);
   - compile goes on when PowerPoint refuses a slide with customer comments (that slide goes in without them, the Done screen names it); a stopped compile says why under Try again; every compile or Drive upload error is logged in `compile_errors` (v2.95, pilot order #354830, mock-tested);
-  - Drive form: Also save as PDF file / Google slides, each with its own link card (v2.94, mock-tested; `drive-upload` needs a redeploy);
+  - Drive form: Also save as PDF file / Google slides, each with its own link card (v2.94, mock-tested; `drive-upload` redeployed 9 Dec 2026);
   - upload progress bar at the bottom of the panel without its own light box, text and percentage 12px (v2.93);
   - simpler compile panel (Figma 1668:3501): warnings while checking with Continue anyway, stage + slides on every screen, "After compiling" at the bottom, no Stage field on the Drive form, confetti when everything is on Drive (v2.92, mock-tested);
   - customer comments on replaced slides move to the new slide on compile (v2.91, mock-tested; the approach was tested in PowerPoint for Mac with the Comments Lab, Windows not yet);

@@ -1,6 +1,8 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Too-big slide files (v3.01):** SQL ran and `drive-upload` redeployed (9 Dec 2026). Test with a real slide over 50 MB: the file lands in `<order>/Slides for compile/`, the DM opens it from the compile screen and the dashboard.
+- **Big slide files:** compile inserting the Drive copy by itself (later; today the DM pastes it in).
 - **Internal order switch in later stages (reminder, 8 Dec 2026):** today the switch shows only when an order is first assigned; later stages keep the setting and can't change it. Not needed so far. Revisit if a DM needs to fix a wrong setting (e.g. allow it in Adjust while the order is still in its first stage).
 - **Revision rounds:** confirm with stakeholders (back after 11 Dec) that delivered alternatives become regular slides and new slides go after them.
 - **Compile options (v2.90):** test in real PowerPoint: Only approved slides deletes the other slides; Replace again on that file; First Draft after a Sample Draft adds the unreassigned sample slides. Tested with mock data only.
@@ -17,7 +19,7 @@
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 - **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Choice made while building, to confirm: Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar.
-- **Also save as (v2.94, mock-tested):** redeploy `drive-upload` (new `kind: "pdf"` and action `slides`); until then the PDF and Google Slides cards show "the Drive upload function needs an update" (the .pptx and JPGs still work). Then test in real PowerPoint, Mac and Windows: the PDF export (`getFileAsync` PDF), a Google Slides copy, a file over 100 MB. To decide: should Replace file keep the Google Slides link (overwrite the copy instead of a new one)?
+- **Also save as (v2.94, mock-tested):** `drive-upload` redeployed 9 Dec 2026 (with v3.01). Test in real PowerPoint, Mac and Windows: the PDF export (`getFileAsync` PDF), a Google Slides copy, a file over 100 MB. To decide: should Replace file keep the Google Slides link (overwrite the copy instead of a new one)?
 
 ## To build (agreed)
 - **Revision rounds: explicit stages** (Uda, 7–8 Dec 2026; Figma 1719:8845; see `design-decisions.md`). **Built 8 Dec 2026 (dashboard + panel v2.98), mock-tested only; live since commit 91d00cf (with v2.99), not yet tested in real PowerPoint.** Build order was: data and logic, review page, dialog, add-in. Includes the former "stage-aware positions" item (earlier-stage slides don't lock current-stage positions).
@@ -33,6 +35,8 @@
 - **FB treatment** (3 Dec 2026; see `features/distribution.md`): Feedback 0.25 / 0.5 / 1 / 4 per slide, several FB rows per range, decimal points (needs a database column too).
 
 ## Known issues
+- **#354635 (Ria):** a slide copied from a teammate's file took the teammate's position 20. Workaround: duplicate the slide. Fixed in v3.01.
+- **#354635 (Bagus):** slide with a video was 56 MB, over the 50 MB limit. v3.01: the file goes to the order's Drive folder; the DM opens the link and pastes it in.
 - **Pilot #354830 (Danny, Windows):** compile stopped at slide 4 with a customer comment. Cause: the customer's deck had slide ids at PowerPoint's limit (2147483646), so the comments named an impossible id. **Fixed in v2.97, confirmed by Danny on Windows (7 Dec 2026): slide 4 kept its comments.** Kept: the v2.95 fallback (insert without comments if PowerPoint still refuses), the stop reason line and the `compile_errors` log.
 - **Pilot (#354513, Danny):** customer comments on replaced slides were lost on compile. Built in v2.91 (mock-tested; approach tested in PowerPoint for Mac). **Still to test:** a real compile on Mac and on **Windows** (no Windows device on 4 Dec; ask a pilot DM on Windows), and a big deck. See `features/compile-and-drive.md`, Customer comments.
 - **Pilot (#354513):** revision sent from another file showed every revised slide twice. Fixed in v2.87. Confirmed by Danny on 3 Dec 2026 after reloading the dashboard (one card per position). His compile screen also showed Revision 1 with Ria's slides 2, 4, 6, 8, 10 (v2.86 works); he had opened the customer's original deck, not the First Draft, so the other 7 slides would have stayed undesigned.

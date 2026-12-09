@@ -8,7 +8,7 @@
 
 | File | Role |
 |---|---|
-| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.00) |
+| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.01) |
 | `review-app.html` | The dashboard |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |

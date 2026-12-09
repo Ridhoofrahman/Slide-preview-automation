@@ -11,6 +11,7 @@
 ## Orders and distribution
 - Order identity = order number. Revisions keep the same ID as their First Draft (Inner Platform).
 - Distribution is per stage; only the latest stage counts.
+- Sent positions follow the designer: another designer's send never moves my slide, even with the same slide id (Uda, 9 Dec 2026, v3.01).
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8, Feedback (FB) 0.25 / 0.5 / 1 / 4 per slide (3 Dec 2026).
 - The stage follows the Inner Platform: the follow-up of a Sample Draft is the First Draft (3 Dec 2026).
 - Feedback is per slide (a treatment), not a stage (3 Dec 2026).
@@ -102,6 +103,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 ## Compile
 - **One flow for every stage:** the DM opens the file to compile in and Slideshot replaces only the stage's approved slides: the customer's original for a First Draft, the file sent to the customer last (or sent back) for a revision (v2.88: copy per stage; a non-blocking warning when a revision is compiled in a file Slideshot never compiled or uploaded for the order).
 - No starter download.
+- Slide files over the 50 MB storage limit go to the order's Google Drive folder `Slides for compile`; the DM opens the link and pastes the slide in by hand; they don't block compiling. Automatic insertion comes later (Uda, 9 Dec 2026, v3.01).
 - The Compile bar is DM-only and shows progress before every slide is approved.
 - The confirm screen uses stage-neutral copy (`{stage}`, per-designer ranges).
 - No **Embedded fonts** step in the Drive form (v2.81): the customer's file already carries its embedded fonts, also on Drive (Uda's test, 2 Dec 2026).

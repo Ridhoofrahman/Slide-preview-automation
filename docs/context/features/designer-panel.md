@@ -17,9 +17,16 @@
 
 ## Sending and versions
 - **Mark slide N ready for review** sends the image and the slide .pptx ("Sending file… n%" → "File sent!").
+- **Slide file over 50 MB** (the storage limit, e.g. a slide with a video; v3.01): the slide itself is sent for review as usual; the size is recorded (`slide_files` status `too_big`) and the file goes to the order's Google Drive folder `Slides for compile` instead: "Sending file to Google Drive… n%", then "File sent to Google Drive" (fades). A Drive error retries like any file (Retry). If the Drive copy can't be made (SQL not run, or `drive-upload` not redeployed yet): "File too big to send (56 MB)" with "Share this slide's file with your DM (e.g. on Slack)." The bar still shows that after the panel reopens, with Retry. Needs `sql/slide-files-too-big.sql` and the redeployed `drive-upload`. Mock: `/panel?n=2&file=big` (`&bigdrive=old|fail`), `/panel?st=seed&n=8&big=8` (`&bigdrive=link`: on Drive, nothing shown).
 - **Note for the DM:** pen icon, added before sending.
 - **New versions:** "Upload the latest version" → "Send vN". Older versions stay visible to the DM.
 - **Version numbers continue across files** (v2.87): a send continues the position's series, after its highest version and its number of sends, so a revision done in another file doesn't restart at v1 (First Draft v1-v3 in file A + v1 in file B → the next send is v5). The panel shows the same labels as the dashboard.
+
+## Which position a slide takes (v3.01, pilot #354635)
+- A sent position places a slide of this file only when that send is **mine** (same designer, any file: a revision done in another file keeps its positions, v2.87), or comes from this very file (same file and slide id).
+- Another designer's send never moves my slide, even when my slide has the same PowerPoint slide id (a file or slide copied from a teammate's file keeps its ids). Their position stays taken ("Slide 20 · sent" in Change slide position).
+- Safety net: a slide never lands on a position assigned to someone else unless the designer picked it or their own send is there; it stays on its own position (else Not to work).
+- Pilot #354635 (Ria): her slide 2 had the id of Bagus's sent slide 20, so the panel showed "Slide 2 → Slide 20", "Assigned to Bagus…", his preview and no buttons. Workaround used: duplicate the slide (new id). Mock: `/panel?teamid=1&n=2`.
 
 ## Change slide position
 - Lets a slide be sent as another order position.

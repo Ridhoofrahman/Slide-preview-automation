@@ -4,6 +4,7 @@
 - **Strip** of every slide in order position, including "Not sent yet" placeholders.
   - One card per position (v2.87): sends of that position from every file (e.g. a revision done in another file) are one slide; the version picker lists them all as v1…vN by send time. Approved and progress counts use the same rule. If the DM moved the slide to another designer, the new assignee's send takes over (one card); otherwise two designers at one position within the current stage still show two cards.
 - **Designer filter** when 2+ designers work on the order.
+- **Too big to compile (56 MB)** (v3.01): a yellow band under the sender band when the shown version's slide file was over the 50 MB storage limit; compile skips it and the DM pastes it in by hand. With the Drive copy the band has **Open on Drive**; the tooltip says "Open it on Drive and paste it in.", else "Ask the designer for the file." Not in Figma. Mock: `/review?big=1&order=45236&slide=2` (`big=link`: with the Drive link).
 - The slide area doesn't rubber-band at the top or bottom (`overscroll-behavior: none`, 8 Dec 2026): the sticky strip stays still.
 - **Zoom.**
 - **Per slide:**

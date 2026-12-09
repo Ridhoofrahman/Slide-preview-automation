@@ -20,6 +20,10 @@
 //                                           returns {folderLink, uploads: [{name, uploadUrl}]}; a file with the same name is
 //                                           replaced (same link), older JPGs not in the list are moved to the trash, and the
 //                                           folder is shared with the domain (its files inherit that).
+//   bigslide_start {order, slide, size}     v3.01 (pilot #354635): a designer's one-slide file over the 50 MB Supabase limit goes to
+//                                           <order>/Slides for compile/<order>_Slide <slide>.pptx (same name = replaced). Returns {uploadUrl, fileName}.
+//   bigslide_finish {fileId, order}         shares it with the domain, returns {link}. Both: a DM, an active temporary DM, or a
+//                                           designer with slides assigned in that order (public.slide_assignments).
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   GOOGLE_SA_KEY     the whole service-account JSON key (paste it as is)
@@ -42,6 +46,7 @@ const JPEG = "image/jpeg";
 const PDF = "application/pdf";
 const GSLIDES = "application/vnd.google-apps.presentation";
 const PREVIEWS = "Preview Slides";
+const BIG = "Slides for compile";
 const API = "https://www.googleapis.com/drive/v3";
 const ALL = "supportsAllDrives=true";
 
@@ -110,7 +115,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "method not allowed" }, 405);
 
-  // Only signed-in Design Managers
+  // Signed-in Design Managers (and, for the bigslide actions only, a designer assigned in that order)
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u, error: ue } = await admin.auth.getUser(jwt);
   if (ue || !u?.user) return reply({ error: "Sign in to Slideshot first." }, 401);
@@ -122,11 +127,16 @@ Deno.serve(async (req) => {
     const t = await admin.from("temp_dms").select("id").eq("user_id", u.user.id).is("revoked_at", null).lte("starts_at", now).gt("ends_at", now).limit(1);
     ok = !!(t.data && t.data.length);
   }
-  if (!ok) return reply({ error: "Only a DM can upload final files." }, 403);
   if (!DRIVE_ID) return reply({ error: "DRIVE_ID is not set" }, 500);
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return reply({ error: "bad request" }, 400); }
+  // v3.01: a designer may upload their own too-big slide file for an order they are assigned in
+  if (!ok && (b.action === "bigslide_start" || b.action === "bigslide_finish") && /^\d{3,9}$/.test(String(b.order || ""))) {
+    const a = await admin.from("slide_assignments").select("order_key").eq("assignee_id", u.user.id).limit(500);
+    ok = !!(a.data || []).some((r: { order_key: string }) => String(r.order_key || "").replace(/\D/g, "") === String(b.order));
+  }
+  if (!ok) return reply({ error: "Only a DM can upload final files." }, 403);
   try {
     switch (b.action) {
       case "check": {
@@ -229,6 +239,33 @@ Deno.serve(async (req) => {
         const old = have.filter((f) => f.mimeType === JPEG && nameRe.test(f.name) && !want.has(f.name));
         await Promise.all(old.map((f) => drive(`/files/${f.id}?${ALL}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch((e) => console.error("drive-upload: trash", f.name, e))));
         return reply({ folderLink: `https://drive.google.com/drive/folders/${dir}`, uploads, removed: old.length });
+      }
+      case "bigslide_start": {
+        const order = String(b.order || ""), slide = String(b.slide || ""), size = Number(b.size || 0);
+        if (!/^\d{3,9}$/.test(order)) return reply({ error: "Order number should be digits only." }, 400);
+        if (!/^\d{1,4}[a-z]?$/.test(slide)) return reply({ error: "Bad slide number." }, 400);
+        if (!(size > 0) || size > 2 * 1024 * 1048576) return reply({ error: "The slide file should be 1 byte to 2 GB." }, 400);
+        const fileName = `${order}_Slide ${slide}.pptx`;
+        const dir = await folder(BIG, await folder(order, PARENT_ID));
+        const existing = await findOne(fileName, dir);
+        const origin = req.headers.get("origin") || ORIGINS[0];
+        const h = { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": PPTX, "X-Upload-Content-Length": String(size), Origin: origin };
+        const r = existing
+          ? await drive(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=resumable&${ALL}&fields=id,name`, { method: "PATCH", headers: h, body: "{}" })
+          : await drive(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&${ALL}&fields=id,name`, { method: "POST", headers: h, body: JSON.stringify({ name: fileName, parents: [dir], mimeType: PPTX }) });
+        const uploadUrl = r.headers.get("location");
+        if (!uploadUrl) throw new Error("Drive didn't return an upload URL");
+        return reply({ uploadUrl, fileName, replacing: !!existing });
+      }
+      case "bigslide_finish": {
+        const id = String(b.fileId || "");
+        if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return reply({ error: "bad file id" }, 400);
+        const f = await (await drive(`/files/${id}?${ALL}&fields=id,name,driveId,parents`)).json();
+        const dir = await findOne(BIG, await folder(String(b.order), PARENT_ID), FOLDER);
+        if (f.driveId !== DRIVE_ID || !dir || !(f.parents || []).includes(dir.id)) return reply({ error: "That file isn't in this order's Slides for compile folder." }, 403);
+        await drive(`/files/${id}/permissions?${ALL}`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "domain", domain: DOMAIN, role: "reader", allowFileDiscovery: false }) });
+        return reply({ link: `https://drive.google.com/file/d/${id}/view`, name: f.name });
       }
       default: return reply({ error: "unknown action" }, 400);
     }

@@ -1406,6 +1406,7 @@
   .rv-approved[hidden] { display: none; }
   .rv-approved.changes { background: #FFDADA; color: #D62020; }   /* background/accent/strong/danger, text/color/danger */
   .rv-approved.ver { background: #DED2F7; color: #6035C4; }     /* background/accent/strong/information, text/color/information */
+  .rv-approved.big { background: #FFEFBD; color: #AD7300; }     /* v3.01: background/accent/strong/warning, warning text (not in Figma) */
   .rv-approved .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .rv-approved .l > span:last-child { display: flex; }
   .rv-apav.bd-av { width: 24px; height: 24px; margin: 0; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; font-size: 10px; line-height: 22px; }
@@ -1413,6 +1414,8 @@
   .rv-apbtn:hover { text-decoration: underline; }
   .rv-apbtn:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
   .rv-apbtn[hidden] { display: none; }
+  a.rv-apbtn { text-decoration: none; }
+  a.rv-apbtn:hover { text-decoration: underline; }
 
   /* ---- Add / adjust a stage (Revision rounds, Figma 1730:11268, 1732:13173, 1733:14960, 1733:15468; copy from Uda's brief) */
   .as-adds { display: flex; gap: 20px; }                                   /* Add designer · Add additional slide: scale/400 */
@@ -1565,6 +1568,7 @@
         </div>
         <div class="rv-approved" id="approvedStrip" hidden><span class="l"><span>Approved by</span><span id="approvedBy"></span></span><button id="undoApproved" class="rv-apbtn" type="button">Cancel</button></div>
         <div class="rv-approved changes" id="decidedBanner" hidden><span class="l"><span>Change requested by</span><span id="decidedBy"></span></span><button id="undoDecision" class="rv-apbtn" type="button">Cancel</button></div>
+        <div class="rv-approved big" id="bigBanner" hidden><span class="l" id="bigText"></span><a id="bigLink" class="rv-apbtn" target="_blank" rel="noopener" hidden>Open on Drive</a></div>
         <div class="rv-approved ver" id="olderBanner" hidden><span class="l"><span id="olderText"></span></span><button id="toLatest" class="rv-apbtn" type="button">Check</button></div>
         <div class="rv-decision" id="decisionBox">
           <div class="rv-dmnote" id="rvNoteBox" hidden><span>Note for DM:</span><p id="rvNote"></p></div>
@@ -1713,6 +1717,10 @@ async function loadAll() {
   // Explicit stages (sql/revision-stages.sql); quietly empty if the table isn't there yet
   const os = await S.sb.from("order_stages").select("*");
   S.orderStages = os && !os.error ? os.data || [] : [];
+  // Slide files too big to store (panel v3.01, sql/slide-files-too-big.sql): the DM copies them by hand when compiling.
+  // Quietly empty until the SQL has run (no status column)
+  const tb = await S.sb.from("slide_files").select("*").eq("status", "too_big").limit(1000);
+  S.tooBig = {}; if (!tb.error) (tb.data || []).forEach((f) => { S.tooBig[f.file_key + "|" + f.slide_id] = f; });
   // Inner Platform links, one per order (sql/order-links.sql); quietly empty if the table isn't there yet
   const ol = await S.sb.from("order_links").select("order_key,link");
   S.orderLinks = {};
@@ -3250,6 +3258,11 @@ async function renderReview() {
   $("olderBanner").hidden = isLatest;
   $("olderText").textContent = verLabel(latest) + " is available";
 
+  // v3.01: this version's slide file was too big to store: compile skips it, the DM copies it from the designer's file
+  { const f = (S.tooBig || {})[shot.file_key + "|" + shot.slide_id], big = !!f && (f.shot_id ? f.shot_id === shot.id : f.version >= shot.version);
+    $("bigBanner").hidden = !big; $("bigText").textContent = big ? "Too big to compile (" + Math.round((f.size_bytes || 0) / 1048576) + "\u00A0MB)" : "";
+    const link = big && f.drive_link; $("bigLink").hidden = !link; if (link) $("bigLink").href = link; else $("bigLink").removeAttribute("href");
+    $("bigBanner").title = big ? "Compile skips this slide. " + (link ? "Open it on Drive and paste it in." : "Ask the designer for the file.") : ""; }
   $("rvNoteBox").hidden = !shot.note; $("rvNote").textContent = shot.note ? "\u201C" + shot.note + "\u201D" : "";
   $("rvBy").textContent = shot.designer || "\u2014"; $("rvBy").title = shot.designer || "";
   $("rvTeam").textContent = shot.team || "\u2014"; $("rvTeam").title = shot.team || "";

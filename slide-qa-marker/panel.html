@@ -127,6 +127,9 @@
   .sbar.fade { opacity: 0; }
   .sbar-row { display: flex; align-items: center; gap: 8px; padding: 8px 20px; font-size: 12px; line-height: 16px; font-weight: 500; color: #6A7389; }   /* text-xs/Medium, text/caption */
   .sbar-tx { flex: 1; min-width: 0; }
+  /* v3.01: under "File too big to send": the DM adds this slide by hand (text-xs, text/caption; dot 6 + gap 8 = 34px in) */
+  .sbar-sub { margin: -4px 0 0; padding: 0 20px 8px 34px; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .sbar-sub[hidden] { display: none; }
   .sbar-dot { display: none; flex: none; width: 8px; height: 8px; border-radius: 999px; background: #F23B3B; }   /* icon/danger */
   .sbar.err .sbar-dot { display: block; }
   .sbar.err .sbar-tx { color: #F23B3B; }
@@ -966,7 +969,7 @@
     </div>
 
     <div class="dock" id="dock">
-      <div class="sbar" id="cfile" hidden><div class="sbar-row"><span class="sbar-dot" aria-hidden="true"></span><span class="sbar-tx" id="cfileTx" role="status" aria-live="polite"></span><button type="button" class="sbar-retry" id="cfileRetry" hidden>Retry</button></div><div class="sbar-strip" id="cfileBar" role="progressbar" aria-label="Sending the file" hidden></div></div>
+      <div class="sbar" id="cfile" hidden><div class="sbar-row"><span class="sbar-dot" aria-hidden="true"></span><span class="sbar-tx" id="cfileTx" role="status" aria-live="polite"></span><button type="button" class="sbar-retry" id="cfileRetry" hidden>Retry</button></div><p class="sbar-sub" id="cfileSub" hidden>Share this slide&rsquo;s file with your DM (e.g. on Slack).</p><div class="sbar-strip" id="cfileBar" role="progressbar" aria-label="Sending the file" hidden></div></div>
       <p class="my-slides" id="mySlides" hidden></p>
       <section class="summary" id="summary" hidden aria-label="Order progress">
         <button class="summary-toggle" id="summaryToggle" aria-expanded="false" aria-controls="summaryGrid"><span id="summaryText"></span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -987,7 +990,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.00";
+const APP_VERSION = "3.01";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1234,7 +1237,7 @@ async function loadReviews() {
     res.data.forEach((c) => { (S.comments[c.shot_id] = S.comments[c.shot_id] || []).push(c); });
   }
   // Slide files saved for compile (this file, mine); skipped quietly if the table isn't there yet
-  const sf = await S.sb.from("slide_files").select("slide_id,version,size_bytes").eq("file_key", fileKey());
+  const sf = await S.sb.from("slide_files").select("*").eq("file_key", fileKey());   // * : status / drive_link only after sql/slide-files-too-big.sql
   S.filesLoaded = !sf.error; S.savedFiles = {};
   if (!sf.error) (sf.data || []).forEach((r) => { S.savedFiles[r.slide_id] = r; });
   // Teammates working on the same order, in their own copies of the deck
@@ -1572,11 +1575,17 @@ const myFileKeys = () => new Set([fileKey(), baseFileKey()]);
 // Where each slide currently sits in the order = the position of its latest sent version (what the DM sees).
 // v2.87 (positions.js): one position = one slide across files; a send superseded at its position (same designer, or
 // sent before the current stage was assigned) holds nothing. This file's rows win when another file has the same slide id.
+// v3.01 (pilot #354635, Ria): a send places a slide of this file only when it is mine (same designer, any file: a revision
+// from another file keeps its position, v2.87) or from this very file (same file_key + slide_id). Another designer's send
+// from another file keeps its position under its own key ("other:…"), so it still holds that position but never moves a
+// slide of mine that happens to share its slide id (a file copied from a teammate's keeps PowerPoint's slide ids).
+const isMyRow = (r) => !!S.user && (r.designer_id ? r.designer_id === S.user.id : (r.designer || "") === displayName(S.user));
+const posKey = (r, mineFk) => (isMyRow(r) || mineFk.has(r.file_key) ? r.slide_id : "other:" + r.file_key + "|" + r.slide_id);
 function sentPositions() {
   const latest = Object.values(SlidePositions.latestBySlide(orderRows())), sup = replacedRows(latest), mineFk = myFileKeys();
   const byId = {};
   latest.filter((r) => !sup.has(r) && !r.alternative_of && r.slide_number).sort((x, y) => (mineFk.has(x.file_key) ? 1 : 0) - (mineFk.has(y.file_key) ? 1 : 0) || String(x.created_at).localeCompare(String(y.created_at)))
-    .forEach((r) => { byId[r.slide_id] = r.slide_number; });
+    .forEach((r) => { byId[posKey(r, mineFk)] = r.slide_number; });
   // A slide of mine (this file) that a newer send took over gives its position up
   S.replacedIds = new Set(latest.filter((r) => sup.has(r) && mineFk.has(r.file_key) && (S.latest || {})[r.slide_id] === r).map((r) => r.slide_id));
   return byId;   // slide_id -> position
@@ -1683,6 +1692,7 @@ function mapPositions() {
     const free = slots.filter((n) => !used.has(n));
     S.slides.forEach((x) => { if (x.n == null && S.gaveUp.has(x.id)) x.n = 0; });   // replaced by another slide: "Not to work"
     S.slides.forEach((x) => { if (x.n == null) { x.n = free.shift() || 0; if (x.n) used.add(x.n); } });
+    keepOwn(used, pick);
     takeOver();
     return;
   }
@@ -1694,7 +1704,19 @@ function mapPositions() {
     if (S.gaveUp.has(x.id)) { x.n = 0; return; }   // replaced by another slide and its own place is taken: "Not to work"
     const v = vacated.find((y) => !used.has(y)); x.n = v || 0; if (v) used.add(v);
   });
+  keepOwn(used, pick);
   takeOver();
+}
+// Safety net (v3.01): a slide never lands on a position assigned to someone else unless I picked it or my own send is there;
+// it goes back to its own position (when free), else "Not to work"
+function keepOwn(used, pick) {
+  const me = S.user && S.user.id, owner = (n) => ((S.assign || {})[n] || {}).assignee_id || null;
+  S.slides.forEach((x) => {
+    if (!x.n || x.n === x.local || pick(x) === x.n || mySentAt(x.id, x.n)) return;
+    const o = owner(x.n); if (!o || o === me) return;
+    used.delete(x.n);
+    if (!used.has(x.local)) { x.n = x.local; used.add(x.local); } else x.n = 0;
+  });
 }
 // ---- alternative slides: an extra slide sent as an alternative of one of my assigned slides
 function savedAlts() { try { return JSON.parse(docStore.get("slideqa.alt") || "{}"); } catch (e) { return {}; } }
@@ -2132,14 +2154,50 @@ async function saveForCompile(shot, b64, tries) {
     if (!job.b64) throw new Error("PowerPoint returned an empty export");
     const blob = await (await fetch("data:" + PPTX_MIME + ";base64," + job.b64)).blob();   // async decode: no freeze on big slides
     job.size = blob.size;
-    if (blob.size > FILE_MAX) { job.state = "big"; job.b64 = null; renderFile(); return; }
+    if (blob.size > (window.__fileMax || FILE_MAX)) {   // __fileMax: dev mock only
+      // v3.01 (pilot #354635): over the bucket limit. Recorded (status too_big, no file) so the dashboard and compile know,
+      // and uploaded to the order's Drive folder "Slides for compile" (drive-upload, bigslide_*): the DM opens the link and
+      // pastes the slide in. Before sql/slide-files-too-big.sql has run the row can't be written; before drive-upload is
+      // redeployed there is no Drive copy: either way the designer shares the file with the DM.
+      job.state = "drive"; job.pct = 0; job.b64 = null; renderFile();
+      const big = { order_key: orderId(shot.project), project: shot.project, file_key: shot.file_key, slide_id: id, slide_number: shot.slide_number,
+        alternative_of: shot.alternative_of || null, shot_id: shot.id, version: shot.version, storage_path: null, size_bytes: blob.size, status: "too_big",
+        team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString() };
+      const r = await S.sb.from("slide_files").upsert(Object.assign({ drive_file_id: null, drive_link: null }, big), { onConflict: "file_key,slide_id" });
+      if (job.aborted) return;
+      if (r.error) { console.warn("Slideshot: too-big slide not recorded (run sql/slide-files-too-big.sql):", r.error.message || r.error); job.state = "big"; return renderFile(); }
+      S.savedFiles[id] = { slide_id: id, version: shot.version, size_bytes: blob.size, status: "too_big" };
+      let link;
+      try {
+        const label = shot.alternative_of ? altLabel({ alt: shot.alternative_of, id }) || String(shot.alternative_of) + "a" : String(shot.slide_number);
+        const st = await driveCall("bigslide_start", { order: big.order_key, slide: label, size: blob.size });
+        if (job.aborted) return;
+        const up = await drivePut(st.uploadUrl, blob, (f) => { if (S.files[id] === job) { job.pct = Math.min(99, Math.round(f * 100)); renderFile(); } });
+        if (job.aborted) return;
+        const fin = await driveCall("bigslide_finish", { order: big.order_key, fileId: up.id });
+        link = fin.link;
+        const w = await S.sb.from("slide_files").update({ drive_file_id: up.id, drive_link: link }).eq("file_key", shot.file_key).eq("slide_id", id);
+        if (w.error) throw w.error;
+      } catch (e) {
+        if (job.aborted || S.files[id] !== job) return;
+        // the function isn't redeployed yet (old one: DMs only, no bigslide actions): no Drive copy, the designer shares it
+        if (/unknown action|Only a DM/i.test(e && e.message || "")) { console.warn("Slideshot: big slide not sent to Drive (redeploy drive-upload):", e.message); job.state = "big"; return renderFile(); }
+        throw e;
+      }
+      if (job.aborted) return;
+      job.state = "saved"; job.drive = true; job.pct = 100; job.sentAt = Date.now();
+      S.savedFiles[id] = { slide_id: id, version: shot.version, size_bytes: blob.size, status: "too_big", drive_link: link };
+      return renderFile();
+    }
     const path = filePath(shot);
     await putFile(path, blob, (p) => { if (S.files[id] === job) { job.pct = p; renderFile(); } }, job);
     if (job.aborted) return;
     const row = { order_key: orderId(shot.project), project: shot.project, file_key: shot.file_key, slide_id: id, slide_number: shot.slide_number,
       alternative_of: shot.alternative_of || null, shot_id: shot.id, version: shot.version, storage_path: path, size_bytes: blob.size,
       team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString() };
-    const r = await S.sb.from("slide_files").upsert(row, { onConflict: "file_key,slide_id" });
+    // status "saved" clears an earlier too_big of this slide; without the column (before the SQL) save without it
+    let r = await S.sb.from("slide_files").upsert(Object.assign({ status: "saved" }, row), { onConflict: "file_key,slide_id" });
+    if (r.error && /status/.test(r.error.message || "")) r = await S.sb.from("slide_files").upsert(row, { onConflict: "file_key,slide_id" });
     if (r.error) throw r.error;
     if (job.aborted) return;
     job.state = "saved"; job.pct = 100; job.b64 = null; job.sentAt = Date.now();
@@ -2165,7 +2223,8 @@ function renderFile() {
   if (!j && cur && S.sending === cur.id) j = { state: "saving", pct: 0 };   // still sending the slide itself
   if (!j && shot) {
     const f = S.savedFiles[cur.id];
-    if (!(f && f.version >= shot.version) && S.filesLoaded && String(shot.created_at) >= FILES_SINCE && !S.updating[cur.id]) j = { state: "failed", shot };
+    if (f && f.status === "too_big" && f.version >= shot.version) j = f.drive_link ? null : { state: "big", size: f.size_bytes, shot, retry: true };   // on Drive: nothing to say
+    else if (!(f && f.version >= shot.version) && S.filesLoaded && String(shot.created_at) >= FILES_SINCE && !S.updating[cur.id]) j = { state: "failed", shot };
   }
   if (j && j.state === "saved" && !(j.sentAt && Date.now() - j.sentAt < SENT_SHOW + 400)) j = null;   // stored earlier: nothing to say
   const mode = cur ? viewFor(cur).mode : "";
@@ -2174,11 +2233,13 @@ function renderFile() {
   const err = j.state === "failed" || j.state === "big";
   box.className = "sbar" + (err ? " err" : "") + (j.state === "saved" && Date.now() - j.sentAt >= SENT_SHOW ? " fade" : "");
   const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB";
-  $("cfileTx").textContent = { saving: "Sending file\u2026" + (j.pct ? " " + j.pct + "%" : ""), waiting: "Sending file\u2026", saved: "File sent!",
+  $("cfileTx").textContent = { saving: "Sending file\u2026" + (j.pct ? " " + j.pct + "%" : ""), waiting: "Sending file\u2026",
+    drive: "Sending file to Google Drive\u2026" + (j.pct ? " " + j.pct + "%" : ""), saved: j.drive ? "File sent to Google Drive" : "File sent!",
     failed: "Couldn't send the file", big: "File too big to send" + (j.size ? " (" + mb(j.size) + ")" : "") }[j.state];
-  $("cfileRetry").hidden = j.state !== "failed";
+  $("cfileRetry").hidden = !(j.state === "failed" || (j.state === "big" && j.retry));
+  $("cfileSub").hidden = j.state !== "big";
   $("cfileRetry").onclick = () => saveForCompile(j.shot || shot, null, 0);
-  $("cfileBar").hidden = !(j.state === "saving" || j.state === "waiting");
+  $("cfileBar").hidden = !(j.state === "saving" || j.state === "waiting" || j.state === "drive");
   if (j.state === "saved" && !j.fadeTimers) j.fadeTimers = [setTimeout(renderFile, SENT_SHOW), setTimeout(renderFile, SENT_SHOW + 450)];
 }
 
@@ -2799,6 +2860,7 @@ async function stagePlan(order) {
   const problems = [], items = [], news = [];
   const check = (r) => {
     if (r.status !== "approved") problems.push("Slide " + r.label + " (" + r.designer + ") " + (STATUS_TEXT[r.status] || "is " + r.status) + ".");
+    else if (r.file && r.file.status === "too_big" && (model ? !r.file.shot_id || r.file.shot_id === r.id : r.file.version >= r.version)) r.big = r.file.size_bytes || 0;   // v3.01: the DM adds it by hand
     else if (!r.file) problems.push("Slide " + r.label + " (" + r.designer + ") isn't saved for compile. Ask them to open it in Slideshot and click Retry.");
     else if (model && r.file.shot_id && r.file.shot_id !== r.id) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file isn't the approved version. Ask them to open it in Slideshot and click Retry.");
     else if (!model && r.file.version < r.version) problems.push("Slide " + r.label + " (" + r.designer + "): the saved file is v" + r.file.version + ", the approved slide is v" + r.version + ". Ask them to open it in Slideshot and click Retry.");
@@ -2822,7 +2884,7 @@ async function stagePlan(order) {
     const sPos = [...new Set(ordRows.filter((a) => stageIndex(a.stage) === 0).flatMap((a) => a.slides || []))].filter((n) => !owner[n]).sort((x, y) => x - y);
     sPos.forEach((n) => {
       const r = all.filter((x) => !x.alternative_of && x.slide_number === n).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
-      if (r && r.status === "approved" && r.file && r.file.version >= r.version) { r.label = String(n); sample.push({ n, a: null, r, sample: true }); }
+      if (r && r.status === "approved" && r.file && r.file.version >= r.version) { r.label = String(n); if (r.file.status === "too_big") r.big = r.file.size_bytes || 0; sample.push({ n, a: null, r, sample: true }); }
     });
   }
   const ok = (r) => !!r && r.status === "approved";
@@ -2839,8 +2901,15 @@ async function stagePlan(order) {
   const every = positions.concat(sample.map((i) => i.n)).sort((x, y) => x - y);
   // Slides in the deck when a revision started: the open file should have that many (warning, not blocking)
   const base = model && model.list.findIndex((x) => x.name === stage) > 0 ? model.baseOf(stage) : null;
-  return { order, stage, since, positions, items, news, alts, sample, people, problems: [...new Set(problems)], explicit: !!model, base,
-    approved: items.filter((i) => ok(i.r)).length + news.filter((i) => ok(i.r)).length + alts.filter(ok).length, total: positions.length + news.length + alts.length,
+  const approved = items.filter((i) => ok(i.r)).length + news.filter((i) => ok(i.r)).length + alts.filter(ok).length, total = positions.length + news.length + alts.length;
+  // v3.01 (pilot #354635): approved slides whose file was too big to store aren't inserted; their old slide stays (kept in
+  // Only approved slides too) and the Confirm and Done screens name them, so the DM copies them from the designer's file
+  const isBig = (r) => !!r && r.big != null, big = [];
+  items.concat(sample).forEach((i) => { if (isBig(i.r)) big.push({ n: i.n, kind: "slide", label: "Slide " + i.n, designer: i.r.designer, size: i.r.big, link: i.r.file && i.r.file.drive_link }); });
+  news.forEach((i) => { if (isBig(i.r)) big.push({ n: i.n, kind: "new", label: "New slide " + i.n, designer: i.r.designer, size: i.r.big, link: i.r.file && i.r.file.drive_link }); });
+  alts.forEach((r) => { if (isBig(r)) big.push({ kind: "alt", label: "Alternative " + r.label, designer: r.designer, size: r.big, link: r.file && r.file.drive_link }); });
+  return { order, stage, since, positions, items: items.filter((i) => !isBig(i.r)), news: news.filter((i) => !isBig(i.r)), alts: alts.filter((r) => !isBig(r)),
+    sample: sample.filter((i) => !isBig(i.r)), big, people, problems: [...new Set(problems)], explicit: !!model, base, approved, total,
     maxPos: every.length ? every[every.length - 1] : 0, minPos: every.length ? every[0] : 0 };
 }
 // The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
@@ -2984,10 +3053,16 @@ function baseWarning(p) {
     subs: ["For " + p.stage + ", open the file you sent the customer last (or the one they sent back). Slides that aren't replaced stay as they are in this file."] };
 }
 const CO_CHECK = '<svg width="7" height="7" viewBox="0 0 7.00008 6.67381" fill="none"><path d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke-linecap="round" stroke="white"/></svg>';
+// "Slide 28 (Bagus Agung Pamungkas) is too big to add (56 MB). Open it on Drive and paste it in." (v3.01)
+// v3.01: with the Drive copy the DM opens the link and pastes the slide in; without it the DM asks the designer for the file
+const bigText = (b) => b.label + " (" + b.designer + ") is too big to add (" + Math.round((b.size || 0) / 1048576) + "\u00A0MB). "
+  + (b.link ? "Open it on Drive and paste it in." : "Ask " + (b.designer ? String(b.designer).split(/[\s_]/)[0] : "the designer") + " for the file and paste the slide in.");
+const bigAction = (b) => (b.link ? { label: "Open slide file", fn: () => openInBrowser(b.link) } : undefined);
+const bigSlots = (p) => (p.big || []).filter((b) => b.kind === "slide").map((b) => b.n);
 function coChoiceShown(p) {
   if (onlyFile(p)) return false;
   if (stageIndex(p.stage) >= 2) return false;   // revisions always keep every slide (brief, 8 Dec 2026)
-  const first = S.firstNum || 1, held = new Set(cbReps(p).map((it) => it.n));
+  const first = S.firstNum || 1, held = new Set(cbReps(p).map((it) => it.n).concat(bigSlots(p)));
   for (let n = first; n < first + CB.ids.length - cbOldAlts(p); n++) if (!held.has(n)) return true;
   return false;
 }
@@ -2996,10 +3071,10 @@ function coChoiceShown(p) {
 function coAfterFill(p) {
   const af = $("cpAfter"); af.innerHTML = "";
   const reps = cbReps(p), cur = p.items.length, smp = (p.sample || []).length, a = p.alts.length, nw = (p.news || []).length;
-  const other = Math.max(0, CB.ids.length - reps.length - cbOldAlts(p)), lines = [];
+  const bs = bigSlots(p).length, other = Math.max(0, CB.ids.length - reps.length - cbOldAlts(p) - (CB.mode === "only" ? bs : 0)), lines = [];
   let total;
   if (CB.mode === "only") {
-    total = reps.length + nw + a;
+    total = reps.length + nw + a + bs;
     if (other) lines.push(["stack", other + (other === 1 ? " other slide is deleted" : " other slides are deleted")]);
   } else {
     total = reps.length + nw + a + other;
@@ -3008,6 +3083,7 @@ function coAfterFill(p) {
   }
   const ns = cmtPositions(p);
   if (ns.length) lines.push(["comments", "Customer comments on " + (ns.length === 1 ? "slide " : "slides ") + listText(ns)]);
+  (p.big || []).forEach((b) => lines.push(["triangleWarn", bigText(b)]));   // v3.01
   const head = document.createElement("p"); head.className = "l";
   head.textContent = "After compiling this file will contain " + plural(total, "slide") + (lines.length ? ":" : "");
   af.append(head);
@@ -3341,6 +3417,9 @@ async function runStage() {
       CB.step = "targets"; CB.targets = cbTargets(p, await deckIds());
       if (!CB.targets) throw new Error(of ? "this file doesn't have every slide of " + p.stage + " any more. Open the customer's file again to compile" : "this file has fewer slides than " + p.stage + " needs");
       CB.altIds = []; CB.addIds = []; CB.newIds = []; CB.trimmed = false; CB.cmtLost = []; CB.probed = false;
+      // v3.01: positions whose approved slide is too big to add keep their old slide (also in Only approved slides)
+      const have = await deckIds(), first = S.firstNum || 1;
+      CB.bigKeep = bigSlots(p).map((n) => { const x = of && of.slots.find((t) => t.n === n); return { n, id: x ? x.id : have[n - first] }; }).filter((x) => x.id && have.includes(x.id));
     }
     for (let i = CB.done; i < total; i++) {
       const r = i < R ? reps[i].r : i < N ? news[i - R].r : alts[i - N];
@@ -3357,7 +3436,7 @@ async function runStage() {
     CB.step = "trim";
     if (CB.mode === "only" && !CB.trimmed) {
       // Only approved slides: delete every slide that wasn't just replaced or added
-      const keep = new Set(CB.newIds.concat(CB.addIds, CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id));
+      const keep = new Set(CB.newIds.concat(CB.addIds, CB.altIds)), gone = (await deckIds()).filter((id) => !keep.has(id) && !(CB.bigKeep || []).some((x) => x.id === id));
       if (keep.size !== total) throw new Error("not every approved slide is in the file");
       if (gone.length) await PowerPoint.run(async (ctx) => { gone.forEach((id) => ctx.presentation.slides.getItem(id).delete()); await ctx.sync(); });
       CB.trimmed = true;
@@ -3366,11 +3445,12 @@ async function runStage() {
     docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode,
       altLabels: alts.map((r, k) => [r.label, CB.altIds[k]]).filter((x) => x[1]),
       checks: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).filter((x) => x.id) },
-      CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })) } : {})));
+      CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).concat(CB.bigKeep || []) } : {})));
     CB.cache = {}; CB.again = false; CB.targets = null; CB.cmt = null;
     const lost = CB.cmtLost || [];
     cpShow([cbHead(p), { icon: "done", text: CB.mode === "only" ? "Completed. This file now has only the approved slides." : "Completed. The slides have been updated with the approved versions." }].concat(
       lost.length ? [{ icon: "triangleWarn", kind: "warn", text: "Customer comments on " + (lost.length === 1 ? "slide " : "slides ") + listText(lost) + " couldn't be kept.", subs: ["Copy them from the customer's file if they're needed."] }] : [],
+      (p.big || []).map((b) => ({ icon: "triangleWarn", kind: "warn", text: bigText(b), action: bigAction(b) })),   // v3.01
       fccSteps(p)), null, { label: "Continue to upload", fn: stageToDrive });
     fccRun(true);
   } catch (e) {
