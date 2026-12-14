@@ -74,7 +74,7 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.slide_assignments=[{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:cm==='blocked'?[1,3,6]:[1,3]},{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-rio',assignee_name:'Rio',assignee_team:'Cascade',slides:[2]}];
  db.slide_shots.forEach(r=>{if(!(cm==='blocked'&&r.slide_id==='slide-2'))db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000})});
 }}
-// ?stage=ready|notready|short|rev|again|sample|fdsample|full|onlyagain|onlychanged (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
+// ?stage=ready|notready|short|rev|revonly|again|sample|fdsample|full|onlyagain|onlychanged (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
 // (its slide ids don't match the sent ones); First Draft: Anwar 1-4, Ridho 5 and 12 (+ alternative 5a). rev = Revision 1 (Anwar 2-3)
 // after a First Draft upload; short = the file has only 10 slides; again = this file was compiled for First Draft before.
 {const sm=qs.get('stage');if(sm){
@@ -84,7 +84,7 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.slide_assignments=rows('First Draft',[1,2,3,4],[5,12]);
  db.slide_shots.push(S(1,'anwar'),S(2,'anwar'),S(3,'anwar',sm==='notready'?{status:'ready'}:{}),S(4,'anwar'),S(5,'ridho'),S(5,'ridho',{slide_id:'d-ridho-5a',alternative_of:5,created_at:iso(35)}));
  if(sm!=='notready')db.slide_shots.push(S(12,'ridho'));
- if(sm==='rev'){db.slide_shots.forEach(r=>{r.created_at=iso(300)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]));
+ if(sm==='rev'||sm==='revonly'){db.slide_shots.forEach(r=>{r.created_at=iso(300)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]));
   db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(200)});
   db.slide_shots.push(S(2,'anwar',{id:'r2',version:2,created_at:iso(30)}),S(3,'anwar',{id:'r3',version:2,created_at:iso(20)}));}
  // late (v2.86, pilot #354513): Revision 1 assigned 250 min ago, revised slides sent from another working file 150/120 min ago,
@@ -92,6 +92,9 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  if(sm==='late'){db.slide_shots.forEach(r=>{r.created_at=iso(400)});db.slide_assignments.forEach(a=>{a.created_at=iso(500)});db.slide_assignments=db.slide_assignments.concat(rows('Revision 1',[2,3]).map(a=>Object.assign(a,qs.get('rowsat')==='0'?{}:{created_at:iso(250)})));
   db.deliveries.push({order_key:'45236',stage:'First Draft',name:'Northwind Pitch',link:'https://drive.google.com/file/d/mock0/view',uploaded_at:iso(60)});
   db.slide_shots.push(S(2,'anwar',{id:'r2',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-2',version:1,created_at:iso(150)}),S(3,'anwar',{id:'r3',file_key:'fk-anwar2:u-anwar',slide_id:'w-anwar-3',version:1,created_at:iso(120)}));}
+ // revonly (v3.05, pilot #354971): Revision 1 (Anwar 2-3) in a file compiled for the First Draft with Only approved slides
+ // (7 slides: 1-5, 12 and the alternative 5a). Must compile as Keep all: 2 approved + 5 unchanged, nothing deleted.
+ if(sm==='revonly'){ids.splice(0,ids.length,'c1#1','c2#2','c3#3','c4#4','c5#5','c12#6','c5a#7');settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'First Draft',at:iso(250),alts:['c5a#7'],news:[],mode:'only',slots:[1,2,3,4,5,12].map((n,i)=>({n,id:['c1#1','c2#2','c3#3','c4#4','c5#5','c12#6'][i]}))});}
  if(sm==='again')settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'First Draft',at:iso(90),alts:[]});
  // v2.90 compile options. sample = Sample Draft (Anwar 1-2, Ridho 5) in the 12-slide file: choice shown, Only approved preselected.
  // fdsample = First Draft after a Sample Draft of 1 and 3 (uploaded); First Draft = Anwar 2, 4, Ridho 5, 12: row "From the Sample Draft 1, 3".

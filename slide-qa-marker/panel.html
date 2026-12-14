@@ -1004,7 +1004,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.04";
+const APP_VERSION = "3.05";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -3031,9 +3031,12 @@ function cbHead(p) {
 // Positions to replace: this stage's + approved Sample Draft slides that weren't reassigned (First Draft), in slide order
 const cbReps = (p) => p.items.concat(p.sample || []).sort((x, y) => x.n - y.n);
 // Alternatives this file got at its last compile (removed first when compiling again)
-function cbOldAlts(p) { const mk = compiledMark(); return mk && mk.order === p.order ? (mk.alts || []).concat(mk.news || []).filter((id) => CB.ids.includes(id)).length : 0; }
+// v3.05: only when the last compile was for this stage; delivered alternatives of an earlier stage are regular slides now
+function cbOldAlts(p) { const mk = compiledMark(); return mk && mk.order === p.order && mk.stage === p.stage ? (mk.alts || []).concat(mk.news || []).filter((id) => CB.ids.includes(id)).length : 0; }
 // A file compiled with "Only approved slides" holds only those slides: slots = [{n, id}] tell which slide is which position
-function onlyFile(p) { const mk = compiledMark(); return mk && mk.order === p.order && mk.mode === "only" && Array.isArray(mk.slots) ? mk : null; }
+// v3.05 (pilot #354971): only for Replace again in the same stage, and never for a revision. A First Draft compiled with
+// Only approved slides made Revision 1 inherit "only", which would have deleted every slide but the two revised ones.
+function onlyFile(p) { const mk = compiledMark(); return mk && mk.order === p.order && mk.stage === p.stage && stageIndex(p.stage) < 2 && mk.mode === "only" && Array.isArray(mk.slots) ? mk : null; }
 // Loading line (B1): "Checking the slides…" and "Checking customer comments…" take turns while the checks run (Uda's note)
 const CP_LOAD = { t: null };
 function cpLoading(texts) {
@@ -3061,8 +3064,7 @@ async function stageCheck() {
       const slotted = new Set(of.slots.map((x) => x.n));
       const gone = need.filter((n) => slotted.has(n)), added = need.filter((n) => !slotted.has(n));
       const sl = (ns) => (ns.length === 1 ? "Slide " : "Slides ") + listText(ns);
-      const why = of.stage !== p.stage ? "This file only has the " + of.stage + " slides."
-        : gone.length ? sl(gone) + (gone.length === 1 ? " is" : " are") + " no longer in this file."
+      const why = gone.length ? sl(gone) + (gone.length === 1 ? " is" : " are") + " no longer in this file."
         : sl(added) + (added.length === 1 ? " was" : " were") + " added after this file was compiled.";
       return stop(why + " Open the customer's file and compile again.");
     }
@@ -3110,6 +3112,13 @@ function coChoiceShown(p) {
   for (let n = first; n < first + CB.ids.length - cbOldAlts(p); n++) if (!held.has(n)) return true;
   return false;
 }
+// v3.05 (Uda): in a revision, say where the unchanged slides come from: the stage this file was compiled for (its mark),
+// else the stage before ("5 unchanged from First Draft")
+function unchangedFrom(p) {
+  const si = stageIndex(p.stage); if (si < 2) return "";
+  const mk = compiledMark(), mi = mk && mk.order === p.order ? stageIndex(mk.stage) : -1;
+  return " from " + (mi >= 1 && mi < si ? mk.stage : si === 2 ? "First Draft" : "Revision " + (si - 2));
+}
 // "After compiling" (v2.92, Figma 1648:3501): pinned to the bottom of the panel. One line for the total, then (when they add
 // something) the make-up of the file and the slides whose customer comments move to the new slides.
 function coAfterFill(p) {
@@ -3122,7 +3131,7 @@ function coAfterFill(p) {
     if (other) lines.push(["stack", other + (other === 1 ? " other slide is deleted" : " other slides are deleted")]);
   } else {
     total = reps.length + nw + a + other;
-    const parts = [cur + " approved"]; if (smp) parts.push(smp + " from sample draft"); if (nw) parts.push(nw + " new"); if (a) parts.push(plural(a, "alternative")); if (other) parts.push(other + " unchanged");
+    const parts = [cur + " approved"]; if (smp) parts.push(smp + " from sample draft"); if (nw) parts.push(nw + " new"); if (a) parts.push(plural(a, "alternative")); if (other) parts.push(other + " unchanged" + unchangedFrom(p));
     if (parts.length > 1) lines.push(["stack", parts.join(" + ")]);
   }
   const ns = cmtPositions(p);
@@ -3166,7 +3175,8 @@ function confirmScreen(state) {
   const p = CB.plan, st = state || {}, locked = !!(st.busy || st.fail), choice = coChoiceShown(p);
   if (!locked) {
     CB.done = 0; CB.targets = null; CB.newIds = []; CB.trimmed = false;
-    if (!choice) CB.mode = onlyFile(p) ? "only" : "keep";
+    if (stageIndex(p.stage) >= 2) CB.mode = "keep";   // v3.05: a revision compile never deletes slides
+    else if (!choice) CB.mode = onlyFile(p) ? "only" : "keep";
     else if (CB.mode !== "keep" && CB.mode !== "only") CB.mode = stageIndex(p.stage) === 0 ? "only" : "keep";
   }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -3447,10 +3457,12 @@ async function runStage() {
   };
   CB.step = "targets";
   try {
+    // v3.05 safety net: never delete slides in a revision compile
+    if (CB.mode === "only" && stageIndex(p.stage) >= 2) { CB.step = "mode"; throw new Error("a revision compile can't delete slides. Go back and compile again"); }
     if (!CB.targets) {
       // Compiling again: first take out the alternatives this file got last time
       const mk = compiledMark();
-      const added = mk && mk.order === p.order ? (mk.alts || []).concat(mk.news || []) : [];
+      const added = mk && mk.order === p.order && mk.stage === p.stage ? (mk.alts || []).concat(mk.news || []) : [];   // v3.05: same stage only
       if (added.length) {
         const have = await deckIds(), gone = added.filter((id) => have.includes(id));
         CB.step = "alts";
