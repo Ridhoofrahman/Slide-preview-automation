@@ -97,7 +97,16 @@ if(new URLSearchParams(location.search).get('big')){const b=db.slide_shots.filte
    if(RV==='r1done')db.slide_shots.push(S(7,'approved','Revision 1',150,'Budi'));
    if(RV==='new2')db.slide_shots.push(S(10,'ready','Revision 1',100,'Thomas'),S(11,'ready','Revision 1',90,'Budi'));}
   if(RV==='r1done')db.deliveries.push({order_key:K,stage:'Revision 1',file_name:K+'_Northwind_Revision 1.pptx',link:'https://drive.google.com/file/d/mockr1/view',uploaded_at:iso(30),uploaded_by_name:'Ridho'});}}}
-if(!db.order_stages)db.order_stages=[];
+// ?sd=1 (v3.06): order #351265 had a Sample Draft of slides 1-3, compiled as Only approved slides (a 3-slide file) and on
+// Drive; the add-in recorded the customer's 24-slide deck (Sample Draft base_count). ?sd=old: compiled before v3.06 (no count)
+{const SD=new URLSearchParams(location.search).get('sd');if(SD){const P='Order #351265',K='351265';
+ db.slide_shots=db.slide_shots.filter(x=>x.project!==P);db.slide_assignments=db.slide_assignments.filter(x=>x.order_key!==K);
+ db.profiles.push(...['Thomas'].filter(nm=>!db.profiles.some(p=>p.user_id==='u'+nm)).map(nm=>({user_id:'u'+nm,name:nm,team:'Cascade'})));
+ for(let k=1;k<=3;k++)db.slide_shots.push(Object.assign(shot(P,k,'sd'+k,'abc'[k-1],'approved',2000-k*10,'Cascade','Thomas'),{stage:'Sample Draft',total_slides:24,reviewed_by:'Ridho',reviewed_at:iso(1900)}));
+ db.slide_assignments.push({id:'asd',order_key:K,order_name:P,assignee_id:'uThomas',assignee_name:'Thomas',assignee_team:'Cascade',slides:[1,2,3],stage:'Sample Draft',kind:'work',treatments:{fu:[1,2,3],rd:[],rw:[]},deadline:new Date(Date.now()+5*3600000).toISOString(),created_by:'Ridho',created_team:'Cascade',created_at:iso(2100)});
+ db.order_stages=[{order_key:K,stage:'Sample Draft',base_count:SD==='old'?null:24,final_count:3,alt_positions:null,delivered_at:iso(1500),created_at:iso(2100)}];
+ db.deliveries.push({order_key:K,stage:'Sample Draft',file_name:K+'_Northwind_Sample Draft.pptx',link:'https://drive.google.com/file/d/mocksd/view',uploaded_at:iso(1500),uploaded_by_name:'Ridho'});}}
+if(!db.order_stages)db.order_stages=[];window.__db=db;
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
 // ?act=1: Activity panel events today (sent with note, v2, alternative, approved, changes, comment with pin, voice note) and yesterday;
 // ?act=empty: nothing happened today (everything is 2+ days old); &actopen=1 opens the panel after load (for screenshots)

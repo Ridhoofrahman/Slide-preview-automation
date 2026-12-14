@@ -53,4 +53,20 @@ const m5 = model({ shots: [shot(1, 1, { stage: "Sample Draft" }), shot(3, 1, { s
 ok(m5.view("First Draft").slots.map((s) => s.n + ":" + s.kind).join() === "1:carried,2:work,3:carried,4:work,5:work", "First Draft after a Sample Draft");
 // Deck size for the next stage: recorded final count, else highest position + delivered alternatives (a guess)
 ok(JSON.stringify(m2.nextBase()) === '{"n":6,"known":true}' && JSON.stringify(model({ shots: [...fd, alt], rows: rows.slice(0, 1), stages: [{ stage: "First Draft", delivered_at: T(5) }] }).nextBase()) === '{"n":6,"known":false}', "next stage deck size");
+
+// v3.06: Sample Draft 1-3 compiled as Only approved slides (file of 3), uploaded. First Draft starts from the customer's deck
+const sd = [1, 2, 3].map((k) => shot(k, 1, { stage: "Sample Draft" })), sdRows = [row("Sample Draft", [1, 2, 3], 0)];
+const sdRec = (o) => [Object.assign({ stage: "Sample Draft", delivered_at: T(5), final_count: 3 }, o)];
+const s1 = model({ shots: sd, rows: sdRows, stages: sdRec({ base_count: 24 }) });
+ok(s1.next === "First Draft" && JSON.stringify(s1.nextBase()) === '{"n":24,"known":true}', "Add First Draft: recorded original deck (24), not the sample file's 3: " + JSON.stringify(s1.nextBase()));
+ok(s1.baseOf("Sample Draft") === null, "the Sample Draft itself has no base");
+const s2 = model({ shots: sd, rows: sdRows, stages: sdRec({}) });
+ok(JSON.stringify(s2.nextBase()) === '{"n":3,"known":false}', "no recorded deck (compiled before v3.06): a guess the DM can correct, never 'known' from final_count: " + JSON.stringify(s2.nextBase()));
+const s3 = model({ shots: sd, rows: sdRows.concat([row("First Draft", [4, 5, 6, 7, 8, 9, 10], 6)]), stages: sdRec({}).concat([{ stage: "First Draft" }]) });
+ok(s3.baseOf("First Draft") === 10 && !s3.baseKnown("First Draft"), "First Draft without a count: base grows to its own slides (10), still a guess: " + s3.baseOf("First Draft"));
+const s4 = model({ shots: sd, rows: sdRows.concat([row("First Draft", [4, 5], 6)]), stages: sdRec({ base_count: 24 }).concat([{ stage: "First Draft" }]) });
+ok(s4.baseOf("First Draft") === 24 && s4.baseKnown("First Draft"), "First Draft base = recorded original deck (24)");
+const s5 = model({ shots: [...fd, alt], rows: rows.slice(0, 1), stages: [{ stage: "First Draft", delivered_at: T(5), final_count: 6 }] });
+ok(JSON.stringify(s5.nextBase()) === '{"n":6,"known":true}', "after a First Draft the uploaded file's count still decides");
+
 console.log(fails ? fails + " failed" : "all passed"); process.exit(fails ? 1 : 0);

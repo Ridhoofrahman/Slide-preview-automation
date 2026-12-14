@@ -9,7 +9,8 @@
 //   shots      slide_shots rows (any stage); a row's stage = row.stage (set by the database since sql/revision-stages.sql),
 //              else the time-based v2.86 rule (orders running before explicit stages)
 //   rows       slide_assignments rows of every stage (kind 'work' | 'new'; rows without kind are 'work')
-//   stages     order_stages rows ({stage, base_count, final_count, alt_positions, delivered_at})
+//   stages     order_stages rows ({stage, base_count, final_count, alt_positions, delivered_at}); on a Sample Draft row
+//              base_count = the customer's deck size, recorded by the add-in at the Sample Draft upload (v3.06)
 //   delivered  {stage: uploaded_at} from deliveries (DMs only; designers get done from order_stages.delivered_at)
 //   fallback   stage name when the order has no stage at all (old distributions saved without a stage)
 (function (g) {
@@ -84,21 +85,33 @@
       groupsIn[name].filter((x) => x.latest.alternative_of).forEach((x, k) => deck.set(altPosition(list[i], x.label, k, last), { stage: name, group: x }));
       return (decks[name] = deck);
     }
-    // Slides in the deck when a stage starts: recorded, else the previous stage's final file, else what Slideshot knows
+    // v3.06 (14 Dec 2026): the deck a stage hands to the next one. A Sample Draft's uploaded file can hold only the sample
+    // slides (compiled as Only approved slides), so after a Sample Draft the next deck is the customer's deck size the add-in
+    // recorded at the Sample Draft upload (order_stages.base_count of the Sample Draft row: the deck when it started), never
+    // the Sample Draft file's count. Without it: what Slideshot knows (highest position + delivered alternatives, a guess).
+    function handOff(prev) {
+      if (prev.name === "Sample Draft") return Number(prev.rec.base_count) > 0 ? { n: Number(prev.rec.base_count), known: true } : null;
+      return Number(prev.final) > 0 ? { n: Number(prev.final), known: true } : null;
+    }
+    const guess = (name) => Math.max(0, ...deckAfter(name).keys());
+    // Slides in the deck when a stage starts: recorded, else what the previous stage handed off, else what Slideshot knows
     function baseOf(name) {
-      const i = index[name], s = list[i]; if (!s) return null;
+      const i = index[name], s = list[i]; if (!s || i === 0) return null;   // the first stage has no base (a Sample Draft's base_count is the original deck)
       if (Number(s.rec.base_count) > 0) return Number(s.rec.base_count);
-      const prev = list[i - 1]; if (!prev) return null;
-      if (Number(prev.final) > 0) return Number(prev.final);
-      return Math.max(0, ...deckAfter(prev.name).keys());
+      const prev = list[i - 1], h = handOff(prev);
+      return h ? h.n : Math.max(guess(prev.name), ...s.work);   // a guess never pushes this stage's own slides out of the deck
+    }
+    // Is the stage's base recorded (the dialog shows it as text) or a guess (a field the DM can correct)?
+    function baseKnown(name) {
+      const i = index[name], s = list[i]; if (!s || i === 0) return false;
+      return Number(s.rec.base_count) > 0 || !!handOff(list[i - 1]);
     }
 
-    // Deck size for a stage that isn't added yet (the next one): the current stage's recorded final count, else what Slideshot
-    // knows (highest position + delivered alternatives). known = recorded in order_stages (the DM can only edit a guess).
+    // Deck size for a stage that isn't added yet (the next one): what the current stage hands off, else what Slideshot knows
+    // (highest position + delivered alternatives). known = recorded in order_stages (the DM can only edit a guess).
     function nextBase() {
       const cur = list[list.length - 1]; if (!cur) return { n: 0, known: false };
-      if (Number(cur.final) > 0) return { n: Number(cur.final), known: true };
-      return { n: Math.max(0, ...deckAfter(cur.name).keys()), known: false };
+      return handOff(cur) || { n: guess(cur.name), known: false };
     }
     // What the review strip shows for a stage
     function view(name) {
@@ -131,7 +144,7 @@
     const cur = list[list.length - 1] || null;
     return {
       explicit: recs.length > 0, list, current, stage: (n) => list[index[n]] || null, stageOf, shotsIn: (n) => shotsIn[n] || [],
-      groupsIn: (n) => groupsIn[n] || [], deckAfter, baseOf, nextBase, view, progress,
+      groupsIn: (n) => groupsIn[n] || [], deckAfter, baseOf, baseKnown, nextBase, view, progress,
       // The next stage can be added once the current one is on Drive (and there is a next one)
       canAdd: !!(cur && cur.done && nextStage(cur.name)), next: cur ? nextStage(cur.name) : "First Draft",
       // A stage can be removed before anything is sent in it (and only when an earlier stage exists)

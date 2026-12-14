@@ -71,6 +71,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - **The review page redesign (1721:13086) is built together with this feature.**
 - Version numbers restart per stage ("Version 1" in each stage; the version dropdown lists that stage's versions only).
 - Deck size for an order without a recorded count: highest position + alternatives delivered; the DM can change it in the dialog.
+- **First Draft after a Sample Draft** (Uda, 14 Dec 2026; bug: Sample Draft 1–3 compiled as Only approved slides, then Add First Draft with FU 4-10 said "Slide 4 isn't in the deck yet"): the First Draft starts from the **customer's deck**, never from the Sample Draft file. A Sample Draft compiled as Only approved slides records the open file's slide count before deleting (the original deck size); without that count (orders compiled before v3.06) the dialog uses highest position + delivered alternatives, editable, and a counted size never refuses slides to work on. First Draft positions 1–N of the original are replaced in place, never new slides; Sample slides not reassigned are still added ("From the Sample Draft").
 - Sample Draft → First Draft also goes through "Add First Draft" (rows FU / RD / RW as today).
 - Alternatives sent in a revision go at the very end, after the new slides (as before).
 - Dialog copy from the brief: "Add Revision 1" / "Add revision".

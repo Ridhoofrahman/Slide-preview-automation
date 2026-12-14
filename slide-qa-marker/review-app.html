@@ -2856,7 +2856,7 @@ function openAssign(key, title, preset, opt) {
   // Deck size: add = the next stage's (from the stage now on Drive); adjust = this stage's; none on an order's first stage
   AS.base = null;
   if (m && AS.mode === "add") AS.base = m.nextBase();
-  else if (m && fixed && m.list.findIndex((x) => x.name === AS.stage) > 0) { const st = m.stage(AS.stage), prev = m.list[m.list.indexOf(st) - 1]; AS.base = { n: m.baseOf(AS.stage) || 0, known: Number(st.rec.base_count) > 0 || Number(prev.final) > 0 }; }
+  else if (m && fixed && m.list.findIndex((x) => x.name === AS.stage) > 0) { const st = m.stage(AS.stage), prev = m.list[m.list.indexOf(st) - 1]; AS.base = { n: m.baseOf(AS.stage) || 0, known: m.baseKnown ? m.baseKnown(AS.stage) : Number(st.rec.base_count) > 0 || Number(prev.final) > 0 }; }
   $("asTitle").textContent = title || "Assign order";
   $("asSave").textContent = AS.mode === "add" ? (isFeedbackStage(AS.stage) ? "Add revision" : "Add " + AS.stage) : key ? "Save" : "Assign order";
   const rows = AS.mode === "add" ? [] : key ? (S.assignments || {})[key] || [] : [];
@@ -2936,7 +2936,11 @@ async function saveAssign() {
   if (!due) { err("Set the order's deadline.", null, dueBox); dueBox.querySelector(".as-duein").addEventListener("change", () => dueBox.classList.remove("bad-f"), { once: true }); return; }
   const stage = $("asStage").value; if (!stage) { err("Choose the stage of this order.", null, $("asStage")); return; }
   const ex = orderInternal(key), internal = ex ? ex.internal : $("asInternal").checked, deadline = new Date(due).toISOString();
-  const rows = [], owner = {}, base = AS.base ? AS.base.n : 0;
+  const rows = [], owner = {};
+  // v3.06: a counted deck size (a guess, not recorded) never blocks slides to work on: it grows to the highest one, so a
+  // First Draft after a Sample Draft compiled as Only approved slides can assign the whole original deck
+  const guessBase = !!AS.base && !AS.base.known && !AS.baseEdited;
+  let base = AS.base ? AS.base.n : 0;
   for (const r of [...$("asRows").children, ...$("asNews").querySelectorAll(".as-row")]) {
     const id = r.querySelector(".as-who").value, note = r.querySelector(".as-note").value.trim(), kind = r.kind || "work";
     const txt = {}; r.querySelectorAll(".as-sl").forEach((i) => { txt[i.dataset.t] = i.value.trim(); });
@@ -2957,7 +2961,8 @@ async function saveAssign() {
         f.classList.add("bad-f"); msg.textContent = "New slides start at " + (base + 1) + "."; msg.style.paddingLeft = (f.getBoundingClientRect().left - r.getBoundingClientRect().left) + "px";
         $("asErr").textContent = ""; f.querySelector("input").focus(); return;
       }
-      if (kind === "work" && base && AS.mode !== "new") { const out = nums.find((n) => n > base); if (out) { err("Slide " + out + " isn't in the deck yet. Add it with Add additional slide.", r); return; } }
+      if (kind === "work" && guessBase) base = Math.max(base, ...nums);
+      else if (kind === "work" && base && AS.mode !== "new") { const out = nums.find((n) => n > base); if (out) { err("Slide " + out + " isn't in the deck yet. Add it with Add additional slide.", r); return; } }
       for (const n of nums) { if (mine[n]) { err("Slide " + n + " is in both " + mine[n] + " and " + label + ".", r); return; } mine[n] = label; }
       tr[k] = nums;
     }
@@ -2997,7 +3002,7 @@ async function saveAssign() {
     // only writes when the DM corrected the deck size. base_count = slides in the deck when the stage starts.
     let stageFailed = false;
     if (AS.mode !== "adjust" || AS.baseEdited) {
-      const rec = { order_key: key, stage }; if (AS.base && AS.mode !== "new") rec.base_count = AS.base.n;
+      const rec = { order_key: key, stage }; if (AS.base && AS.mode !== "new") rec.base_count = base || AS.base.n;
       const sr = await S.sb.from("order_stages").upsert(rec, { onConflict: "order_key,stage" });
       if (sr.error) { stageFailed = true; console.warn("order_stages:", sr.error); }
     }

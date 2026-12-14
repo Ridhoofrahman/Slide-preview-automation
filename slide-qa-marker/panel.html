@@ -1004,7 +1004,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.05";
+const APP_VERSION = "3.06";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -3475,6 +3475,9 @@ async function runStage() {
       CB.altIds = []; CB.addIds = []; CB.newIds = []; CB.trimmed = false; CB.cmtLost = []; CB.probed = false;
       // v3.01: positions whose approved slide is too big to add keep their old slide (also in Only approved slides)
       const have = await deckIds(), first = S.firstNum || 1;
+      // v3.06: the customer's deck size before Only approved slides deletes anything (a file compiled that way already keeps
+      // it in its mark); recorded as the order's deck at the Sample Draft upload, for the First Draft after it
+      CB.deck = of ? Number(of.deck) || null : have.length;
       CB.bigKeep = bigSlots(p).map((n) => { const x = of && of.slots.find((t) => t.n === n); return { n, id: x ? x.id : have[n - first] }; }).filter((x) => x.id && have.includes(x.id));
     }
     for (let i = CB.done; i < total; i++) {
@@ -3501,7 +3504,7 @@ async function runStage() {
     docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode,
       altLabels: alts.map((r, k) => [r.label, CB.altIds[k]]).filter((x) => x[1]),
       checks: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).filter((x) => x.id) },
-      CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).concat(CB.bigKeep || []) } : {})));
+      CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).concat(CB.bigKeep || []), deck: CB.deck || null } : {})));
     CB.cache = {}; CB.again = false; CB.targets = null; CB.cmt = null;
     const lost = CB.cmtLost || [];
     cpShow([cbHead(p), { icon: "done", text: CB.mode === "only" ? "Completed. This file now has only the approved slides." : "Completed. The slides have been updated with the approved versions." }].concat(
@@ -3997,7 +4000,11 @@ async function recordStageDeck(order, stage, mk) {
     const key = String(order || "").replace(/\D/g, ""), ids = await deckIds(), first = S.firstNum || 1;
     const alt = {};
     if (mk && mk.order === order && mk.stage === stage) (mk.altLabels || []).forEach(([label, id]) => { const i = ids.indexOf(id); if (i >= 0) alt[label] = first + i; });
-    const { data, error } = await S.sb.from("order_stages").update({ final_count: ids.length, alt_positions: Object.keys(alt).length ? alt : null })
+    const rec = { final_count: ids.length, alt_positions: Object.keys(alt).length ? alt : null };
+    // v3.06: a Sample Draft also records the customer's deck size (its base_count = the deck when it started), which the First
+    // Draft starts from: the slide count before Only approved slides deleted the rest, else this file's count (Keep all slides)
+    if (stage === "Sample Draft") { const own = mk && mk.order === order && mk.stage === stage; const d = own && mk.mode === "only" ? Number(mk.deck) || 0 : own ? ids.length : 0; if (d) rec.base_count = d; }
+    const { data, error } = await S.sb.from("order_stages").update(rec)
       .eq("order_key", key).eq("stage", stage).select("stage");
     if (error) throw error;
     if (!(data || []).length) console.info("Slideshot: no order_stages row for", stage, "(order without explicit stages)");

@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (9 Dec 2026)
-- Panel **v3.05**:
+- Panel **v3.06**:
+  - a First Draft after a Sample Draft starts from the customer's deck: the add-in records the deck size when a Sample Draft is compiled and uploaded, and Add First Draft no longer refuses slides after the Sample Draft file's last slide (v3.06, mock-tested; 14 Dec 2026);
   - a revision compile always keeps every slide: a file compiled for an earlier stage with Only approved slides no longer passes that mode on, and its alternatives are no longer taken out (v3.05, pilot #354971, mock-tested; 14 Dec 2026);
   - Drive uploads (final file, PDF, previews, too-big slide files) go in 8 MB chunks, resume after a dropped connection, and show "Uploading 120 of 431 MB · 6 min left", plus a note over 200 MB (v3.04, pilot #354635, mock-tested; 9 Dec 2026);
   - every purple info banner has the purple border (`outline/soft/information`), also the new Order ID note and the working-file note (v3.03, 9 Dec 2026);
