@@ -1,6 +1,7 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Business rule: original-deck slides in a revision after an Only approved First Draft** (pilot #354971, 10 Dec 2026): after an Only approved First Draft, slides from the customer's original deck added in a revision: (A) add them after the last slide in slot order (today), or (B) place them by their original order, using the original positions saved in `slideshot.compiled.slots`. B needs design and work.
 - **#354971 (v3.05):** Danny retries Revision 1 on #354971.
 - **Chunked Drive upload (v3.04):** test a 400 MB+ upload on Windows first, then Mac (pulling the network cable mid-way should resume, not restart).
 - **Too-big slide files (v3.01):** SQL ran and `drive-upload` redeployed (9 Dec 2026). Test with a real slide over 50 MB: the file lands in `<order>/Slides for compile/`, the DM opens it from the compile screen and the dashboard.
@@ -18,7 +19,7 @@
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
 - **Figma design** for the compile options (Confirm screen) and for FB in Assign an order (3 Dec 2026).
-- **FB treatment (built, one question left):** Revision stages have the four Feedback weights 0.25 / 0.5 / 1 / 4 per designer (a range is split by putting its slides under different weights), points show decimals, and the weights are stored in `slide_assignments.treatments` (no new column needed). Sample Draft and First Draft rows offer only FU / RD / RW. Is FB also needed there (the 3 Dec decision says feedback is a kind of work, not a stage)? **To discuss with Uda later (9 Dec 2026):** while a First Draft is being made the customer can also ask for revisions to the Sample Draft slides, so one order has two kinds of work at once (FU / RD / RW for the First Draft slides, FB for the revised sample slides).
+- **FB treatment (built, one question left):** Revision stages have the four Feedback weights 0.25 / 0.5 / 1 / 4 per designer (a range is split by putting its slides under different weights), points show decimals, and the weights are stored in `slide_assignments.treatments` (no new column needed). Sample Draft and First Draft rows offer only FU / RD / RW, revision rows only FB. **The question now goes both ways (10 Dec 2026, pilot #354971):** FB in a First Draft (the customer asks for revisions to the Sample Draft slides while the First Draft is made), and FU / RD / RW in a revision (an existing slide is redone from scratch). **Proposal (Uda to design in Figma):** every stage offers every treatment; each row shows the stage's main treatments (FB in revisions, FU / RD / RW in Sample / First Draft) and the others on request (e.g. "+ Other treatments").
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 - **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Choice made while building, to confirm: Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar.
@@ -37,6 +38,7 @@
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
+- **#354971 (Danny):** First Draft compiled as Only approved slides (9 slides); Revision 1 slides from the original deck (10–11, 16, 21, 23) entered as additional slides, added after slide 9. DM added the unworked slides by hand.
 - **#354971 (Danny):** Revision 1 compile inherited Only approved slides from the First Draft and would have deleted the other slides. Caught before compiling; fixed in v3.05.
 - **#354635 (Danny, Windows):** a 431 MB upload looked stuck at 0%; DM saved by hand. Chunked upload in v3.04.
 - **#354971 (Anwar):** wrong Order ID; the old order's sends kept showing after switching. Fixed in v3.02; resolved by hand (Danny deleted the wrong sends).
