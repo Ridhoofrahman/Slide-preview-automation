@@ -167,6 +167,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 ## Visual
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
 - Purple info banners (rounded boxes on `background/accent/soft/information`) always have the 1px purple border `outline/soft/information` #BDA6EE, also where Figma draws none (Uda, 9 Dec 2026, panel v3.03). Not for the full-width review band (`.rv-sbanner.info`) or tags.
+- **Every dropdown opens a Builder DS Menu**, never the system popup (Uda, 15 Dec 2026): `menu-select.js` in both apps. The field stays the select (look, label, value, validation unchanged); its menu has team/office groups as headers with dividers, hover and selected in brand Medium, disabled options grey, Shadow/m. Lists over 15 options (and the designer picker) get a search field on top. Opt out with `data-native`.
 - New order-step notes follow the step's existing spacing (20px between blocks), not a tighter Figma frame (Uda, 9 Dec 2026).
 
 ## Pilot

@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (9 Dec 2026)
-- Panel **v3.07**:
+- Panel **v3.08**:
+  - every dropdown in the add-in and the dashboard opens the same Builder DS menu as the designer picker instead of the system list; long lists (teams) get a search field (`menu-select.js`; v3.08, mock-tested; 15 Dec 2026);
   - Assign an order: each designer row is treatment (FU / RD / RW) or feedback (0.25 / 0.5 / 1 / 4), switched per row; the same designer may have two rows (dashboard only; version bumped with it; v3.07, mock-tested; 15 Dec 2026);
   - a First Draft after a Sample Draft starts from the customer's deck: the add-in records the deck size when a Sample Draft is compiled and uploaded, and Add First Draft no longer refuses slides after the Sample Draft file's last slide (v3.06, mock-tested; 14 Dec 2026);
   - a revision compile always keeps every slide: a file compiled for an earlier stage with Only approved slides no longer passes that mode on, and its alternatives are no longer taken out (v3.05, pilot #354971, mock-tested; 14 Dec 2026);
