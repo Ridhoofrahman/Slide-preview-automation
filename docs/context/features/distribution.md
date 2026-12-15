@@ -13,6 +13,7 @@ Side nav with **Distribution** and **Assigned orders**.
 | Designer + slides per treatment | **FU** Fix-up (1 pt), **RD** Redesign (4 pt), **RW** Redraw (8 pt), **FB** Feedback (0.25 / 0.5 / 1 / 4 pt), e.g. `1-10` |
 | Note | For the designer; "+ Designer" adds a row |
 
+- **Designer picker** (Figma 1821:28216, 15 Dec 2026): a Builder DS Menu instead of the browser select. People are grouped by team (header = team name, divider between teams): my team first, then the other teams A-Z, people without a team last ("No team"); names only, A-Z inside a team. The field shows "Name_Team". Hover: `#F7F9FC` + brand Medium text; selected: brand Medium. Keyboard: arrows, Home/End, Enter, Esc (closes only the menu), a letter jumps to the next name. Opens above the field when there is no room below; max 360 px high, scrolls.
 - **Add buttons** (Uda, 15 Dec 2026; Figma 1816:25612): **+ Designer** and **+ New slide** sit at the right of the ASSIGN TO / ASSIGNMENT bar as small text buttons with a plus icon (24 px high, brand text, hover `#EEF4FF`; Uda chose icon + short label over icon-only). The bar stays 36 px. The new row or New slide box gets focus and scrolls into view. + New slide shows only when the stage starts from an earlier stage's deck. Error text: "Slide 12 isn't in the deck yet. Add it with New slide."
 | Internal order | Toggle |
 
