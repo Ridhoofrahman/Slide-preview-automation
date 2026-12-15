@@ -1017,7 +1017,7 @@
   .as-assign { display: flex; flex-direction: column; gap: 8px; padding: 0 8px; }
   .as-rows { display: flex; flex-direction: column; gap: 12px; }   /* 4px between the rows' grey backgrounds (Uda, 15 Dec 2026) */
   .as-line { display: flex; align-items: center; gap: 8px; }
-  .as-cols { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 205fr) minmax(0, 393fr) minmax(140px, 205fr); gap: 16px; }   /* Note never cut off */
+  .as-cols { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 205fr) minmax(0, 376fr) minmax(140px, 205fr); gap: 16px; }   /* Note never cut off */
   .as-trs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .as-head .as-xcol { flex: none; width: 32px; }
   /* Slide fields with a treatment tag (FU / RD / RW) on the left */
@@ -1028,12 +1028,12 @@
   .as-trg { position: relative; isolation: isolate; display: flex; align-items: center; gap: 4px; min-width: 0; }
   .as-trg::before { content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 12px; background: #F7F9FC; opacity: 0; pointer-events: none; }
   .as-trg .as-trs { flex: 1; min-width: 0; }
-  .as-trsw { flex: none; width: 13px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; display: flex; flex-direction: column; gap: 2px; cursor: pointer; visibility: hidden; }   /* space always reserved */
+  .as-trsw { flex: none; width: 13px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; display: flex; flex-direction: column; gap: 2px; cursor: pointer; visibility: hidden; }
   .as-trsw svg { flex: none; width: 13px; height: 13px; }
   .as-trg.sw::before { opacity: 1; }
   .as-trg.sw .as-trsw { visibility: visible; }   /* a row that can switch always shows its grey background and the chevron (Uda, 15 Dec 2026) */
   .as-trsw:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; }
-  .as-newbox .as-trsw { display: none; }   /* new slides: FU / RD / RW only */
+  .as-newbox .as-trsw, .as-trg:not(.sw) .as-trsw { display: none; }   /* no switch (new slides, Sample Draft, First Draft without a sample): no space either, Note 16px after the fields (Uda, 15 Dec 2026) */
   /* A stage with the type switch (Figma 1730:11268): dialog 1002 wide, slides column 504 incl. the switch; feedback tag 40×40, Geist Mono 13, -0.06em */
   .as-dialog.fb { width: min(1002px, calc(100vw - 32px)); }
   .as-dialog.fb .as-cols { grid-template-columns: minmax(0, 205fr) minmax(0, 504fr) minmax(140px, 205fr); }
