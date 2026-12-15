@@ -48,7 +48,7 @@ Uses the existing Assign form (`openAssign(key, title, preset, {mode, stage})`, 
 - **Internal order** is set once, when the order is first assigned (Uda, 8 Dec 2026). Every later stage keeps it: the switch shows only for an order number with no distribution yet (also when a DM types an existing order in Assign an order), and saving copies the order's setting to the new rows (`orderInternal`).
 
 ## Distribution view
-- One day per page, one card per designer.
+- One day per page, one card per designer. A designer with no orders that day comes last with the table header (no count) and the row "No order assigned yet" (Figma 1820:27784, 15 Dec 2026; before, free designers shared one card).
 - Assigned points per designer.
 - Deadlines: **Overdue** in red, under 2 h in yellow, Completed in green.
 - `+` on a card assigns an order to that designer.

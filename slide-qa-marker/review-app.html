@@ -877,15 +877,13 @@
   .dd-grid { display: flex; flex-direction: column; gap: 20px; }
   .dd-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background: #FFFFFF; min-width: 0; }   /* elevation/default card, padding 16, gap 12 (Figma 1273:47350) */
   .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-  .dd-free { flex-wrap: wrap; gap: 8px 12px; }   /* designers without orders, one card */
-  .dd-whoone { display: inline-flex; align-items: center; gap: 8px; }
   .dd-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .dd-avatar { flex: none; width: 32px; height: 32px; box-sizing: border-box; border: 1px solid #A8C3FF; border-radius: 999px; background: #F7F9FC; display: grid; place-items: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; object-fit: cover; }
   img.dd-avatar { border-color: #DDE4EE; }
   .dd-name { font-size: 14px; line-height: 20px; font-weight: 600; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd-pts { flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }
   .dd-pts b { font-size: 16px; line-height: 24px; font-weight: 500; color: #454C63; }
-  .dd-card.none .dd-pts b { color: #6A7389; }   /* no orders that day: the 0 is subtle (Figma 1221:41750) */
+  .dd-none { margin: 0; padding: 24px 20px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6A7389; }   /* empty table (Figma 1820:27784): row padding 16 + cell 8, text-s/Medium */
   .dd-box { padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); overflow: auto hidden; }   /* the table itself carries the border */
   .dd-table { min-width: 860px; }
   .dd-tr { display: flex; align-items: stretch; font-size: 14px; line-height: 20px; color: #454C63; }
@@ -2310,10 +2308,10 @@ function renderDistribution(c) {
   const grid = el("div", "dd-grid");
   const list = BOARD.designer === "all" ? people : people.filter((p) => p.user_id === BOARD.designer);
   if (!list.length) { c.append(el("p", "dd-empty", S.myTeam ? "No designers in " + S.myTeam + " yet." : "Choose your team to see its designers.")); return; }
-  // Designers with orders get their own card; everyone without orders that day shares one card at the end (Figma 1221:41727)
+  // Every designer gets a card; those without orders that day come last, with the empty table (Figma 1820:27784, 15 Dec 2026)
   const free = [];
-  list.forEach((d) => { const card = designerCard(d); if (card.classList.contains("none")) free.push(d); else grid.append(card); });
-  if (free.length) grid.append(freeCard(free));
+  list.forEach((d) => { const card = designerCard(d); if (card.classList.contains("none")) free.push(card); else grid.append(card); });
+  free.forEach((card) => grid.append(card));
   c.append(grid);
 }
 // Slide treatments (Assign order dialog, Distribution table) and their points per slide (Uda, 2026-11-27)
@@ -2520,14 +2518,6 @@ function tempDMWatch() {
   tdTimer = setTimeout(tempDMCheck, wait);
 }
 function hideNotePop() { const p = $("ddPop"); if (p) p.hidden = true; }
-// One card for the designers with no orders on the day shown: avatars and names, Assigned points 0
-function freeCard(list) {
-  const card = el("article", "dd-card none"), top = el("div", "dd-top"), who = el("div", "dd-who dd-free");
-  list.forEach((d, i) => { const w = el("span", "dd-whoone"); w.append(designerAvatar(d), el("span", "dd-name", d.name + (i < list.length - 1 ? "," : ""))); who.append(w); });
-  const pw = el("div", "dd-pts"); pw.append(el("span", "", "Assigned points"), el("b", "", "0"));
-  top.append(who, pw); card.append(top); card.setAttribute("aria-label", "No orders on this day: " + list.map((d) => d.name).join(", "));
-  return card;
-}
 function designerAvatar(d) {
   const prof = (S.profiles || []).find((x) => x.user_id === d.user_id) || d;
   const initials = d.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
@@ -2566,15 +2556,15 @@ function designerCard(d) {
   card.append(top);
   // Overdue first, then the nearest deadline; finished orders last
   rows.sort((x, y) => (x.complete - y.complete) || (y.late - x.late) || (x.t - y.t));
-  // No orders that day (Figma 1138:28415): the header alone
-  if (!rows.length) { card.classList.add("none"); return card; }
+  // No orders that day (Figma 1820:27784): the table header without the count, and "No order assigned yet"
+  if (!rows.length) card.classList.add("none");
   const box = el("div", "dd-box"), table = el("div", "dd-table");
   const th = el("div", "dd-tr dd-th");
   // Column order (Uda, 2026-11-30): what is worked on (order, type, slides), then its status (deadline, approved)
   // Assigned orders + the number of orders that day + "+" to assign an order to this designer (Figma 483:16733)
   const ho = el("span", "c-order"), hl = el("span", "dd-thl"), cnt = el("span", "dd-count", String(rows.length));
   cnt.title = rows.length + (rows.length === 1 ? " order" : " orders");
-  hl.append(el("span", "", "Assigned orders"), cnt);
+  hl.append(el("span", "", "Assigned orders")); if (rows.length) hl.append(cnt);
   const add = el("button", "dd-add"); add.type = "button"; add.innerHTML = ICONS.plus;
   add.setAttribute("aria-label", "Assign an order to " + d.name); add.title = "Assign an order to " + d.name;
   add.onclick = () => openAssign(null, null, { assignee_id: d.user_id, name: d.name });
@@ -2647,6 +2637,7 @@ function designerCard(d) {
     if (!S.viewer) { row.onclick = open; row.onkeydown = (e) => { if (e.key === "Enter") open(); }; }
     body.append(row);
   });
+  if (!rows.length) body.append(el("p", "dd-none", "No order assigned yet"));
   table.append(body); box.append(table); card.append(box);
   return card;
 }
