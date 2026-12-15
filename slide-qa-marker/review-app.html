@@ -1061,7 +1061,16 @@
   .as-whotxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .as-whobtn:focus-visible, .as-whobtn[aria-expanded="true"] { outline: none; border-color: #3D66F5; box-shadow: 0 0 0 1px #3D66F5; }
   .as-row.bad .as-whobtn { border-color: #FFB0B0; background-color: #FFF1F1; }
-  .as-whomenu { position: fixed; z-index: 20; box-sizing: border-box; max-width: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); outline: none; }
+  .as-whomenu { position: fixed; z-index: 20; box-sizing: border-box; max-width: 320px; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); }
+  .as-whoqbox { position: relative; flex: none; }
+  .as-dialog input.as-whoq { height: 36px; padding: 8px 36px 8px 8px; border-color: #DDE4EE; border-radius: 4px; }   /* radii/s: menu radius 8 minus its 4px padding, so the corners run parallel */
+  .as-whoqx { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: #5C6480; cursor: pointer; display: grid; place-items: center; }
+  .as-whoqx[hidden] { display: none; }
+  .as-whoqx:hover { background: #F7F9FC; color: #1A1F2E; }
+  .as-whoqx svg { width: 16px; height: 16px; }   /* search on top, stays while the list scrolls; no icon: Builder DS has no plain magnifying glass yet */
+  .as-whoq::-webkit-search-cancel-button { display: none; }   /* Esc clears; the browser glyph is not Builder DS */
+  .as-wholist { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .as-whoempty { margin: 0; padding: 8px; font-size: 14px; line-height: 20px; color: #6A7389; }
   .as-whogrp { display: flex; flex-direction: column; }
   .as-whohead { padding: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; }   /* .base_menu header */
   .as-whoitem { flex: none; box-sizing: border-box; height: 38px; display: flex; align-items: center; padding: 8px; border-radius: 8px; font-size: 14px; line-height: 20px; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }   /* .base_menu_item */
@@ -2835,52 +2844,68 @@ const whoClose = () => closeWhoMenu();
 function whoOutside(e) { if (WHO.menu && !e.composedPath().some((n) => n === WHO.menu || n === WHO.btn)) closeWhoMenu(); }
 function whoActivate(i) {
   WHO.items.forEach((x, k) => x.classList.toggle("act", k === i)); WHO.act = i;
-  if (i >= 0) { WHO.items[i].scrollIntoView({ block: "nearest" }); WHO.menu.setAttribute("aria-activedescendant", WHO.items[i].id); }
+  const q = WHO.menu && WHO.menu.querySelector(".as-whoq");
+  if (i >= 0) { WHO.items[i].scrollIntoView({ block: "nearest" }); if (q) q.setAttribute("aria-activedescendant", WHO.items[i].id); } else if (q) q.removeAttribute("aria-activedescendant");
 }
 function whoPick(i) { const it = WHO.items[i]; if (!it) return; const sel = WHO.sel; sel.value = it.dataset.id; sel.dispatchEvent(new Event("change", { bubbles: true })); closeWhoMenu(true); }
+// Search on top (Uda, 15 Dec 2026): filters by name or team; the arrow keys and Enter work from the search field
+const foldTxt = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function openWhoMenu(sel, btn) {
   closeWhoMenu();
-  const m = el("div", "as-whomenu"); m.setAttribute("role", "listbox"); m.setAttribute("aria-label", "Designers"); m.tabIndex = -1; m.id = "whoMenu";
+  const m = el("div", "as-whomenu"); m.id = "whoMenu";
+  const q = document.createElement("input"); q.className = "as-whoq"; q.type = "search"; q.placeholder = "Search designer"; q.autocomplete = "off"; q.spellcheck = false;
+  q.setAttribute("role", "combobox"); q.setAttribute("aria-label", "Search designer"); q.setAttribute("aria-controls", "whoList"); q.setAttribute("aria-expanded", "true");
+  const list = el("div", "as-wholist"); list.id = "whoList"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Designers");
+  // Clear button: Builder DS xmark (Icon/regular), only while there is text
+  const qx = el("button", "as-whoqx"); qx.type = "button"; qx.tabIndex = -1; qx.setAttribute("aria-label", "Clear search"); qx.innerHTML = ICONS.xmark; qx.hidden = true;
+  qx.onpointerdown = (e) => e.preventDefault(); qx.onclick = () => { q.value = ""; paint(); q.focus(); };
+  const qbox = el("div", "as-whoqbox"); qbox.append(q, qx);
+  m.append(qbox, list);
   // Group by team: mine first, then the other teams A-Z; people without a team last
   const byTeam = {};
   (S.profiles || []).forEach((p) => { (byTeam[p.team || ""] = byTeam[p.team || ""] || []).push(p); });
   const teams = Object.keys(byTeam).sort((a, b) => (b === S.myTeam) - (a === S.myTeam) || (!a) - (!b) || a.localeCompare(b));
   const extra = [...sel.options].find((o) => o.value && !(S.profiles || []).some((p) => p.user_id === o.value));
-  const items = []; let n = 0;
-  teams.forEach((t, k) => {
-    if (k) m.append(el("div", "as-whodiv"));
-    const g = el("div", "as-whogrp"); g.setAttribute("role", "group");
-    const h = el("div", "as-whohead", t || "No team"); h.id = "whoHead" + k; g.setAttribute("aria-labelledby", h.id); g.append(h);
-    byTeam[t].slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
-      const it = el("div", "as-whoitem" + (p.user_id === sel.value ? " on" : ""), p.name); it.setAttribute("role", "option"); it.id = "whoOpt" + n++;
-      it.setAttribute("aria-selected", p.user_id === sel.value ? "true" : "false"); it.dataset.id = p.user_id; g.append(it); items.push(it);
+  const groups = teams.map((t) => ({ title: t || "No team", people: byTeam[t].slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ id: p.user_id, name: p.name, team: t })) }));
+  if (extra) groups.push({ title: "", people: [{ id: extra.value, name: extra.textContent, team: "" }] });
+  const paint = () => {
+    const f = foldTxt(q.value.trim()); list.innerHTML = ""; qx.hidden = !q.value; const items = []; let shown = 0;
+    groups.forEach((g, k) => {
+      // a match on the team name keeps the whole team
+      const ppl = !f || foldTxt(g.title).includes(f) ? g.people : g.people.filter((p) => foldTxt(p.name).includes(f));
+      if (!ppl.length) return;
+      if (shown++) list.append(el("div", "as-whodiv"));
+      const box = el("div", "as-whogrp"); box.setAttribute("role", "group");
+      if (g.title) { const h = el("div", "as-whohead", g.title); h.id = "whoHead" + k; box.setAttribute("aria-labelledby", h.id); box.append(h); }
+      ppl.forEach((p) => {
+        const it = el("div", "as-whoitem" + (p.id === sel.value ? " on" : ""), p.name); it.setAttribute("role", "option"); it.id = "whoOpt" + items.length;
+        it.setAttribute("aria-selected", p.id === sel.value ? "true" : "false"); it.dataset.id = p.id; box.append(it); items.push(it);
+      });
+      list.append(box);
     });
-    m.append(g);
-  });
-  if (extra) { m.append(el("div", "as-whodiv")); const it = el("div", "as-whoitem on", extra.textContent); it.setAttribute("role", "option"); it.id = "whoOpt" + n++; it.setAttribute("aria-selected", "true"); it.dataset.id = extra.value; m.append(it); items.push(it); }
-  items.forEach((it, i) => { it.onpointerenter = () => whoActivate(i); it.onclick = () => whoPick(i); });
+    if (!items.length) list.append(el("p", "as-whoempty", "No designer found"));
+    items.forEach((it, i) => { it.onpointerenter = () => whoActivate(i); it.onpointerdown = (e) => e.preventDefault(); it.onclick = () => whoPick(i); });
+    WHO.items = items;
+    const cur = items.findIndex((it) => it.dataset.id === sel.value);
+    whoActivate(items.length ? (f ? 0 : Math.max(0, cur)) : -1);
+  };
   // Inside the dialog (top layer), fixed under the button; above it when there's no room below
   $("assignDialog").append(m);
-  const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 16, above = r.top - 16, up = below < 240 && above > below;
-  m.style.left = r.left + "px"; m.style.minWidth = r.width + "px"; m.style.maxHeight = Math.min(360, up ? above : below) + "px";
+  const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 16, above = r.top - 16, up = below < 280 && above > below;
+  m.style.left = r.left + "px"; m.style.width = Math.max(r.width, 240) + "px"; m.style.maxHeight = Math.min(400, up ? above : below) + "px";
   if (up) m.style.bottom = (innerHeight - r.top + 4) + "px"; else m.style.top = (r.bottom + 4) + "px";
-  Object.assign(WHO, { menu: m, btn, sel, items });
+  Object.assign(WHO, { menu: m, btn, sel, items: [] });
   btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-controls", m.id);
-  m.onkeydown = (e) => {
-    const k = e.key;
-    if (k === "ArrowDown") { e.preventDefault(); whoActivate(Math.min(items.length - 1, WHO.act + 1)); }
-    else if (k === "ArrowUp") { e.preventDefault(); whoActivate(Math.max(0, WHO.act - 1)); }
-    else if (k === "Home" || k === "End") { e.preventDefault(); whoActivate(k === "Home" ? 0 : items.length - 1); }
-    else if (k === "Enter" || k === " ") { e.preventDefault(); whoPick(WHO.act); }
-    else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); closeWhoMenu(true); }
+  q.oninput = paint;
+  q.onkeydown = (e) => {
+    const k = e.key, n = WHO.items.length;
+    if (k === "ArrowDown") { e.preventDefault(); if (n) whoActivate(Math.min(n - 1, WHO.act + 1)); }
+    else if (k === "ArrowUp") { e.preventDefault(); if (n) whoActivate(Math.max(0, WHO.act - 1)); }
+    else if (k === "Enter") { e.preventDefault(); if (WHO.act >= 0) whoPick(WHO.act); }
+    else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); if (q.value) { q.value = ""; paint(); } else closeWhoMenu(true); }
     else if (k === "Tab") closeWhoMenu();
-    else if (k.length === 1 && /\S/.test(k)) {   // type a letter: the next name starting with it
-      const L = k.toLowerCase(), start = WHO.act + 1, order = items.map((_, i) => (start + i) % items.length);
-      const hit = order.find((i) => items[i].textContent.toLowerCase().startsWith(L)); if (hit !== undefined) whoActivate(hit);
-    }
   };
-  const cur = items.findIndex((it) => it.dataset.id === sel.value);
-  m.focus(); whoActivate(cur >= 0 ? cur : 0);
+  paint(); q.focus();
   document.addEventListener("pointerdown", whoOutside, true); window.addEventListener("resize", whoClose); $("assignDialog").querySelector(".as-body").addEventListener("scroll", whoClose);
 }
 // Deadline field: shows "Today, 14:00"; a click opens the browser's date + time picker
