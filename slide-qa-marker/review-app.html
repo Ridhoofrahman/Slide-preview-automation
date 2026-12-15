@@ -1059,9 +1059,13 @@
   .as-remove:hover { background: #F7F9FC; color: #1A1F2E; }
   /* One designer: no ×, the fields use the full width; from two designers on the × column appears */
   .as-remove.off, .as-assign.single .as-xcol { display: none; }
-  .as-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #1C43A5; cursor: pointer; }
+  /* Add designer / Add new slide: small text buttons with an icon in the ASSIGN TO header (Figma 1816:25612, labels on Uda's OK 15 Dec 2026). The header keeps its 36px. */
+  .as-sechead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; }
+  .as-sechead .as-adds { display: flex; gap: 4px; }
+  .as-add { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: none; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #2557D4; cursor: pointer; }
+  .as-add:hover { background: #EEF4FF; }
+  .as-add:focus-visible { outline: 2px solid #3D66F5; outline-offset: 0; }
   .as-add svg { width: 16px; height: 16px; }
-  .as-add:hover { text-decoration: underline; text-underline-position: from-font; }
   .as-err { margin: 0; font-size: 14px; line-height: 20px; color: #A81A1A; }
   .as-err:empty { display: none; }
   .as-actions { display: flex; align-items: center; gap: 8px; }
@@ -1469,7 +1473,6 @@
   a.rv-apbtn:hover { text-decoration: underline; }
 
   /* ---- Add / adjust a stage (Revision rounds, Figma 1730:11268, 1732:13173, 1733:14960, 1733:15468; copy from Uda's brief) */
-  .as-adds { display: flex; gap: 20px; }                                   /* Add designer · Add additional slide: scale/400 */
   .as-adds [hidden] { display: none; }
   .as-news { display: flex; flex-direction: column; gap: 8px; }
   .as-news:empty { display: none; }
@@ -1677,12 +1680,11 @@
         <div class="as-field"><span class="as-label" id="asDueLbl">Deadline</span><div id="asDueSlot"></div></div>
         <label class="as-field"><span class="as-label">Stage</span><span class="as-stage"><select id="asStage" required></select><button type="button" class="as-clear" id="asStageClear" aria-label="Clear stage" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.2 3.8 3.8 12.2M3.8 3.8l8.4 8.4" stroke="#5C6480" stroke-width="1.1" stroke-linecap="round"/></svg></button></span></label>
       </div>
-      <p class="as-sec" id="asSec">ASSIGN TO</p>
+      <div class="as-sec as-sechead"><span id="asSec">ASSIGN TO</span><div class="as-adds"><button type="button" class="as-add" id="asAdd" title="Add designer" aria-label="Add designer"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Designer</span></button><button type="button" class="as-add" id="asAddNew" title="Add a new slide after the deck's last slide" aria-label="Add new slide" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>New slide</span></button></div></div>
       <div class="as-assign" id="asAssign">
         <div class="as-line as-head" aria-hidden="true"><div class="as-cols"><span>Designer</span><span>Slide to work</span><span>Note for designer</span></div><span class="as-xcol"></span></div>
         <div class="as-rows" id="asRows"></div>
         <div class="as-news" id="asNews"></div>
-        <div class="as-adds"><button type="button" class="as-add" id="asAdd"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Add designer</span></button><button type="button" class="as-add" id="asAddNew" hidden><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.6 1.6)"><path d="M6.85714 0.457143V5.94286H12.3429C12.6 5.94286 12.8 6.14286 12.8 6.4C12.8 6.65714 12.6 6.85714 12.3429 6.85714H6.85714V12.3429C6.85714 12.6 6.65714 12.8 6.4 12.8C6.14286 12.8 5.94286 12.6 5.94286 12.3429V6.85714H0.457143C0.2 6.85714 0 6.65714 0 6.4C0 6.14286 0.2 5.94286 0.457143 5.94286H5.94286V0.457143C5.94286 0.2 6.14286 0 6.4 0C6.65714 0 6.85714 0.2 6.85714 0.457143Z" fill="currentColor"/></g></svg><span>Add additional slide</span></button></div>
       </div>
     </div>
     <p class="as-err" id="asErr" role="alert"></p>
@@ -2983,7 +2985,7 @@ function openAssign(key, title, preset, opt) {
   rm.textContent = "Remove " + AS.stage; rm.onclick = () => askRemoveStage(p, AS.stage);
   // New slides: only when the stage starts from an earlier stage's deck
   $("asAddNew").hidden = !AS.base;
-  $("asAddNew").onclick = () => { const b = newBox(); $("asNews").append(b); b.querySelector("select").focus(); };
+  $("asAddNew").onclick = () => { const b = newBox(); $("asNews").append(b); b.querySelector("select").focus(); b.scrollIntoView({ block: "nearest" }); };
   // A new distribution for an order that already exists: its completed stages can't be chosen again
   $("asOrder").classList.remove("bad-f");
   $("asOrder").oninput = () => { $("asOrder").classList.remove("bad-f"); $("asErr").textContent = "";
@@ -3064,7 +3066,7 @@ async function saveAssign() {
         $("asErr").textContent = ""; f.querySelector("input").focus(); return;
       }
       if (kind === "work" && guessBase) base = Math.max(base, ...nums);
-      else if (kind === "work" && base && AS.mode !== "new") { const out = nums.find((n) => n > base); if (out) { err("Slide " + out + " isn't in the deck yet. Add it with Add additional slide.", r); return; } }
+      else if (kind === "work" && base && AS.mode !== "new") { const out = nums.find((n) => n > base); if (out) { err("Slide " + out + " isn't in the deck yet. Add it with New slide.", r); return; } }
       for (const n of nums) { if (mine[n]) { err("Slide " + n + " is in both " + mine[n] + " and " + label + ".", r); return; } mine[n] = label; }
       tr[k] = nums;
     }

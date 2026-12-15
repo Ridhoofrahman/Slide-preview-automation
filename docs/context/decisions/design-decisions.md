@@ -45,8 +45,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 
 **Add and edit a revision** (the existing Assign form)
 - "Add {next stage}" in the green banner opens it: title "Add Revision 1", button "Add revision"; Order number and Stage read-only. Available only after the previous stage is on Drive.
-- Revision rows: Designer + "Slides to work" as Feedback 0.25 / 0.5 / 1 / 4 + note; "Add designer" adds a row.
-- "Add additional slide" opens a "New slide" box: Designer + FU / RD / RW + note, with a red × to remove it. New slide numbers start after the deck's last slide; error "New slides start at 11."
+- Revision rows: Designer + "Slides to work" as Feedback 0.25 / 0.5 / 1 / 4 + note; "+ Designer" adds a row.
+- "+ New slide" (was "+ New slide") opens a "New slide" box: Designer + FU / RD / RW + note, with a red × to remove it. New slide numbers start after the deck's last slide; error "New slides start at 11."
 - Editing uses the existing "Adjust slide distribution" button: the dialog opens filled with the current setup. No separate edit button.
 - "Remove Revision 1" shows only after the revision was added and before any slide is sent in it.
 - Double entry with the Inner Platform is accepted for this phase.
@@ -67,7 +67,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - Banner while viewing an earlier stage: **purple** (brief), not green as in Figma.
 - Done-stage banner copy: "{stage} is uploaded successfully." + "Add {next stage}" (the Revision 1 frame's "First Draft … Add revision 2" was a copy mistake).
 - Dialog: Order number filled automatically, not editable (Stage read-only too).
-- New slides: link **"Add additional slide"**, box "New slide" with a red × to remove it and the info line "This deck has 10 slides. New slides should start at 11." (Figma 1732:13173, updated 8 Dec 2026).
+- New slides: link **"+ New slide"**, box "New slide" with a red × to remove it and the info line "This deck has 10 slides. New slides should start at 11." (Figma 1732:13173, updated 8 Dec 2026).
 - Order IDs always with "#"; the trash button on a done stage in Figma was a mock mistake; the extra revisions in the stage dropdown only show the look with more stages.
 - **The review page redesign (1721:13086) is built together with this feature.**
 - Version numbers restart per stage ("Version 1" in each stage; the version dropdown lists that stage's versions only).
