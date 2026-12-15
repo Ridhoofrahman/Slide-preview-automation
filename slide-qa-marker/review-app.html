@@ -937,12 +937,12 @@
   .dd-pop .h .bd-av, .dd-pop .h img, .dd-pop .h .ini { width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 999px; object-fit: cover; }
   .dd-pop p { margin: 0; padding: 1px 0; font-size: 14px; line-height: 20px; color: #454C63; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Slides to work: one line per treatment that has slides: tag (FU/RD/RW on accent/strong/neutral, weights on accent/soft/warning) + chips */
-  .dd-rows .dd-tr > .c-sl { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 12px 16px; }   /* one line per treatment, 12px apart, no rule (Uda, 2026-11-30) */
-  .dd-sl { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+  .dd-rows .dd-tr > .c-sl { display: flex; flex-flow: row wrap; align-items: center; align-content: center; gap: 8px 24px; padding: 12px 16px; }   /* treatments side by side, 24px apart, wrapping to a new line when the column is full (Uda, 15 Dec 2026; was one line each) */
+  .dd-sl { display: flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
   .dd-sltag { flex: none; width: 32px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 4px; background: #EEF2F8; font-size: 12px; line-height: 16px; font-weight: 500; color: #454C63; cursor: help; }
   .dd-sltag { background: #D9E6FF; color: #2557D4; }   /* FU / RD / RW: background/accent/strong/brand, text/color/brand (Figma 1273:48520) */
   .dd-sltag.fb { background: #FFEFBD; color: #E09600; }   /* weights: background/accent/strong/warning, text/color/warning */
-  .dd-slchips { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
+  .dd-slchips { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
   /* Deadline pill (Figma 465:13333): accent/soft/neutral, red when overdue */
   .dd-due { gap: 4px; white-space: nowrap; }
   .dd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 2px 6px 2px 4px; border-radius: 4px; background: #F7F9FC; color: inherit; }
