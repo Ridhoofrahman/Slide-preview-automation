@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (9 Dec 2026)
-- Panel **v3.06**:
+- Panel **v3.07**:
+  - Assign an order: each designer row is treatment (FU / RD / RW) or feedback (0.25 / 0.5 / 1 / 4), switched per row; the same designer may have two rows (dashboard only; version bumped with it; v3.07, mock-tested; 15 Dec 2026);
   - a First Draft after a Sample Draft starts from the customer's deck: the add-in records the deck size when a Sample Draft is compiled and uploaded, and Add First Draft no longer refuses slides after the Sample Draft file's last slide (v3.06, mock-tested; 14 Dec 2026);
   - a revision compile always keeps every slide: a file compiled for an earlier stage with Only approved slides no longer passes that mode on, and its alternatives are no longer taken out (v3.05, pilot #354971, mock-tested; 14 Dec 2026);
   - Drive uploads (final file, PDF, previews, too-big slide files) go in 8 MB chunks, resume after a dropped connection, and show "Uploading 120 of 431 MB · 6 min left", plus a note over 200 MB (v3.04, pilot #354635, mock-tested; 9 Dec 2026);

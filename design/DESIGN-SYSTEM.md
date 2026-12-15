@@ -46,7 +46,8 @@ Palette read from the library on 2026-11-25 (Mapped collection; outline tokens a
 | `text/title` | #1A1F2E |
 | `text/subtitle` | #2F3547 |
 | `text/body` | #454C63 |
-| `text/caption` · `text/subtle` · `text/placeholder` | #6A7389 |
+| `text/caption` · `text/subtle` | #6A7389 |
+| `text/placeholder` (= `neutral/400`, changed 15 Dec 2026; was #6A7389) | #A3ADC2 |
 | `text/disabled` | #A3ADC2 |
 | `text/on-color` | #FFFFFF |
 | `text/color/brand` | #2557D4 |

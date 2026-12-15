@@ -76,13 +76,14 @@ if(new URLSearchParams(location.search).get('big')){const b=db.slide_shots.filte
 //   r1empty  Revision 1 added (Thomas 2, 5; Budi 7), nothing sent yet (carried slides greyed, empty state)
 //   r1       Revision 1 running (2 approved, 5 waiting); &stage=First%20Draft opens the earlier stage (purple banner)
 //   r1done   Revision 1 approved and on Drive (Add Revision 2)
+//   mix      Revision 1 running, Thomas also has RD 3-4 in a second (Original) row (FB per row, 15 Dec 2026)
 //   new2     Revision 1 with new slides from two designers (Thomas 10, Budi 11-12; the deck had 8 slides + alternative 1a = 9)
 {const RV=new URLSearchParams(location.search).get('rev');if(RV){const P='Order #351265',K='351265',IMGS='abcde';
  db.slide_shots=db.slide_shots.filter(x=>x.project!==P);db.slide_assignments=db.slide_assignments.filter(x=>x.order_key!==K);
  db.profiles.push(...['Thomas','Budi'].filter(nm=>!db.profiles.some(p=>p.user_id==='u'+nm)).map(nm=>({user_id:'u'+nm,name:nm,team:'Cascade'})));
  const S=(num,st,stage,mins,who,o)=>Object.assign(shot(P,num,'p'+num+(o&&o.alternative_of?'alt':''),IMGS[(num-1)%5],st,mins,'Cascade',who),{stage,total_slides:8},st==='approved'?{reviewed_by:'Ridho',reviewed_at:iso(mins-5)}:{},o||{});
  const A=(stage,who,slides,mins,o)=>Object.assign({id:'a'+Math.random().toString(36).slice(2),order_key:K,order_name:P,assignee_id:'u'+who,assignee_name:who,assignee_team:'Cascade',slides,stage,kind:'work',deadline:new Date(Date.now()+5*3600000).toISOString(),created_by:'Ridho',created_team:'Cascade',created_at:iso(mins)},o||{});
- const fdDone=RV!=='fd', r1=['r1empty','r1','r1done','new2'].includes(RV);
+ const fdDone=RV!=='fd', r1=['r1empty','r1','r1done','new2','mix'].includes(RV);
  // First Draft: every slide sent (and approved once delivered); one alternative of slide 1
  for(let k=1;k<=8;k++)db.slide_shots.push(S(k,fdDone||k<=5?'approved':'ready','First Draft',3000-k*10,k<=4?'Thomas':'Budi'));
  db.slide_shots.push(S(1,fdDone?'approved':'ready','First Draft',2900,'Thomas',{alternative_of:1}));
@@ -92,6 +93,7 @@ if(new URLSearchParams(location.search).get('big')){const b=db.slide_shots.filte
  if(r1){
   db.order_stages.push({order_key:K,stage:'Revision 1',base_count:9,final_count:RV==='r1done'?(9):null,alt_positions:null,delivered_at:RV==='r1done'?iso(30):null,created_at:iso(1000)});
   db.slide_assignments.push(A('Revision 1','Thomas',[2,5],1000,{treatments:{f025:[],f05:[2],f1:[5],f4:[]}}),A('Revision 1','Budi',[7],1000,{treatments:{f025:[],f05:[],f1:[],f4:[7]},note:'Customer wants the chart as a donut.'}));
+  if(RV==='mix')db.slide_assignments.push(A('Revision 1','Thomas',[3,4],1000,{treatments:{rd:[3,4]}}));   // FB per row: Thomas again, as Original (RD 3-4)
   if(RV==='new2')db.slide_assignments.push(A('Revision 1','Thomas',[10],1000,{kind:'new',treatments:{fu:[],rd:[10],rw:[]}}),A('Revision 1','Budi',[11,12],1000,{kind:'new',treatments:{fu:[11],rd:[],rw:[12]},note:'Two new slides for the Q4 numbers.'}));
   if(RV!=='r1empty'){db.slide_shots.push(S(2,'approved','Revision 1',300,'Thomas'),S(5,RV==='r1done'?'approved':'ready','Revision 1',200,'Thomas'));
    if(RV==='r1done')db.slide_shots.push(S(7,'approved','Revision 1',150,'Budi'));
@@ -99,13 +101,20 @@ if(new URLSearchParams(location.search).get('big')){const b=db.slide_shots.filte
   if(RV==='r1done')db.deliveries.push({order_key:K,stage:'Revision 1',file_name:K+'_Northwind_Revision 1.pptx',link:'https://drive.google.com/file/d/mockr1/view',uploaded_at:iso(30),uploaded_by_name:'Ridho'});}}}
 // ?sd=1 (v3.06): order #351265 had a Sample Draft of slides 1-3, compiled as Only approved slides (a 3-slide file) and on
 // Drive; the add-in recorded the customer's 24-slide deck (Sample Draft base_count). ?sd=old: compiled before v3.06 (no count)
+// ?sd=fb: First Draft assigned with feedback and treatment rows (see below)
 {const SD=new URLSearchParams(location.search).get('sd');if(SD){const P='Order #351265',K='351265';
  db.slide_shots=db.slide_shots.filter(x=>x.project!==P);db.slide_assignments=db.slide_assignments.filter(x=>x.order_key!==K);
  db.profiles.push(...['Thomas'].filter(nm=>!db.profiles.some(p=>p.user_id==='u'+nm)).map(nm=>({user_id:'u'+nm,name:nm,team:'Cascade'})));
  for(let k=1;k<=3;k++)db.slide_shots.push(Object.assign(shot(P,k,'sd'+k,'abc'[k-1],'approved',2000-k*10,'Cascade','Thomas'),{stage:'Sample Draft',total_slides:24,reviewed_by:'Ridho',reviewed_at:iso(1900)}));
  db.slide_assignments.push({id:'asd',order_key:K,order_name:P,assignee_id:'uThomas',assignee_name:'Thomas',assignee_team:'Cascade',slides:[1,2,3],stage:'Sample Draft',kind:'work',treatments:{fu:[1,2,3],rd:[],rw:[]},deadline:new Date(Date.now()+5*3600000).toISOString(),created_by:'Ridho',created_team:'Cascade',created_at:iso(2100)});
  db.order_stages=[{order_key:K,stage:'Sample Draft',base_count:SD==='old'?null:24,final_count:3,alt_positions:null,delivered_at:iso(1500),created_at:iso(2100)}];
- db.deliveries.push({order_key:K,stage:'Sample Draft',file_name:K+'_Northwind_Sample Draft.pptx',link:'https://drive.google.com/file/d/mocksd/view',uploaded_at:iso(1500),uploaded_by_name:'Ridho'});}}
+ db.deliveries.push({order_key:K,stage:'Sample Draft',file_name:K+'_Northwind_Sample Draft.pptx',link:'https://drive.google.com/file/d/mocksd/view',uploaded_at:iso(1500),uploaded_by_name:'Ridho'});
+ // ?sd=fb (FB per row, 15 Dec 2026): the First Draft is assigned: Thomas FB 1-2 at 0.5 and 3 at 0.25 (sample feedback) plus FU 4-10
+ // in a second row, Budi RD 11-14 (Thomas = 1 + 0.25 + 7 = 8.25 points)
+ if(SD==='fb'){db.profiles.push(...['Budi'].filter(nm=>!db.profiles.some(p=>p.user_id==='u'+nm)).map(nm=>({user_id:'u'+nm,name:nm,team:'Cascade'})));
+  const A=(who,sl,tr,note)=>({id:'afd'+who,order_key:K,order_name:P,assignee_id:'u'+who,assignee_name:who,assignee_team:'Cascade',slides:sl,stage:'First Draft',kind:'work',treatments:tr,note:note||null,deadline:new Date(Date.now()+5*3600000).toISOString(),created_by:'Ridho',created_team:'Cascade',created_at:iso(1400)});
+  db.slide_assignments.push(A('Thomas',[1,2,3,4,5,6,7,8,9,10],{f05:[1,2],f025:[3],fu:[4,5,6,7,8,9,10]},'Sample slides: apply the customer\'s feedback'),A('Budi',[11,12,13,14],{rd:[11,12,13,14]}));
+  db.order_stages.push({order_key:K,stage:'First Draft',base_count:24,final_count:null,alt_positions:null,delivered_at:null,created_at:iso(1400)});}}}
 if(!db.order_stages)db.order_stages=[];window.__db=db;
 if(new URLSearchParams(location.search).get('empty')){db.slide_shots=[];db.slide_assignments=[];db.project_status=[];}
 // ?act=1: Activity panel events today (sent with note, v2, alternative, approved, changes, comment with pin, voice note) and yesterday;

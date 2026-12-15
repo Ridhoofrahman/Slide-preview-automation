@@ -82,7 +82,7 @@
   .s-field { display: flex; flex-direction: column; gap: 8px; }
   .s-label { font-size: 14px; line-height: 20px; color: #1A1F2E; }
   .s-field input { height: 40px; padding: 8px; border: 1px solid #C2CCDB; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; }
-  .s-field input::placeholder { color: #6A7389; opacity: 1; }
+  .s-field input::placeholder { color: #A3ADC2; opacity: 1; }
   .s-field input:focus { outline: none; border-color: #3D66F5; box-shadow: 0 0 0 1px #3D66F5; }
   .s-field input[aria-invalid="true"] { background: #FFF1F1; border-color: #FFB0B0; color: #A81A1A; box-shadow: none; }
   .s-error { margin-top: -4px; font-size: 14px; line-height: 20px; color: #A81A1A; }
@@ -342,7 +342,7 @@
   .rv-msgbox { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #C2CCDB; border-radius: 8px; background: #FFFFFF; }
   .rv-msgbox:focus-within { border-color: #A8C3FF; }
   .rv-msgbox textarea { border: 0; padding: 0; resize: none; min-height: 40px; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; outline: none; background: none; }
-  .rv-msgbox textarea::placeholder { color: #6A7389; }
+  .rv-msgbox textarea::placeholder { color: #A3ADC2; }
   .rv-recorded { display: flex; align-items: center; gap: 8px; }
   .rv-recorded #recPlayer { flex: 1; min-width: 0; }
   .rv-recorded .player .wave { flex: 1; overflow: hidden; }
@@ -707,7 +707,7 @@
   .as-dialog .s-field input { height: 40px; padding: 8px; border: 1px solid #C2CCDB; border-radius: 8px; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; }
   .as-dialog .s-field input[readonly] { background: #F7F9FC; color: #6A7389; }
   .as-head { display: grid; grid-template-columns: minmax(0, 1fr) 140px 32px; gap: 8px; margin-top: 4px; font-size: 14px; line-height: 20px; color: #1A1F2E; }
-  .as-rows { display: flex; flex-direction: column; gap: 8px; }
+  .as-rows { display: flex; flex-direction: column; gap: 12px; }   /* 4px between the rows' grey backgrounds (Uda, 15 Dec 2026) */
   .as-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 32px; gap: 8px; align-items: center; }
   .as-row select, .as-row input { height: 40px; padding: 8px; border: 1px solid #C2CCDB; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; min-width: 0; }
   .as-row select { padding-right: 28px; appearance: none; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%233F4652' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center / 18px; }
@@ -1008,26 +1008,37 @@
   .as-label, .as-head span { font-size: 14px; line-height: 20px; font-weight: 400; color: #1A1F2E; white-space: nowrap; }
   .as-dialog input, .as-dialog select { box-sizing: border-box; width: 100%; height: 40px; border: 1px solid #DDE4EE; border-radius: 8px; background-color: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 400; color: #454C63; min-width: 0; }
   .as-dialog input { padding: 8px 12px 8px 8px; }
-  .as-dialog input::placeholder { color: #6A7389; opacity: 1; }
+  .as-dialog input::placeholder { color: #A3ADC2; opacity: 1; }   /* text/placeholder = neutral/400 (Builder DS, 15 Dec 2026) */
   .as-dialog input[readonly] { background: #F7F9FC; color: #6A7389; }
   .as-dialog input:focus, .as-dialog select:focus, .as-due:focus-within, .as-tr:focus-within { outline: none; border-color: #3D66F5; box-shadow: 0 0 0 1px #3D66F5; }
   .as-dialog select { padding: 8px 40px 8px 8px; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer;
     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 9.4l5.4 5.4 5.4-5.4' fill='none' stroke='%23454C63' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 24px; }
-  .as-dialog select:invalid, .as-dialog select.ph { color: #6A7389; }
+  .as-dialog select:invalid, .as-dialog select.ph { color: #A3ADC2; }
   .as-assign { display: flex; flex-direction: column; gap: 8px; padding: 0 8px; }
-  .as-rows { display: flex; flex-direction: column; gap: 8px; }
+  .as-rows { display: flex; flex-direction: column; gap: 12px; }   /* 4px between the rows' grey backgrounds (Uda, 15 Dec 2026) */
   .as-line { display: flex; align-items: center; gap: 8px; }
-  .as-cols { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 205fr) minmax(0, 376fr) minmax(0, 205fr); gap: 16px; }
+  .as-cols { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 205fr) minmax(0, 393fr) minmax(140px, 205fr); gap: 16px; }   /* Note never cut off */
   .as-trs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .as-head .as-xcol { flex: none; width: 32px; }
   /* Slide fields with a treatment tag (FU / RD / RW) on the left */
   .as-tr { display: flex; align-items: stretch; height: 40px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; overflow: hidden; min-width: 0; }
-  .as-tr .tag { flex: none; display: flex; align-items: center; padding: 8px; background: #EEF2F8; font: 14px/20px "Geist Mono", ui-monospace, Menlo, monospace; color: #5C6480; cursor: help; }
-  /* Revision feedback (Figma 1221:42000): dialog 1002 wide, slides column 504 = four 120px fields; tag 40×40, Geist Mono 13, -0.06em */
+  .as-tr .tag { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 36px; padding: 8px; background: #EEF2F8; font: 12px/16px "Geist Mono", ui-monospace, Menlo, monospace; letter-spacing: .04em; color: #5C6480; cursor: help; }   /* mono-xs/Regular, icon/neutral, 20px icon + 8px padding (Figma 1807:22138) */
+  /* Slide to work group (FB per row, Figma 1798:11539): fields + the type switch. The grey background is an overlay 4px
+     outside the fields (background/accent/soft/neutral, radii/xl): it never adds padding, so nothing moves on hover. */
+  .as-trg { position: relative; isolation: isolate; display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .as-trg::before { content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 12px; background: #F7F9FC; opacity: 0; pointer-events: none; }
+  .as-trg .as-trs { flex: 1; min-width: 0; }
+  .as-trsw { flex: none; width: 13px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; display: flex; flex-direction: column; gap: 2px; cursor: pointer; visibility: hidden; }   /* space always reserved */
+  .as-trsw svg { flex: none; width: 13px; height: 13px; }
+  .as-trg.sw::before { opacity: 1; }
+  .as-trg.sw .as-trsw { visibility: visible; }   /* a row that can switch always shows its grey background and the chevron (Uda, 15 Dec 2026) */
+  .as-trsw:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; }
+  .as-newbox .as-trsw { display: none; }   /* new slides: FU / RD / RW only */
+  /* A stage with the type switch (Figma 1730:11268): dialog 1002 wide, slides column 504 incl. the switch; feedback tag 40×40, Geist Mono 13, -0.06em */
   .as-dialog.fb { width: min(1002px, calc(100vw - 32px)); }
-  .as-dialog.fb .as-cols { grid-template-columns: minmax(0, 205fr) minmax(0, 504fr) minmax(0, 205fr); }
+  .as-dialog.fb .as-cols { grid-template-columns: minmax(0, 205fr) minmax(0, 504fr) minmax(140px, 205fr); }
   .as-trs { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
-  .as-tr.fb .tag { width: 40px; box-sizing: border-box; padding: 0; justify-content: center; font-size: 13px; letter-spacing: -.06em; }
+  .as-tr.fb .tag { width: 40px; box-sizing: border-box; padding: 0; justify-content: center; font-size: 13px; line-height: 20px; letter-spacing: -.06em; }
   .as-stage { position: relative; display: block; }
   .as-stage.has select { background-image: none; padding-right: 36px; }
   .as-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; display: grid; place-items: center; cursor: pointer; }
@@ -1039,7 +1050,7 @@
   .as-due { position: relative; display: flex; align-items: center; height: 40px; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; cursor: pointer; min-width: 0; }
   .as-due svg { flex: none; width: 20px; height: 20px; margin: 0 8px; color: #454C63; }
   .as-duetxt { flex: 1; min-width: 0; padding: 0 8px; font-size: 14px; line-height: 20px; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .as-duetxt.ph { color: #6A7389; }
+  .as-duetxt.ph { color: #A3ADC2; }
   .as-dialog .as-duein { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   .as-row.bad select, .as-row.bad input, .as-row.bad .as-tr, .as-dialog .bad-f, .as-due.bad-f { border-color: #FFB0B0; background-color: #FFF1F1; }
   .as-row.bad .as-tr input { background: transparent; }
@@ -2806,38 +2817,88 @@ function dueField(iso, ph, labelId) {
 // The × shows only when there is more than one designer (Figma: one line by default)
 function updateRemoveButtons() { const rows = [...$("asRows").children]; rows.forEach((r) => r.querySelector(".as-remove").classList.toggle("off", rows.length < 2)); $("asAssign").classList.toggle("single", rows.length < 2); }
 // kind "new": a new slide after the deck's last slide (inside a "New slide" box): always Fix-up / Redesign / Redraw, no ×
-function assignRow(a, kind) {
+// FB per row (Uda, 15 Dec 2026; Figma 1798:11539, 1807:22138): each work row is Original (FU / RD / RW) or Feedback
+// (0.25 / 0.5 / 1 / 4). r.type = "or" | "fb"; r.pinned = the type came from saved slides or a click (a stage change keeps it).
+const CHEV_UPDOWN = '<svg viewBox="0 0 13 13" width="13" height="13" fill="none" aria-hidden="true"><path d="M10.6709 8.9685C10.8462 9.14378 11.1303 9.14378 11.3056 8.9685C11.4809 8.79322 11.4809 8.50911 11.3056 8.33383L7.13467 4.16289C6.78412 3.81238 6.21588 3.81238 5.86533 4.16289L1.69439 8.33383C1.51911 8.50911 1.51911 8.79322 1.69439 8.9685C1.86967 9.14378 2.15378 9.14378 2.32906 8.9685L6.5 4.79756L10.6709 8.9685Z" fill="#5C6480"/></svg>'
+  + '<svg viewBox="0 0 13 13" width="13" height="13" fill="none" aria-hidden="true"><path transform="translate(1.5627 3.9) scale(0.65)" d="M14.0123 0.202244C14.282 -0.0674143 14.7191 -0.0674143 14.9887 0.202244C15.2584 0.471902 15.2584 0.909001 14.9887 1.17866L8.57191 7.59549C8.0326 8.13474 7.15838 8.13474 6.61907 7.59549L0.202244 1.17866C-0.0674146 0.909001 -0.0674146 0.471902 0.202244 0.202244C0.471902 -0.0674146 0.909001 -0.0674146 1.17866 0.202244L7.59549 6.61907L14.0123 0.202244Z" fill="#5C6480"/></svg>';   // Icon/regular/chevrons/chevron-up + chevron-down, 13px, 2px apart (Figma 1810:24079)
+const hasAny = (t, list) => list.some(([k]) => t[k].length);
+function assignRow(a, kind, type) {
   const r = el("div", "as-row as-line" + (kind === "new" ? " new" : "")); const cols = el("div", "as-cols"); r.kind = kind || "work";
   const who = designerSelect(a ? a.assignee_id : "", a && a.assignee_name);
   const syncWho = () => { who.classList.toggle("ph", !who.value); who.title = who.value ? who.selectedOptions[0].textContent : ""; };
-  const trs = el("div", "as-trs"), t = treatmentsOf(a), vals = {};
+  const grp = el("div", "as-trg"), trs = el("div", "as-trs"), t = treatmentsOf(a), vals = {};
   ALL_TREATS.forEach(([k]) => { vals[k] = a ? rangesOf(t[k]) : ""; });
-  // Fix-up / Redesign / Redraw, or the feedback weights on a revision; switching keeps what was typed for each
-  r.setMode = (list) => {
+  const sw = el("button", "as-trsw"); sw.type = "button"; sw.innerHTML = CHEV_UPDOWN;
+  const paint = () => {
+    const list = r.type === "fb" ? FEEDBACK : TREATS;
     trs.querySelectorAll(".as-sl").forEach((i) => { vals[i.dataset.t] = i.value; });
     trs.innerHTML = ""; trs.style.setProperty("--n", list.length);
     list.forEach(([k, tag, label]) => {
       const f = el("label", "as-tr" + (list === FEEDBACK ? " fb" : "")); const tg = el("span", "tag", tag); tg.title = label;
-      const inp = document.createElement("input"); inp.className = "as-sl"; inp.dataset.t = k; inp.placeholder = "e.g 1-10"; inp.autocomplete = "off";
+      const inp = document.createElement("input"); inp.className = "as-sl"; inp.dataset.t = k; inp.placeholder = "1-10"; inp.autocomplete = "off";
       inp.setAttribute("aria-label", (list === FEEDBACK ? "Feedback " + tag + " (" + label + ")" : label) + " slides"); inp.value = vals[k] || "";
       f.append(tg, inp); trs.append(f);
     });
+    const to = r.type === "fb" ? "Switch to treatment" : "Switch to feedback";
+    sw.setAttribute("aria-label", to); sw.title = to;
   };
-  r.setMode(kind === "new" ? TREATS : treatsFor($("asStage").value));
+  // Stage rules (syncStageMode): canSwitch shows the hover background and the chevron; otherwise the row is Original
+  r.setType = (ty) => { if (r.kind === "new") ty = "or"; if (ty === r.type) return; r.type = ty; paint(); };
+  r.setSwitch = (on) => { r.canSwitch = !!on && r.kind !== "new"; grp.classList.toggle("sw", r.canSwitch); sw.tabIndex = r.canSwitch ? 0 : -1; sw.setAttribute("aria-hidden", r.canSwitch ? "false" : "true"); };
+  // A click switches this row only and clears what was typed for the type it leaves (no question)
+  sw.onclick = () => {
+    if (!r.canSwitch) return;
+    const left = r.type === "fb" ? FEEDBACK : TREATS;
+    trs.querySelectorAll(".as-sl").forEach((i) => { i.value = ""; }); left.forEach(([k]) => { vals[k] = ""; });
+    r.pinned = true; r.setType(r.type === "fb" ? "or" : "fb");
+    $("asErr").textContent = ""; r.classList.remove("bad");
+    sw.focus();
+  };
+  r.type = null; r.pinned = !!type; r.setType(type || "or"); r.setSwitch(false);
+  grp.append(trs, sw);
   const note = document.createElement("input"); note.className = "as-note"; note.placeholder = "Add note..."; note.setAttribute("aria-label", "Note for designer"); note.maxLength = 500; note.value = (a && a.note) || "";
   const x = el("button", "as-remove"); x.type = "button"; x.setAttribute("aria-label", "Remove designer"); x.innerHTML = ICONS.xmark;
-  x.onclick = () => { r.remove(); if (!$("asRows").children.length) $("asRows").append(assignRow()); updateRemoveButtons(); };
+  x.onclick = () => { r.remove(); if (!$("asRows").children.length) { $("asRows").append(assignRow()); syncStageMode(); } updateRemoveButtons(); };
   r.addEventListener("input", () => { $("asErr").textContent = ""; r.classList.remove("bad"); });
   r.addEventListener("change", () => { $("asErr").textContent = ""; r.classList.remove("bad"); });
   who.addEventListener("change", syncWho); syncWho();
-  cols.append(who, trs, note); r.append(cols); if (kind !== "new") r.append(x); return r;
+  cols.append(who, grp, note); r.append(cols); if (kind !== "new") r.append(x); return r;
+}
+// Saved rows as dialog rows: a designer with both treatment and feedback slides in this stage gets two rows (one per type)
+function rowsForDialog(a) {
+  const t = treatmentsOf(a), or = hasAny(t, TREATS), fb = hasAny(t, FEEDBACK);
+  if (!(or && fb)) return [[a, fb ? "fb" : or ? "or" : null]];
+  const only = (list) => { const tr = {}; list.forEach(([k]) => { tr[k] = t[k]; }); return Object.assign({}, a, { treatments: tr, slides: list.flatMap(([k]) => t[k]) }); };
+  const pair = [[only(TREATS), "or"], [only(FEEDBACK), "fb"]].sort((x, y) => Math.min(...x[0].slides) - Math.min(...y[0].slides));   // lowest slides first
+  pair[1][0].note = null;   // the note once, on the first row
+  return pair;
+}
+// Does this order have a Sample Draft? (then its First Draft may give feedback on the sample slides)
+function orderHasSample(id) {
+  if (!id || !/^\d+$/.test(id)) return false;
+  const rows = Object.values(S.assignAll || S.assignments || {}).flat();
+  if (rows.some((a) => /sample/i.test(a.stage || "") && orderId(a.order_name || a.order_key) === id)) return true;
+  return Object.values(S.projects || {}).some((p) => orderId(p.name) === id && p.model && (p.model.list || []).some((x) => /sample/i.test(x.name)));
+}
+// Where the switch shows (Uda, 15 Dec 2026): revisions start Feedback; a First Draft after a Sample Draft starts Original;
+// Sample Draft and a First Draft without a Sample Draft are Original only (no switch, no hover background)
+function rowTypeRule(stage, id) {
+  if (isFeedbackStage(stage)) return { sw: true, def: "fb" };
+  if (/first/i.test(stage || "") && orderHasSample(id)) return { sw: true, def: "or" };
+  return { sw: false, def: "or" };
 }
 // preset (new order only): { assignee_id } fills the first designer row (empty Distribution card)
-// Revision stages switch every row to the feedback weights (dialog 1002 wide, Figma 1221:42000); × clears the stage
+// A stage with the switch widens the dialog to 1002 (Figma 1730:11268); × clears the stage
 function syncStageMode() {
-  const st = $("asStage").value, fb = isFeedbackStage(st);
+  const st = $("asStage").value;
   $("asStageClear").hidden = !st || $("asStage").disabled; $("asStage").parentElement.classList.toggle("has", !!st);   // read-only stage: no ×
-  const d = $("assignDialog"); if (d.classList.contains("fb") !== fb) { d.classList.toggle("fb", fb); [...$("asRows").children].forEach((r) => r.setMode && r.setMode(treatsFor(st))); }
+  const rule = rowTypeRule(st, orderId(AS.name || orderNameFrom($("asOrder").value)));
+  $("assignDialog").classList.toggle("fb", rule.sw);
+  [...$("asRows").children].forEach((r) => {
+    if (!r.setType) return;
+    r.setSwitch(rule.sw);
+    if (!rule.sw) r.setType("or"); else if (!r.pinned) r.setType(rule.def);
+  });
 }
 // Link to the order in the Inner Platform (pilot request, 4 Dec 2026): one per order, table order_links (sql/order-links.sql).
 // Empty is fine; otherwise an https link on 24slides.com or a subdomain of it. Returns the link to store, "" or null (invalid).
@@ -2931,7 +2992,7 @@ function openAssign(key, title, preset, opt) {
     if (!key) { const k = orderId(orderNameFrom($("asOrder").value)); const cur = st.dataset.picked ? st.value : ""; fillStages(/^\d+$/.test(k) ? "order #" + k : "", ""); if (cur && [...st.options].some((o) => o.value === cur && !o.disabled)) { st.value = cur; st.classList.remove("ph"); } syncStageMode(); } };
   const box = $("asRows"); box.innerHTML = ""; $("asNews").innerHTML = "";
   const work = rows.filter((a) => a.kind !== "new");
-  (work.length ? work : [preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null]).forEach((a) => box.append(assignRow(a)));
+  (work.length ? work.flatMap(rowsForDialog) : [[preset ? { assignee_id: preset.assignee_id, assignee_name: preset.name, slides: [] } : null, null]]).forEach(([a, ty]) => box.append(assignRow(a, "work", ty)));
   if (AS.base) rows.filter((a) => a.kind === "new").forEach((a) => $("asNews").append(newBox(a)));
   updateRemoveButtons(); syncStageMode();
   $("asErr").textContent = "";
@@ -2984,12 +3045,13 @@ async function saveAssign() {
   for (const r of [...$("asRows").children, ...$("asNews").querySelectorAll(".as-row")]) {
     const id = r.querySelector(".as-who").value, note = r.querySelector(".as-note").value.trim(), kind = r.kind || "work";
     const txt = {}; r.querySelectorAll(".as-sl").forEach((i) => { txt[i.dataset.t] = i.value.trim(); });
-    const TR = kind === "new" ? TREATS : treatsFor(stage);
+    const TR = kind === "new" || r.type !== "fb" ? TREATS : FEEDBACK;   // FB per row (15 Dec 2026)
     if (!id && !note && TR.every(([k]) => !txt[k])) continue;
     if (!id) { err("Choose a designer for every row.", r); return; }
     // Not in profiles: keep the name the select shows (from the existing distribution or the card)
     const prof = (S.profiles || []).find((x) => x.user_id === id) || { name: (r.querySelector(".as-who").selectedOptions[0] || {}).textContent };
     const tr = {}, mine = {};
+    ALL_TREATS.forEach(([k]) => { tr[k] = []; });   // the same designer may come back in a row of the other type
     for (const [k, tag, name] of TR) {
       const label = TR === FEEDBACK ? "\u00D7" + tag : name;
       tr[k] = [];
@@ -3013,13 +3075,14 @@ async function saveAssign() {
     if (same) {
       for (const n of nums) { if (same.slides.includes(n)) { err("Slide " + n + " is given to " + prof.name + " twice.", r); return; } }
       same.slides = same.slides.concat(nums).sort((a, b) => a - b);
-      TR.forEach(([k]) => { same.treatments[k] = same.treatments[k].concat(tr[k]).sort((a, b) => a - b); });
+      ALL_TREATS.forEach(([k]) => { same.treatments[k] = same.treatments[k].concat(tr[k]).sort((a, b) => a - b); });
       if (note) same.note = same.note ? same.note + "\n" + note : note;
       continue;
     }
     rows.push({ order_key: key, order_name: name, assignee_id: id, assignee_name: prof.name || "Designer", assignee_team: prof.team || null, slides: nums, deadline, stage, internal, treatments: tr, note: note || null, kind, created_by: displayName(S.user), created_team: S.myTeam });
   }
   if (!rows.length) { err("Add at least one designer and their slides."); return; }
+  rows.forEach((x) => { Object.keys(x.treatments).forEach((k) => { if (!x.treatments[k].length) delete x.treatments[k]; }); });   // only the types used
   $("asSave").disabled = true;
   try {
     // Replace only this stage's rows (and, when adjusting, the stage being edited); other stages stay as history
@@ -4045,7 +4108,7 @@ async function enter(user, team) {
   const zoomShow = (on) => { $("zoomPop").hidden = !on; $("zoomToggle").setAttribute("aria-pressed", String(on)); $("zoomToggle").setAttribute("aria-expanded", String(on)); if (on) applyView(); };
   $("zoomToggle").onclick = () => zoomShow($("zoomPop").hidden);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("zoomPop").hidden) { zoomShow(false); $("zoomToggle").focus(); } });
-  $("asAdd").onclick = () => { const r = assignRow(); $("asRows").append(r); updateRemoveButtons(); r.querySelector("select").focus(); r.scrollIntoView({ block: "nearest" }); };
+  $("asAdd").onclick = () => { const r = assignRow(); $("asRows").append(r); syncStageMode(); updateRemoveButtons(); r.querySelector("select").focus(); r.scrollIntoView({ block: "nearest" }); };
   $("asCancel").onclick = () => $("assignDialog").close();
   $("tdOpen").onclick = openTempDM;
   $("tdCancel").onclick = () => $("tdDialog").close();

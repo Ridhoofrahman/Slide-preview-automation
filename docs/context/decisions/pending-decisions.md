@@ -18,8 +18,8 @@
 - **Slide previews (v2.78):** live (the JPG link card shows the Preview Slides folder, 2 Dec). Still to check: a colleague can open the JPGs, Replace file replaces them.
 - **Revision designer-side fixes:** send the prompt to Claude Code.
 - **Hyperlink check (v2.75, live since 1 Dec):** test in real PowerPoint, Mac and Windows.
-- **Figma design** for the compile options (Confirm screen) and for FB in Assign an order (3 Dec 2026).
-- **FB treatment (built, one question left):** Revision stages have the four Feedback weights 0.25 / 0.5 / 1 / 4 per designer (a range is split by putting its slides under different weights), points show decimals, and the weights are stored in `slide_assignments.treatments` (no new column needed). Sample Draft and First Draft rows offer only FU / RD / RW, revision rows only FB. **The question now goes both ways (10 Dec 2026, pilot #354971):** FB in a First Draft (the customer asks for revisions to the Sample Draft slides while the First Draft is made), and FU / RD / RW in a revision (an existing slide is redone from scratch). **Proposal (Uda to design in Figma):** every stage offers every treatment; each row shows the stage's main treatments (FB in revisions, FU / RD / RW in Sample / First Draft) and the others on request (e.g. "+ Other treatments").
+- **Figma design** for the compile options (Confirm screen) (3 Dec 2026).
+- **FB treatment: designed 15 Dec 2026, built in v3.07, mock-tested.** Per row Original or Feedback (see `features/distribution.md`, FB per row). To do: try it on the live dashboard with a real order (First Draft after a Sample Draft, and a revision).
 - **Bulk "Mark ready for review":** from slides selected in the thumbnails only, or also "send all my remaining slides"?
 
 - **Compile panel v2.92 (mock-tested):** check it in real PowerPoint. Choice made while building, to confirm: Check again was removed from the check errors (as in Figma); after fixing, the DM goes back and clicks the bar.
