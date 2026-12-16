@@ -1505,8 +1505,8 @@
   .review.stacked { grid-template-columns: minmax(0, 1fr); }
   .review.stacked .rv-work { padding-bottom: calc(24px + var(--composer-h, 0px)); }
   .review.stacked .rv-panel { flex: none; min-height: 0; overflow: hidden; border: 1px solid #DDE4EE; border-radius: 6px; }   /* outline/soft/neutral, radii/m */
-  .review.stacked .rv-ptitle { height: 72px; box-sizing: border-box; padding: 12px 20px; }
-  .review.stacked .rv-sender { height: auto; min-height: 70px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .review.stacked .rv-ptitle { height: 40px; box-sizing: border-box; padding: 0 20px; }   /* 40px card title (Uda, 16 Dec 2026; Figma 72) */
+  .review.stacked .rv-sender { height: auto; min-height: 70px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: -1px; }   /* its bottom line sits under the next block, or under the card border when nothing follows (no double line) */
   .review.stacked .rv-sender .who, .review.stacked .rv-sender .when { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-content: center; align-items: center; column-gap: 4px; row-gap: 4px; }
   .review.stacked .rv-sender .l { flex: 0 0 100%; }
   .review.stacked .rv-sender .who b, .review.stacked .rv-sender .team { flex: 0 1 auto; min-width: 0; }
