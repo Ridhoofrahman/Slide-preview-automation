@@ -40,7 +40,7 @@
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
-- **Test #111111 (Uda):** numbering changed / slides deleted after entering the Order ID weren't picked up. Fixed in v3.12.
+- **Test #111111 (Uda):** numbering changed / slides deleted after entering the Order ID weren't picked up. Fixed in v3.12; tested in real PowerPoint by Uda, 16 Dec 2026: works.
 - **16 Dec 2026: database overload (NANO compute), all testers blocked ~1.5 h** (white page / endless loading, ~11:00–12:30 WIB; Auth and table queries timed out while Edge Functions answered). Compute upgraded to Micro; load reduced in v3.11 (filtered realtime, polling only as a fallback, exact order matching, indexes, dashboard reloads one order).
 - **#355266 (Adhistira):** full deck mapped unassigned slides onto the designer's slots; WIP numbered from 32 shifted by one. Fixed in v3.10. The designer's PowerPoint was too old to capture slides (Office update).
 - **#354971 (Danny):** First Draft compiled as Only approved slides (9 slides); Revision 1 slides from the original deck (10–11, 16, 21, 23) entered as additional slides, added after slide 9. DM added the unworked slides by hand.
