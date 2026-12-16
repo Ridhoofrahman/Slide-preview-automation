@@ -1,6 +1,8 @@
 # Pending: open decisions, backlog, known issues
 
 ## Waiting on Uda
+- **Load reduction (v3.11 / dashboard 1.1), after working hours:** run `sql/load-reduction.sql` (Part 1 once, Part 2 until "UPDATE 0", Part 3 one index at a time), **then** push; then Reset the Query Performance report (Database › Query Performance) and check it after a few busy days; Index Advisor enabled. Confirm the 186 ms query (expected: the dashboard's `slide_shots` read of every column incl. `details`, now without `details`). After the push: one designer panel and one dashboard open, send / approve a slide and check both update live (realtime filters were only tested against the mock).
+- **Realtime Broadcast (decide only if `postgres_changes` stays the top cost after v3.11):** the WAL polling runs as long as anyone subscribes, whatever the filters. Broadcast from database triggers (`realtime.broadcast_changes` into one topic per order / team) ends that polling. Trade-off: a trigger per table and private channels with RLS on `realtime.messages` (new SQL), each client switches over (old panels keep `postgres_changes` until reopened), and messages are not re-sent after a disconnect (the 2-minute catch-up stays).
 - **Business rule: original-deck slides in a revision after an Only approved First Draft** (pilot #354971, 10 Dec 2026): after an Only approved First Draft, slides from the customer's original deck added in a revision: (A) add them after the last slide in slot order (today), or (B) place them by their original order, using the original positions saved in `slideshot.compiled.slots`. B needs design and work.
 - **#354971 (v3.05):** Danny retries Revision 1 on #354971.
 - **Chunked Drive upload (v3.04):** test a 400 MB+ upload on Windows first, then Mac (pulling the network cable mid-way should resume, not restart).
@@ -30,14 +32,16 @@
   - **Migration:** orders already running without explicit stages keep the v2.86 rule until they finish.
   - **To test in real PowerPoint (Mac and Windows):** a slide approved in First Draft and assigned again in Revision 1 can be sent; new slides beyond the base file map to the designer's new slots, and the "Is this slide 12?" question when the counts don't match; revision compile replaces the revised slides and adds the new ones after the last slide in slot order; the slide-count warning (Continue anyway); Replace again and Try again after a stop use the stored positions; customer comments still move on replaced slides; alternatives delivered in First Draft keep their position in Revision 1.
 - **Working-file detection:**
-  - a file with at least as many slides as the highest assigned position is the full deck;
+  - ~~a file with at least as many slides as the highest assigned position is the full deck~~ **Done** (v3.10, pilot #355266);
   - make the purple note an explicit yes / no;
-  - clear a wrongly saved flag on load;
+  - ~~clear a wrongly saved flag on load~~ **Done** (v3.10: on a full deck);
   - ~~add a way to re-enter the Order ID~~ **Done:** Go back on the "Order ID has already been used" banner (v2.72) and the pencil next to the Order ID (v3.02).
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
 ## Known issues
+- **16 Dec 2026: database overload (NANO compute), all testers blocked ~1.5 h** (white page / endless loading, ~11:00–12:30 WIB; Auth and table queries timed out while Edge Functions answered). Compute upgraded to Micro; load reduced in v3.11 (filtered realtime, polling only as a fallback, exact order matching, indexes, dashboard reloads one order).
+- **#355266 (Adhistira):** full deck mapped unassigned slides onto the designer's slots; WIP numbered from 32 shifted by one. Fixed in v3.10. The designer's PowerPoint was too old to capture slides (Office update).
 - **#354971 (Danny):** First Draft compiled as Only approved slides (9 slides); Revision 1 slides from the original deck (10–11, 16, 21, 23) entered as additional slides, added after slide 9. DM added the unworked slides by hand.
 - **#354971 (Danny):** Revision 1 compile inherited Only approved slides from the First Draft and would have deleted the other slides. Caught before compiling; fixed in v3.05.
 - **#354635 (Danny, Windows):** a 431 MB upload looked stuck at 0%; DM saved by hand. Chunked upload in v3.04.

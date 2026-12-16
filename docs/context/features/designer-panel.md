@@ -46,9 +46,12 @@
 - **Alternative slides:** send a slide as an alternative of slide N (labelled 1a, 1b); they go at the end of the deck.
 - **Working file:** a new file with only the designer's slides gets mapped onto the positions assigned to them.
   - **Known flaw:** detection uses slide IDs, and a second Continue on the purple note means "yes". See pending decisions.
+  - **Full deck rule** (v3.10, pilot #355266): a file with at least as many slides as the designer's highest assigned position is the full deck, never a working file: every slide keeps its own number and slides that aren't the designer's read "Not to work" / "Assigned to …". A working-file flag saved on such a file is cleared on load (`workingFile`, `isFullDeck`).
+  - **Numbered working file** (v3.10): a file numbered from N ("Number slides from" > 1) keeps PowerPoint's numbers on the designer's slots, 1:1 (slide 32 = position 32, …), also when the designer's own send from another file holds that position: the slide is sent as its next version (`mapPositions` step 2c, `ownSendElsewhere`).
 
 ## Footer, numbering and feedback
 - **Dock colours** (v2.89): the bars at the bottom (file status, Compile slides, Compare original) and the footer are white (`background/neutral/default`); clickable bars hover `background/neutral/hover`.
 - **Footer** (click opens a menu): name/team, Open dashboard (every member since v2.73; also on the order step since v2.74), version, Sign out.
-- **Slide numbering** follows "Number slides from" (since v2.66).
+- **Slide numbering** follows "Number slides from" (since v2.66): display number = PowerPoint's first slide number + place in the file − 1, counted once. With slides 1–31 deleted and numbering from 32, the file shows and sends slides 32–42 (v3.10).
+- **Preview label** without a slide picture (old PowerPoint that can't capture slides) reads "Slide 32", never "Slide null" (v3.10).
 - **Feedback:** the DM's pins and comments show in the panel. Slack notifies the designer.

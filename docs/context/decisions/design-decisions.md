@@ -1,5 +1,10 @@
 # Design decisions (made)
 
+## Principles
+- **Background refreshes rely on filtered realtime** (Uda, 16 Dec 2026, after the database overload): live updates filtered to one order (add-in) or one team (dashboard); timers only as a fallback (every 2 min at most while live updates work). A live change reloads only what changed (the dashboard reads one order again, 3 s after the change).
+- **No leading-wildcard searches** (`ilike '%…%'`): orders are matched exactly by `order_key`; every query that runs often has an index.
+- Old and new add-in versions must work side by side (people reopen the panel at different times); database changes are safe to run while people use the app.
+
 ## Platform and workflow
 - Builder DS and Geist for Slideshot UI.
 - UI copy in English; Uda talks in Indonesian.

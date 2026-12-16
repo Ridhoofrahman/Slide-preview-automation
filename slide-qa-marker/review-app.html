@@ -1751,18 +1751,31 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 
 /* ---------- data ---------- */
 const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this long after their last activity
-async function loadAll() {
-  const since = new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
-  const { data, error } = await S.sb.from("slide_shots").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(3000);
-  if (error) throw error;
-  S.shots = data;
-  S.comments = {};
-  const ids = data.map((r) => r.id);
+// Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
+// bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
+// filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
+const DASH_VERSION = "1.1";   // dashboard version (no UI); 1.1 = load reduction
+const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
+const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key");
+const loadSince = () => new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
+async function readShots(build) {
+  let r = await build(S.sb.from("slide_shots").select(shotCols()));
+  if (r.error && !S.noOrderKey && /order_key/.test(r.error.message || "")) { S.noOrderKey = true; r = await build(S.sb.from("slide_shots").select(shotCols())); }
+  if (r.error) throw r.error;
+  return r.data || [];
+}
+async function readComments(ids, into) {
   for (let i = 0; i < ids.length; i += 150) {
     const res = await S.sb.from("shot_comments").select("*").in("shot_id", ids.slice(i, i + 150)).order("created_at");
     if (res.error) throw res.error;
-    res.data.forEach((c) => { (S.comments[c.shot_id] = S.comments[c.shot_id] || []).push(c); });
+    res.data.forEach((c) => { (into[c.shot_id] = into[c.shot_id] || []).push(c); });
   }
+}
+async function loadAll() {
+  const data = await readShots((q) => q.gte("created_at", loadSince()).order("created_at", { ascending: false }).limit(3000));
+  S.shots = data;
+  S.comments = {};
+  await readComments(data.map((r) => r.id), S.comments);
   // Final files on Google Drive (phase 3): the latest upload per order; quietly empty if the table isn't there yet
   const dl = await S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").order("uploaded_at", { ascending: false }).limit(1000);
   S.deliveries = {}; S.allDeliveries = dl.error ? [] : dl.data || [];
@@ -1787,9 +1800,34 @@ async function loadAll() {
   // Temporary DMs who are active now or scheduled (sql/temp-dms.sql); quietly empty if the table isn't there yet
   const td = await S.sb.from("temp_dms").select("*").is("revoked_at", null).gt("ends_at", new Date().toISOString()).order("starts_at");
   S.tempDms = td && !td.error ? td.data || [] : [];
-  S.assignments = {};
-  if (as && !as.error) as.data.forEach((a) => { (S.assignments[a.order_key] = S.assignments[a.order_key] || []).push(a); });
+  S.assignRaw = as && !as.error ? as.data || [] : [];
   buildIndex();
+  if (S.user) rtSync();   // the orders shown decide the channel's filters
+}
+// One or a few orders changed (live update): read only their slides, comments, distribution, stages and Drive uploads, and keep
+// the rest. Order ids = digits (orderId). Needs order_key (sql/load-reduction.sql); without it the caller reloads everything.
+async function loadOrders(ids) {
+  if (S.noOrderKey) throw new Error("no order_key");
+  const keys = [...new Set(ids.flatMap((id) => [id, "order #" + id]))], ofThese = (k) => ids.includes(orderId(k));
+  const data = await readShots((q) => q.in("order_key", ids).gte("created_at", loadSince()).order("created_at", { ascending: false }).limit(3000));
+  const comments = {}; await readComments(data.map((r) => r.id), comments);
+  const [as, dl, os, tb] = await Promise.all([
+    S.sb.from("slide_assignments").select("*").in("order_key", keys),
+    S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").in("order_key", ids).order("uploaded_at", { ascending: false }),
+    S.sb.from("order_stages").select("*").in("order_key", ids),
+    S.sb.from("slide_files").select("*").in("order_key", ids).eq("status", "too_big")]);
+  if (as.error) throw as.error;
+  (S.shots || []).forEach((x) => { if (ofThese(x.project)) delete S.comments[x.id]; });
+  S.shots = (S.shots || []).filter((x) => !ofThese(x.project)).concat(data).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  Object.assign(S.comments, comments);
+  S.assignRaw = (S.assignRaw || []).filter((a) => !ofThese(a.order_name || a.order_key) && !keys.includes(a.order_key)).concat(as.data || []);
+  if (!dl.error) {
+    S.allDeliveries = (S.allDeliveries || []).filter((d) => !ids.includes(d.order_key)).concat(dl.data || []).sort((a, b) => String(b.uploaded_at).localeCompare(String(a.uploaded_at)));
+    S.deliveries = {}; S.allDeliveries.forEach((d) => { if (!S.deliveries[d.order_key]) S.deliveries[d.order_key] = d; });
+  }
+  if (!os.error) S.orderStages = (S.orderStages || []).filter((r) => !ids.includes(r.order_key)).concat(os.data || []);
+  if (!tb.error) { Object.keys(S.tooBig || {}).forEach((k) => { if (ids.includes(S.tooBig[k].order_key)) delete S.tooBig[k]; }); (tb.data || []).forEach((f) => { S.tooBig[f.file_key + "|" + f.slide_id] = f; }); }
+  buildIndex();  rtSync();
 }
 // Everything a project needs to be sent: every slide of the deck sent and approved
 // Progress of the order's current stage (8 Dec 2026): approved out of the slides assigned in the stage (stages.js).
@@ -1886,13 +1924,14 @@ async function cleanupOldProjects() {
   } catch (e) {}
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 864e5).toISOString();
   const { data, error } = await S.sb.from("slide_shots").select("id,project,image_path").lt("created_at", cutoff).limit(1000);
-  if (error || !data.length) return;
+  if (error || !data.length) return false;
   const active = new Set(Object.keys(S.projects));
   const stale = data.filter((r) => !active.has((r.project || "").trim().toLowerCase()));
-  if (!stale.length) return;
+  if (!stale.length) return false;
   await removeShots(stale.map((r) => r.id), stale.map((r) => r.image_path));
   const keys = [...new Set(stale.map((r) => (r.project || "").trim().toLowerCase()))];
   await S.sb.from("project_status").delete().in("key", keys);
+  return true;   // the board reloads only when something was removed
 }
 // The stage of an order that has none recorded (distributions saved before stages existed): the latest Drive upload,
 // or the next stage once slides were sent after it (the pre-stage rule of orderStage)
@@ -1908,6 +1947,10 @@ function buildIndex() {
   // its rows newest first (key = "<stage>|<file_key>|<slide_id>"). Inside a stage, one position = one slide across files
   // (positions.js, v2.87): a slide superseded at its position joins the slide that holds the position now.
   const rowsBy = {}, shotsBy = {}, recBy = {}, delBy = {};
+  // From the rows as read (S.assignRaw): buildIndex runs again after a decision or a live update, and S.assignments is
+  // re-keyed and cut to the current stage below
+  S.assignments = {};
+  (S.assignRaw || []).forEach((a) => { (S.assignments[a.order_key] = S.assignments[a.order_key] || []).push(a); });
   Object.values(S.assignments || {}).flat().forEach((a) => { const id = orderId(a.order_name || a.order_key); (rowsBy[id] = rowsBy[id] || []).push(a); });
   (S.shots || []).forEach((x) => { const id = orderId(x.project); (shotsBy[id] = shotsBy[id] || []).push(x); });
   (S.orderStages || []).forEach((r) => { (recBy[r.order_key] = recBy[r.order_key] || []).push(r); });
@@ -3633,8 +3676,22 @@ async function fillVoiceSources(cs) {
 }
 const SMALL_PT = 10; // flag text smaller than this
 const fmtPt = (n) => (Math.round(n * 2) / 2).toString();
+// details (fonts, speaker notes) aren't read with the board (load reduction, 16 Dec 2026): fetched for the version shown, kept per id
+const DETAILS = {};
+async function shotDetails(shot) {
+  if (!(shot.id in DETAILS)) {
+    const r = await S.sb.from("slide_shots").select("details").eq("id", shot.id).maybeSingle();
+    if (r.error) throw r.error;
+    DETAILS[shot.id] = (r.data && r.data.details) || null;
+  }
+  shot.details = DETAILS[shot.id];
+}
 function renderDetails(shot, vers) {
   const box = $("rvDetails"); box.innerHTML = "";
+  if (shot.details === undefined) {
+    shotDetails(shot).then(() => { const c = currentShot(); if (c && c.id === shot.id) renderDetails(c, vers); }, () => { box.innerHTML = ""; box.append(el("p", "", "Couldn't load the details. Open the slide again to retry.")); });
+    return;
+  }
   const d = shot.details;
   if (!d) { box.append(el("p", "", "Font and speaker-note details weren't captured for this version.")); return; }
   if (d.error) { box.append(el("p", "", "Details couldn't be read on the designer's computer: " + d.error + ".")); return; }
@@ -3735,8 +3792,9 @@ async function dropSlideFiles(rows) {
     if (r.error) console.warn("Slideshot: slide files not removed from Storage:", r.error);
   }
 }
-// Files whose slide is gone (shot_id was cleared when the slide was deleted, e.g. by an older dashboard). Every load.
+// Files whose slide is gone (shot_id was cleared when the slide was deleted, e.g. by an older dashboard). Once a day.
 async function sweepSlideFiles() {
+  try { const today = new Date().toISOString().slice(0, 10); if (localStorage.getItem("qa.sweep") === today) return; localStorage.setItem("qa.sweep", today); } catch (e) {}   // once a day per browser (16 Dec 2026)
   const f = await S.sb.from("slide_files").select("id,storage_path").is("shot_id", null).limit(500);
   if (!f.error) await dropSlideFiles(f.data || []);
 }
@@ -4060,17 +4118,86 @@ async function enter(user, team) {
   try { await loadAll(); } catch (e) { $("content").innerHTML = ""; $("content").append(el("p", "msg err", "Couldn't load slides: " + e.message)); return; }
   renderBoard();
   if (!S.viewer) openDeepLink();
-  const reload = debounce(async () => { try { await loadAll(); renderBoard(); if (!$("reviewView").hidden) renderReview(); } catch (e) {} }, 500);
-  S.sb.channel("review-board")
-    .on("postgres_changes", { event: "*", schema: "public", table: "slide_shots" }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "shot_comments" }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "project_status" }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "temp_dms" }, () => { reload(); setTimeout(() => { tempDMWatch(); if (!S.realDM) tempDMCheck(); }, 1500); })
-    .subscribe();
+  rtSync();   // already made by loadAll; no-op unless it failed
   tempDMWatch();
   if (!canManage()) return;   // housekeeping (deletes) is for DMs only
-  cleanupOldProjects().then(() => reload()).catch(() => {});
+  cleanupOldProjects().then((gone) => { if (gone) rtQueue(null); }).catch(() => {});
   sweepSlideFiles().catch(() => {});
+}
+/* ---------- live updates (load reduction, 16 Dec 2026) ----------
+   Only the tables that change the screen (slide_shots, shot_comments, temp_dms; project_status is no longer set), filtered to
+   my team plus the orders I show that involve another team (tag team, legacy rows without a team): sql/load-reduction.sql adds
+   order_key and team to shot_comments and order_key to slide_shots. Deletes carry only the id and can't be filtered: they come
+   unfiltered and count when the id is on screen. A change reloads only its order (loadOrders), 3 s after the last change
+   (at most 10 s after the first); unknown changes, many orders or no order_key reload everything (loadAll). */
+const RT = { ch: null, sig: "", gen: 0, joined: false, orders: new Set(), full: false, t: null, first: 0, busy: false };
+function rtQueue(order) {
+  if (order) RT.orders.add(order); else RT.full = true;
+  if (!RT.first) RT.first = Date.now();
+  clearTimeout(RT.t); RT.t = setTimeout(rtFlush, Math.max(0, Math.min(3000, RT.first + 10000 - Date.now())));
+}
+async function rtFlush() {
+  if (RT.busy) { RT.t = setTimeout(rtFlush, 1000); return; }
+  const ids = [...RT.orders], full = RT.full || ids.length > 10 || S.noOrderKey;
+  RT.orders.clear(); RT.full = false; RT.first = 0; RT.busy = true;
+  try {
+    if (full) await loadAll();
+    else { try { await loadOrders(ids); } catch (e) { await loadAll(); } }
+    renderBoard(); if (!$("reviewView").hidden) renderReview();
+  } catch (e) {} finally { RT.busy = false; }
+}
+// The order a changed row belongs to (digits), or "" when it isn't on screen and needs no reload
+function rtOrderOfShot(row) {
+  if (!row) return "";
+  const id = row.order_key || orderId(row.project);
+  if (RT.legacyNow && S.myTeam && row.team && row.team !== S.myTeam && !rtShown().has(id)) return "";
+  return id;
+}
+const rtShotById = (id) => (S.shots || []).find((x) => x.id === id) || null;
+// Orders I show that may get rows from another team (or rows with no team): their order keys, for a second filter
+function rtShown() { return new Set(Object.values(S.projects || {}).map((p) => orderId(p.name || p.key))); }
+function rtOtherTeamOrders() {
+  return Object.values(S.projects || {}).filter((p) => !p.teams || !p.teams.size || [...p.teams].some((t) => t !== S.myTeam))
+    .map((p) => orderId(p.name || p.key)).filter((id) => /^\d+$/.test(id)).sort();
+}
+function rtSync() {
+  const team = S.myTeam, others = team && !S.noOrderKey ? rtOtherTeamOrders() : [];
+  const filtered = !!team && !S.noOrderKey && !RT.legacy && others.length <= 100;
+  const sig = filtered ? "f|" + team + "|" + others.join(",") : "u|" + (team || "");
+  if (RT.ch && sig === RT.sig) return;
+  if (RT.ch) S.sb.removeChannel(RT.ch);
+  RT.sig = sig; RT.joined = false; const gen = ++RT.gen;
+  const pc = (table, filter, fn, event) => ["postgres_changes", Object.assign({ event: event || "*", schema: "public", table }, filter ? { filter } : {}), fn];
+  const onShot = (p) => { const id = rtOrderOfShot(p.new); if (id) rtQueue(id); };
+  const onShotDel = (p) => { const x = rtShotById(p.old && p.old.id); if (x) rtQueue(orderId(x.project)); };
+  const onComment = (p) => { const c = p.new; if (!c) return; const x = rtShotById(c.shot_id); const id = x ? orderId(x.project) : c.order_key; if (id && (x || !RT.legacyNow || !S.myTeam || rtShown().has(id))) rtQueue(id); };
+  const onCommentDel = (p) => { const cid = p.old && p.old.id; const sid = Object.keys(S.comments || {}).find((k) => (S.comments[k] || []).some((c) => c.id === cid)); const x = sid && rtShotById(sid); if (x) rtQueue(orderId(x.project)); };
+  const onTemp = () => { rtQueue(null); setTimeout(() => { tempDMWatch(); if (!S.realDM) tempDMCheck(); }, 1500); };
+  const binds = filtered ? [
+    pc("slide_shots", "team=eq." + team, onShot),
+    others.length && pc("slide_shots", "order_key=in.(" + others.join(",") + ")", onShot),
+    pc("slide_shots", null, onShotDel, "DELETE"),
+    pc("shot_comments", "team=eq." + team, onComment),
+    others.length && pc("shot_comments", "order_key=in.(" + others.join(",") + ")", onComment),
+    pc("shot_comments", null, onCommentDel, "DELETE"),
+    pc("temp_dms", "team=eq." + team, onTemp)
+  ] : [
+    pc("slide_shots", null, (p) => (p.eventType === "DELETE" ? onShotDel(p) : onShot(p))),
+    pc("shot_comments", null, (p) => (p.eventType === "DELETE" ? onCommentDel(p) : onComment(p))),
+    pc("temp_dms", team ? "team=eq." + team : null, onTemp)
+  ];
+  RT.legacyNow = !filtered;
+  let ch = S.sb.channel("review-board-" + gen);   // a new topic each time: the old channel may still be closing
+  binds.filter(Boolean).forEach((b) => { ch = ch.on(...b); });
+  RT.ch = ch.subscribe((status, err) => {
+    if (gen !== RT.gen) return;   // an older channel closing
+    if (status === "SUBSCRIBED") { const again = RT.was; RT.joined = RT.was = true; if (again) rtQueue(null); }   // back after a drop: catch up
+    else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+      RT.joined = false;
+      // The filtered channel refused (e.g. a column the SQL adds isn't there yet): use the unfiltered one
+      if (filtered && status === "CHANNEL_ERROR" && /order_key|team|filter|column|param/i.test(String((err && err.message) || err || ""))) { RT.legacy = true; rtSync(); }
+    }
+  });
 }
 
 (async function start() {

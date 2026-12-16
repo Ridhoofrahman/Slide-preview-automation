@@ -24,8 +24,10 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (9 Dec 2026)
-- Panel **v3.08**:
+## Status (16 Dec 2026)
+- Panel **v3.11** (dashboard 1.1):
+  - lighter on the database after the 16 Dec 2026 overload (all testers blocked ~1.5 h; compute upgraded from NANO to Micro the same day): live updates filtered to the order (add-in) or team (dashboard), timers only as a fallback (2 min), exact order matching with indexes, the dashboard reloads only the changed order 3 s after a change (v3.11, mock-tested; needs `sql/load-reduction.sql` on live before the push; 16 Dec 2026);
+  - the full deck never counts as a working file (a wrongly saved flag is cleared), and a file numbered from N keeps PowerPoint's numbers on the designer's slots, also over the designer's send from another file; the preview never reads "Slide null" (v3.10, pilot #355266, mock-tested; 16 Dec 2026);
   - every dropdown in the add-in and the dashboard opens the same Builder DS menu as the designer picker instead of the system list; long lists (teams) get a search field (`menu-select.js`; v3.08, mock-tested; 15 Dec 2026);
   - Assign an order: each designer row is treatment (FU / RD / RW) or feedback (0.25 / 0.5 / 1 / 4), switched per row; the same designer may have two rows (dashboard only; version bumped with it; v3.07, mock-tested; 15 Dec 2026);
   - a First Draft after a Sample Draft starts from the customer's deck: the add-in records the deck size when a Sample Draft is compiled and uploaded, and Add First Draft no longer refuses slides after the Sample Draft file's last slide (v3.06, mock-tested; 14 Dec 2026);

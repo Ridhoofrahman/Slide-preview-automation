@@ -1005,7 +1005,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.08";
+const APP_VERSION = "3.11";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1141,6 +1141,8 @@ async function selectSlide(id) {
 // Orders are matched by their number: "351164", "Order #351164" and "#351164" are the same order
 const orderId = (name) => { const t = String(name || "").trim(); const m = t.match(/^(?:order\s*)?#?\s*(\d+)\s*$/i) || t.match(/^(?:order\s*)?#?\s*(\d{5,7})(?!\d)/i); return m ? m[1] : t.toLowerCase(); };
 const orderKey = () => orderId(projectName());
+// Spellings of one order in slide_assignments.order_key: digits since the Assign dialog, "order #N" on the oldest rows (v3.11: exact, no ilike)
+const orderKeys = (id) => [id, "order #" + id];
 // One set of distribution rows per stage (2026-11-30): only the order's latest stage counts here; older stages are history
 // on the dashboard. Rows saved without a stage count only when no row has one.
 function stageIndex(st) { return /sample/i.test(st || "") ? 0 : /first/i.test(st || "") ? 1 : (parseInt(String(st || "").replace(/\D/g, ""), 10) + 1) || -1; }
@@ -1156,9 +1158,9 @@ async function loadAssignments() {
   if (error) { S.assignLoaded = false; return; }
   const all = res.data || [], data = currentStageRows(all);
   // Slides already sent under this order number, to spot a different deck using the same number
-  const names = [...new Set([projectName(), "Order #" + id, "#" + id, id, ...data.map((a) => a.order_name)])];
-  let sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage").in("project", names).limit(1000);
-  if (sent.error && /stage/.test(sent.error.message || "")) sent = await S.sb.from("slide_shots").select("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id").in("project", names).limit(1000);
+  S.assignIds = new Set(all.map((a) => a.id));   // live updates: a deleted row of this order (deletes carry only the id)
+  let sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage", id, null, 1000);
+  if (sent.error && /stage/.test(sent.error.message || "")) sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id", id, null, 1000);
   S.orderShots = sent.error ? [] : sent.data;
   // Explicit stages (v2.98, Revision rounds; sql/revision-stages.sql): an order with an order_stages row for its current stage
   // keeps each stage apart: positions and versions of earlier stages don't count here. Orders without one keep the v2.86 rule.
@@ -1241,7 +1243,7 @@ async function saveProfile(user) {
 }
 async function loadReviews() {
   // Mine = sent by this account from this file (including slides sent before per-designer keys existed)
-  let { data, error } = await S.sb.from("slide_shots").select("*").eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
+  let { data, error } = await S.sb.from("slide_shots").select(SHOT_COLS).eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
   if (error) throw error;
   // v3.02 (pilot #354971): only my sends from this file's current order. Sends made while the file had another Order ID stay
   // in that order (the DM deletes them) and never drive positions, status, versions or feedback here.
@@ -1259,11 +1261,26 @@ async function loadReviews() {
   const sf = await S.sb.from("slide_files").select("*").eq("file_key", fileKey());   // * : status / drive_link only after sql/slide-files-too-big.sql
   S.filesLoaded = !sf.error; S.savedFiles = {};
   if (!sf.error) (sf.data || []).filter((r) => !(r.order_key || r.project) || orderId(r.order_key || r.project) === ord).forEach((r) => { S.savedFiles[r.slide_id] = r; });
-  // Teammates working on the same order, in their own copies of the deck
-  let team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage").eq("project", projectName()).neq("designer_id", S.user.id);
-  if (team.error && /stage/.test(team.error.message || "")) team = await S.sb.from("slide_shots").select("file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of").eq("project", projectName()).neq("designer_id", S.user.id);
+  // Teammates working on the same order, in their own copies of the deck (v3.11: by exact order key, every spelling of the order)
+  const notMe = (q) => q.neq("designer_id", S.user.id);
+  let team = await shotsOfOrder("id,file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage", ord, notMe);
+  if (team.error && /stage/.test(team.error.message || "")) team = await shotsOfOrder("id,file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of", ord, notMe);
   S.team = {};
   if (!team.error) S.teamRows = team.data, teamPick();
+}
+// Slides of one order by exact order key (v3.11, load reduction 16 Dec 2026; sql/load-reduction.sql fills slide_shots.order_key
+// with the order's digits by trigger, so "Order #354513", "#354513" and "354513" are one key). Before that SQL has run the column
+// is missing: fall back once to the old search on the order name and keep only the rows of this order.
+const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";   // everything but details (fonts, notes)
+async function shotsOfOrder(cols, id, more, max) {
+  const run = (q) => (more ? more(q) : q).limit(max || 3000);
+  if (!S.noOrderKey) {
+    const r = await run(S.sb.from("slide_shots").select(cols).eq("order_key", id));
+    if (!r.error || !/order_key/.test(r.error.message || "")) return r;
+    S.noOrderKey = true;
+  }
+  const r = await run(S.sb.from("slide_shots").select(cols).ilike("project", "%" + id + "%"));
+  return r.error ? r : { data: (r.data || []).filter((x) => orderId(x.project) === id), error: null };
 }
 // Teammates' latest send per slide, in the current stage (picked again when the stage model loads)
 function teamPick() {
@@ -1271,23 +1288,53 @@ function teamPick() {
   (S.teamRows || []).filter(inCur).forEach((r) => { const k = r.file_key + "|" + r.slide_id, c = S.team[k]; if (!c || String(r.created_at) > String(c.created_at)) S.team[k] = r; });
 }
 let reviewsTimer = null, lastReviewLoad = 0;
-// Re-check statuses after slide changes and every 20s, in case a live update was missed.
-function refreshReviewsSoon() {
-  if (!S.user || Date.now() - lastReviewLoad < 3000) return;
+// Re-check statuses in case a live update was missed (v3.11, load reduction 16 Dec 2026): with the live channel joined, at most
+// every 2 minutes (and when the panel comes back into view); without it, every 20 s and on slide changes, as before.
+const REFRESH_LIVE = 120000, REFRESH_OFFLINE = 20000;
+function refreshReviewsSoon(minAge) {
+  if (!S.user || Date.now() - lastReviewLoad < (minAge || 3000)) return;
   clearTimeout(reviewsTimer);
   reviewsTimer = setTimeout(async () => { try { lastReviewLoad = Date.now(); await loadReviews(); render(); } catch (e) {} }, 400);
 }
+// Live updates (v3.11): one channel per open file, filtered to this order (sql/load-reduction.sql adds order_key to slide_shots and
+// shot_comments). Deletes carry only the id and can't be filtered: they come unfiltered and count only when the id is one of ours.
+// Before that SQL (or for an order name without digits) the channel is the old one: this file's slides, every distribution and comment.
 function subscribe() {
   if (S.channel) S.sb.removeChannel(S.channel);
-  const reload = debounce(async () => { try { await loadReviews(); await loadAssignments(); render(); } catch (e) {} }, 400);
-  S.channel = S.sb.channel("deck-" + fileKey())
-    .on("postgres_changes", { event: "*", schema: "public", table: "slide_shots", filter: "file_key=eq." + fileKey() }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "slide_assignments" }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "shot_comments" }, (p) => {
-      const id = (p.new && p.new.shot_id) || (p.old && p.old.shot_id);
-      if (Object.values(S.latest).some((r) => r.id === id)) reload();
-    })
-    .subscribe();
+  const gen = (S.rtGen = (S.rtGen || 0) + 1); S.rtJoined = false;
+  const reload = debounce(async () => {
+    try { lastReviewLoad = Date.now(); await loadReviews(); await loadAssignments(); render(); } catch (e) {}
+    cbarSoon();
+  }, 400);
+  const id = orderKey(), exact = !S.noOrderKey && !S.rtLegacy && /^\d+$/.test(id);
+  const pc = (table, filter, fn, event) => ["postgres_changes", Object.assign({ event: event || "*", schema: "public", table }, filter ? { filter } : {}), fn];
+  const mineShot = (sid) => Object.values(S.latest).some((r) => r.id === sid);
+  const known = (rows, rid) => (rows || []).some((r) => r.id === rid);
+  const binds = exact ? [
+    pc("slide_shots", "order_key=eq." + id, reload),
+    pc("slide_shots", null, (p) => { const rid = p.old && p.old.id; if (known(S.myRows, rid) || known(S.teamRows, rid) || known(S.orderShots, rid)) reload(); }, "DELETE"),
+    pc("slide_assignments", "order_key=eq." + id, reload),
+    pc("slide_assignments", null, (p) => { if (S.assignIds && S.assignIds.has(p.old && p.old.id)) reload(); }, "DELETE"),
+    pc("shot_comments", "order_key=eq." + id, (p) => { if (mineShot(p.new && p.new.shot_id)) reload(); }),
+    pc("shot_comments", null, (p) => { const cid = p.old && p.old.id; if (Object.values(S.comments || {}).some((cs) => known(cs, cid))) reload(); }, "DELETE")
+  ] : [
+    pc("slide_shots", "file_key=eq." + fileKey(), reload),
+    pc("slide_assignments", null, reload),
+    pc("shot_comments", null, (p) => { if (mineShot((p.new && p.new.shot_id) || (p.old && p.old.shot_id))) reload(); })
+  ];
+  let ch = S.sb.channel("deck-" + fileKey() + "-" + gen);   // a new topic each time: the old channel may still be closing
+  binds.forEach((b) => { ch = ch.on(...b); });
+  S.channel = ch.subscribe((status, err) => {
+    if (gen !== S.rtGen) return;   // an older channel closing
+    if (status === "SUBSCRIBED") {
+      const again = S.rtWasJoined; S.rtJoined = S.rtWasJoined = true;
+      if (again) reload();   // back after a drop: catch up on what was missed
+    } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+      S.rtJoined = false;
+      // The filtered channel refused (e.g. order_key not there yet): use the old one instead
+      if (exact && status === "CHANNEL_ERROR" && /order_key|filter|column|param/i.test(String((err && err.message) || err || ""))) { S.rtLegacy = true; subscribe(); }
+    }
+  });
 }
 
 /* ---------- rendering ---------- */
@@ -1421,7 +1468,7 @@ function render() {
   const clash = !!cur && others.length > 0 && !others.some((r) => myIds.has(r.slide_id));
   $("notMine").hidden = true;
   const iAmAssigned = S.assignLoaded && (S.mySlides || []).length > 0;
-  const isWorking = docStore.get("slideqa.workfile") === orderKey();
+  const isWorking = workingFile();
   // genuinely a different deck (handled at the order step for assigned designers). Not for DMs: they open the customer's file to compile (v2.77)
   const idClash = clash && !iAmAssigned && !S.isDM;
   $("idError").hidden = !idClash;
@@ -1560,16 +1607,16 @@ async function renderThumb() {
     if (snapshotPath) { const u = await signedUrl(snapshotPath); src = u; }
     else if (S.canImage) { src = "data:image/png;base64," + await slideImage(cur.id, THUMB_WIDTH); }
     if (token !== S.thumbToken) return;
-    if (!src) { box.innerHTML = "<span>Slide " + (cur.n || cur.alt) + "</span>"; return; }
+    if (!src) { box.innerHTML = "<span>Slide " + (cur.alt ? altLabel(cur) : cur.n || cur.local) + "</span>"; return; }   // never "Slide null" (v3.10)
     const existing = box.querySelector("img");
     if (existing && existing.getAttribute("src") === src) return;
     box.innerHTML = ""; const img = new Image();
     img.onload = () => { if (token === S.thumbToken && img.naturalHeight) setThumbRatio(img.naturalWidth / img.naturalHeight); };
-    img.alt = (snapshotPath ? "Sent version of slide " : "Slide ") + cur.n; img.src = src; box.append(img);
+    img.alt = (snapshotPath ? "Sent version of slide " : "Slide ") + (cur.alt ? altLabel(cur) : cur.n || cur.local); img.src = src; box.append(img);
   } catch (e) { if (token === S.thumbToken) box.innerHTML = "<span>Preview unavailable</span>"; }
 }
 async function refreshDeck() {
-  try { await readDeck(); S.thumbKey = null; render(); refreshReviewsSoon(); }
+  try { await readDeck(); S.thumbKey = null; render(); refreshReviewsSoon(S.rtJoined ? REFRESH_LIVE : 3000); }
   catch (e) { say($("msg"), "Couldn't read the presentation: " + e.message, "err"); }
 }
 
@@ -1653,8 +1700,26 @@ function applyWorkingMap() {
   const all = S.slides; S.slides = all.filter((x) => !x.alt);
   try { mapPositions(); } finally { S.slides = all; S.slides.forEach((x) => { if (x.alt) { x.n = null; x.sentAt = null; } }); }
 }
+// v3.10 (pilot #355266): a file with at least as many slides as my highest assigned position is the full deck, never a
+// working file, whatever the saved flag says (the flag is cleared). Only working files map their slides onto my slots.
+function isFullDeck() {
+  const slots = S.mySlides || [];
+  return !!(S.assignLoaded && slots.length && (S.slides || []).length >= Math.max(...slots));
+}
+function workingFile() {
+  if (docStore.get("slideqa.workfile") !== orderKey()) return false;
+  if (!isFullDeck()) return true;
+  docStore.set("slideqa.workfile", "");   // saved wrongly (e.g. at the order step): this is the full deck
+  return false;
+}
+// My own send at a position from another file of mine (not in this file): a slide that PowerPoint numbers there replaces it
+function ownSendElsewhere(id, pos) {
+  if ((S.slides || []).some((x) => x.id === id)) return false;
+  const me = S.user && S.user.id;
+  return orderRows().some((r) => r.slide_id === id && r.slide_number === pos && !r.alternative_of && r.designer_id === me);
+}
 function mapPositions() {
-  const working = docStore.get("slideqa.workfile") === orderKey();
+  const working = workingFile();
   const slots = (S.mySlides || []).slice();
   let saved = {}; try { saved = JSON.parse(docStore.get("slideqa.map") || "{}"); } catch (e) {}
   const sentAt = sentPositions();
@@ -1704,6 +1769,16 @@ function mapPositions() {
       if (x.n != null) return;
       const t = target && target[i];
       if (t && !used.has(t)) { x.n = t; used.add(t); } else { x.n = 0; x.askNew = !target; }
+    });
+  }
+  // 2c) v3.10 (pilot #355266): a file numbered from N ("Number slides from", N > 1) keeps PowerPoint's numbers on my slots:
+  // slide 32 is position 32, also when my send from another file holds it (this slide is its next version)
+  if ((S.firstNum || 1) > 1 && slots.length) {
+    S.slides.forEach((x) => {
+      if (x.n != null || S.gaveUp.has(x.id) || !slots.includes(x.local)) return;
+      if (!used.has(x.local)) { x.n = x.local; used.add(x.local); return; }
+      const h = held[x.local];
+      if (h && h !== x.id && Object.keys(sentAt).filter((id) => sentAt[id] === x.local).every((id) => ownSendElsewhere(id, x.local))) { x.n = x.local; S.replacing[x.id] = h; }
     });
   }
   if (working && slots.length) {
@@ -2383,11 +2458,12 @@ async function enterApp(user, team) {
   doneLoading(); $("orderView").hidden = true; $("appView").hidden = false;
   render();
   subscribe();
-  if (S.isDM) { cbarLoad(); setInterval(() => { if (!document.hidden && !CB.busy && $("compileView").hidden) cbarLoad(); }, 30000); }
-  setInterval(() => { if (!document.hidden) refreshReviewsSoon(); }, 20000);
+  // v3.11: live updates first; the timers only catch up (every 2 min with the channel joined, else every 20 s)
+  if (S.isDM) { cbarLoad(); setInterval(() => { if (cbarIdle() && (!S.rtJoined || !$("cbar").hidden) && Date.now() - CB.at >= REFRESH_LIVE) cbarLoad(); }, 30000); }
+  setInterval(() => { if (!document.hidden) refreshReviewsSoon(S.rtJoined ? REFRESH_LIVE : REFRESH_OFFLINE - 1000); }, REFRESH_OFFLINE);
   // Keep the live preview fresh while a new version is being prepared
   setInterval(() => { const c = currentSlide(); if (!document.hidden && c && viewFor(c).mode === "update" && !S.busy) renderThumb(); }, 5000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshReviewsSoon(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshReviewsSoon(); if (CB.stale) cbarSoon(); } });
 }
 
 // Ask for the order number once per deck; it must match an order the DM has distributed
@@ -2770,9 +2846,9 @@ const STATUS_TEXT = { ready: "is waiting for review", changes: "has changes requ
 // Everything that must be true before compiling; returns { items, problems }
 async function compilePlan(order) {
   const [sh, fi, as] = await Promise.all([
-    S.sb.from("slide_shots").select("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project").ilike("project", "%" + order + "%").limit(3000),
+    shotsOfOrder("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project", order),
     S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
-    S.sb.from("slide_assignments").select("order_key,slides,assignee_name,stage").ilike("order_key", "%" + order + "%")]);
+    S.sb.from("slide_assignments").select("order_key,slides,assignee_name,stage").in("order_key", orderKeys(order))]);
   if (sh.error) throw sh.error;
   const shots = (sh.data || []).filter((r) => orderId(r.project) === order);
   const latest = {}, first = {};
@@ -2851,7 +2927,7 @@ async function runCompile() {
    stage with their latest approved version (bucket slide-files); every other slide stays as it is. Alternatives go at the
    end. Position N = slide N of the file ("Number slides from" counted). The file remembers it was compiled (document
    setting slideshot.compiled = {order, stage, at, alts}); compiling again first removes the alternatives it added. */
-const CB = { plan: null, err: false, loaded: false, busy: false, done: 0, targets: null, altIds: null, newIds: [], trimmed: false, mode: null, ids: [], cache: {}, again: false };
+const CB = { plan: null, err: false, loaded: false, busy: false, at: 0, stale: false, soon: null, done: 0, targets: null, altIds: null, newIds: [], trimmed: false, mode: null, ids: [], cache: {}, again: false };
 const CB_SVG = {
   rotate: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 1.6)" d="M0.825 6.025C0.8 6.25 0.6 6.425 0.4 6.4C0.175 6.375 0 6.2 0.025 5.975C0.125 4.475 0.725 3.025 1.875 1.875C3.125 0.625 4.775 0 6.4 0C8.175 0 9.85 0.725 11.075 2.025L12 3V0.4C12 0.175 12.175 0 12.4 0C12.625 0 12.8 0.175 12.8 0.4V4C12.8 4.225 12.625 4.4 12.4 4.4H8.8C8.575 4.4 8.4 4.225 8.4 4C8.4 3.775 8.575 3.6 8.8 3.6H11.475L10.5 2.575C9.425 1.45 7.950 0.8 6.4 0.8C4.975 0.8 3.525 1.35 2.45 2.45C1.45 3.45 0.9 4.725 0.825 6.025ZM12 6.775C12 6.55 12.2 6.375 12.425 6.4C12.625 6.425 12.8 6.6 12.775 6.825C12.675 8.325 12.075 9.775 10.925 10.925C9.675 12.175 8.05 12.8 6.4 12.8C4.625 12.8 2.95 12.075 1.725 10.775L0.8 9.8V12.4C0.8 12.625 0.625 12.8 0.4 12.8C0.175 12.8 0 12.625 0 12.4V8.8C0 8.575 0.175 8.4 0.4 8.4H4C4.225 8.4 4.4 8.575 4.4 8.8C4.4 9.025 4.225 9.2 4 9.2H1.325L2.3 10.225C3.375 11.375 4.85 12 6.4 12C7.825 12 9.275 11.45 10.35 10.35C11.35 9.375 11.9 8.075 12 6.775Z" fill="#5C6480"/></svg>',
   tree: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path transform="translate(1.6 3.2)" d="M4 0.8H1.2C0.975 0.8 0.8 0.975 0.8 1.2V3C0.8 3.225 0.975 3.4 1.2 3.4H4C4.225 3.4 4.4 3.225 4.4 3V1.2C4.4 0.975 4.225 0.8 4 0.8ZM1.2 0H4C4.675 0 5.2 0.55 5.2 1.2V3C5.2 3.675 4.675 4.2 4 4.2H1.2C0.55 4.2 0 3.675 0 3V1.2C0 0.55 0.55 0 1.2 0ZM4 6.2H1.2C0.975 6.2 0.8 6.375 0.8 6.6V8.4C0.8 8.625 0.975 8.8 1.2 8.8H4C4.225 8.8 4.4 8.625 4.4 8.4V6.6C4.4 6.375 4.225 6.2 4 6.2ZM1.2 5.4H4C4.675 5.4 5.2 5.950 5.2 6.6V8.4C5.2 9.075 4.675 9.6 4 9.6H1.2C0.55 9.6 0 9.075 0 8.4V6.6C0 5.95 0.55 5.4 1.2 5.4ZM7.4 0.8C7.3 0.8 7.2 0.9 7.2 1V1.4C7.2 1.5 7.3 1.6 7.4 1.6H11.8C11.9 1.6 12 1.5 12 1.4V1C12 0.9 11.9 0.8 11.8 0.8H7.4ZM6.4 1C6.4 0.45 6.85 0 7.4 0H11.8C12.35 0 12.8 0.45 12.8 1V1.4C12.8 1.95 12.35 2.4 11.8 2.4H7.4C6.85 2.4 6.4 1.95 6.4 1.4V1ZM11.8 4.4H7.4C7.3 4.4 7.2 4.5 7.2 4.6V5C7.2 5.1 7.3 5.2 7.4 5.2H11.8C11.9 5.2 12 5.1 12 5V4.6C12 4.5 11.9 4.4 11.8 4.4ZM7.4 3.6H11.8C12.35 3.6 12.8 4.05 12.8 4.6V5C12.8 5.55 12.35 6 11.8 6H7.4C6.85 6 6.4 5.55 6.4 5V4.6C6.4 4.05 6.85 3.6 7.4 3.6ZM7.4 8C7.3 8 7.2 8.1 7.2 8.2V8.6C7.2 8.7 7.3 8.8 7.4 8.8H11.8C11.9 8.8 12 8.7 12 8.6V8.2C12 8.1 11.9 8 11.8 8H7.4ZM6.4 8.2C6.4 7.65 6.85 7.2 7.4 7.2H11.8C12.35 7.2 12.8 7.65 12.8 8.2V8.6C12.8 9.15 12.35 9.6 11.8 9.6H7.4C6.85 9.6 6.4 9.15 6.4 8.6V8.2Z" fill="#5C6480"/></svg>',
@@ -2865,9 +2941,9 @@ const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); r
 // What the current stage needs: its assigned positions, the latest sent slide for each, its alternatives, and what blocks compiling
 async function stagePlan(order) {
   const [sh, fi, as, dl, os] = await Promise.all([
-    S.sb.from("slide_shots").select("*").ilike("project", "%" + order + "%").limit(3000),
+    shotsOfOrder(SHOT_COLS, order),
     S.sb.from("slide_files").select("*").eq("order_key", order),
-    S.sb.from("slide_assignments").select("*").ilike("order_key", "%" + order + "%"),
+    S.sb.from("slide_assignments").select("*").in("order_key", orderKeys(order)),
     S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order),
     S.sb.from("order_stages").select("*").eq("order_key", order)]);
   if (sh.error) throw sh.error;
@@ -2958,8 +3034,17 @@ async function stagePlan(order) {
     maxPos: every.length ? every[every.length - 1] : 0, minPos: every.length ? every[0] : 0 };
 }
 // The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
+// v3.11: the bar reloads on live changes to this order (cbarSoon, 3 s after the last one), while the panel is in view and the
+// compile screens are closed; otherwise it waits (CB.stale) until the panel is visible again. Safety reload every 2 min at most.
+const cbarIdle = () => !document.hidden && !CB.busy && $("compileView").hidden;
+function cbarSoon() {
+  if (!S.isDM) return;
+  if (!cbarIdle()) { CB.stale = true; return; }
+  clearTimeout(CB.soon); CB.soon = setTimeout(() => { if (cbarIdle()) cbarLoad(); else CB.stale = true; }, 3000);
+}
 async function cbarLoad() {
   if (!S.isDM || CB.busy) return;
+  CB.at = Date.now(); CB.stale = false;
   const order = orderKey();
   if (!/^\d+$/.test(order)) { CB.plan = null; CB.loaded = true; renderCbar(); return; }
   try { CB.plan = await stagePlan(order); CB.err = false; } catch (e) { CB.err = true; console.warn("Slideshot compile bar:", e); }

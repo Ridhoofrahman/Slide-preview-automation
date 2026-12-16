@@ -8,8 +8,8 @@
 
 | File | Role |
 |---|---|
-| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.05) |
-| `review-app.html` | The dashboard |
+| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.11) |
+| `review-app.html` | The dashboard; `DASH_VERSION` in the code, not shown (1.1 since 16 Dec 2026) |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |
 | `positions.js` | Which sent slide holds an order position (`SlidePositions`), shared by panel and dashboard (v2.87) |
@@ -21,8 +21,8 @@
 
 ## Supabase
 **Tables:**
-- `slide_shots`: one row per sent version, with position `slide_number`, `total_slides`, status `ready|approved|changes`, team;
-- `shot_comments`, `project_status`;
+- `slide_shots`: one row per sent version, with position `slide_number`, `total_slides`, status `ready|approved|changes`, team, `order_key` (the order's digits, filled by trigger; `sql/load-reduction.sql`);
+- `shot_comments` (+ `order_key` and `team` copied from the slide by trigger, for realtime filters), `project_status` (no longer set);
 - `slide_assignments`: distribution rows per **stage**; only the latest stage counts;
 - `profiles` (team), `teams`, `team_members`;
 - `design_managers`, `designer_allowlist`, `dm_allowlist`;
@@ -44,10 +44,24 @@
 
 **Edge functions:**
 - `login-handoff`: Slack sign-in through the system browser;
-- `notify-slack`: the Slack notifier;
+- `notify-slack`: the Slack notifier; called **every minute** by the cron job `slideshot-notify-slack` (`pg_cron` + `net.http_post`); with nothing due it returns right after `notify_claim` (one cheap query; the 30-day clean-up of sent rows runs hourly since 16 Dec 2026);
 - `drive-upload`: final files to Google Drive; DMs and active Temporary DMs.
 
 They are pasted by hand in the Supabase dashboard, with JWT verification off.
+
+**Compute:** Micro since 16 Dec 2026 (was NANO; that day the database was overloaded and every tester was blocked for ~1.5 h).
+
+## Load rules (16 Dec 2026, panel v3.11, dashboard 1.1)
+- **Realtime first, filtered.** `postgres_changes` only on tables that change the screen, each with a filter:
+  - add-in: one channel per open file, `slide_shots`, `slide_assignments`, `shot_comments` filtered `order_key=eq.<order>`;
+  - dashboard: `slide_shots` and `shot_comments` filtered `team=eq.<my team>`, plus `order_key=in.(…)` for the orders on screen that involve another team (tag team, rows without a team; up to 100, else unfiltered); `temp_dms` filtered by team; `project_status` not subscribed;
+  - deletes carry only the id and can't be filtered: one unfiltered DELETE binding per table, used only when the id is on screen;
+  - before `sql/load-reduction.sql` has run (no `order_key`), or if the filtered channel is refused, both apps use the old unfiltered channel.
+- **Polling only as a fallback.** Add-in: with the channel joined, a safety refresh every 2 min at most (and on `visibilitychange`); not joined: every 20 s and on slide changes, as before. Compile bar (DMs): reloads 3 s after a live change to the order, only while the panel is visible and the compile screens are closed; safety reload every 2 min at most.
+- **Dashboard reloads one order.** Live changes are collected for 3 s (at most 10 s) and only the changed orders are read again (`loadOrders`); many orders, unknown changes or no `order_key` → full `loadAll`. The board reads `slide_shots` without `details` (fonts, notes); the review page fetches details for the version shown. Clean-up of old orders and the slide-file sweep run at most once a day per browser.
+- **Exact order matching.** Orders are matched by `order_key` (digits, `public.slideshot_order_key()` = the apps' `orderId()`), `slide_assignments` by `in (N, 'order #N')`; no `ilike '%…%'` (leading-wildcard searches scan the whole table).
+- **Indexes** (`sql/load-reduction.sql`, `CREATE INDEX CONCURRENTLY`): `slide_shots (order_key, created_at)`, `(designer_id, file_key)`, `(project)`, `(file_key, slide_id, version)`, `(created_at)`; `shot_comments (shot_id, created_at)`; `slide_files (order_key)`, `(file_key, slide_id)`, `(shot_id)`; `slide_assignments (order_key)`; `deliveries (order_key, uploaded_at)`.
+- **Next step if realtime stays heavy:** Realtime Broadcast from database triggers (see `decisions/pending-decisions.md`).
 
 ## Auth and access
 - **Sign in with Slack** (`slack_oidc`); email and password as a fallback.
