@@ -139,6 +139,13 @@ if(ACT){const S2=db.slide_shots, f=(p,num)=>S2.find(x=>x.project===p&&x.slide_nu
   {id:'c2',shot_id:A2.id,author:'Kevin',author_id:'uKevin',body:'',audio_path:'voice/c2.webm',audio_duration:120,x:.6,y:.5,resolved:false,created_at:iso(64)},
   {id:'c3',shot_id:C1.id,author:'Ridho',author_id:'dm1',body:'Looks good, thanks!',x:null,y:null,resolved:false,created_at:iso(60*25)});
  if(ACT==='empty'){const old=(t)=>t&&new Date(new Date(t).getTime()-2*864e5).toISOString();db.slide_shots.forEach(x=>{x.created_at=old(x.created_at);x.reviewed_at=old(x.reviewed_at);});db.shot_comments.forEach(c=>{c.created_at=old(c.created_at);});}}
+// ?details=mix: slide details on order #351265: slide 1 notes + 3 fonts (one long "Applied at"), slide 2 fonts but no notes, slide 3 none (older send)
+if(new URLSearchParams(location.search).get('details')){const g=(n)=>db.slide_shots.filter(x=>x.project==='Order #351265'&&x.slide_number===n);
+ const F3=[{font:'Arial',size:44,roles:['title'],count:1,sample:'OKAM Account Management Expectations'},{font:'Calibri',size:28,roles:['body'],count:2,sample:'What successful ownership looks like across the account'},{font:'Arial',size:9,roles:['footnote'],count:1,sample:'US Air % Sea freight volumes, FY2026'}];
+ g(1).forEach(x=>{x.details={fonts:F3,smallest:9,notes:{present:true,text:'Client: keep the CFO quote on this slide. Chart values updated per call on Monday.'},size:{w:13.33,h:7.5}};});
+ g(2).forEach(x=>{x.details={fonts:F3.slice(0,2),smallest:28,notes:{present:false,text:''},size:{w:13.33,h:7.5}};});
+ g(3).forEach(x=>{x.details=null;});
+ if(new URLSearchParams(location.search).get('details')==='many')g(1).forEach(x=>{x.details.fonts=Array.from({length:14},(_,i)=>({font:['Arial','Calibri','Georgia'][i%3],size:10+i*2,roles:['body'],count:1,sample:'Sample text line '+(i+1)}));});}
 if(new URLSearchParams(location.search).get('actopen'))window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('actBtn');if(b)b.click();},900));
 window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session:OUT?null:{user}}}),signInWithOAuth:async()=>({data:{},error:null}),signOut:async()=>{},updateUser:async()=>({data:{user},error:null}),signInWithPassword:async()=>({data:{user},error:null})},from:q,
  rpc:async(name)=>({data:name==='is_member'?VIEWER!=='out':name==='is_temp_dm'?VIEWER==='temp':null,error:null}),

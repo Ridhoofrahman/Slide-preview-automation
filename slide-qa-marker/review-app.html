@@ -745,7 +745,7 @@
   .review .rv-thumb.pending .ph { background: #EEF2F8; border: 1px dashed #DDE4EE; color: #A3ADC2; font-size: 12px; line-height: 16px; }
   /* Empty order: no right panel, a waiting message with a small animation */
   .review.empty .rv-main { grid-template-columns: minmax(0, 1fr); }
-  .review.empty .rv-panel, .review.empty #figure, .review.empty #rvDetails { display: none; }
+  .review.empty .rv-panel, .review.empty #rvPreview { display: none; }
   .rv-empty { flex: 1; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 80px; }
   .rv-empty p { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; text-align: center; }
   .rv-emptycard { position: relative; width: 119px; height: 67px; border-radius: 6px; background: #EEF2F8; }
@@ -1497,6 +1497,54 @@
   .as-rmstage:hover { text-decoration: underline; text-underline-position: from-font; }
   .as-rmstage:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
   .as-rmstage[hidden], .as-switch[hidden] { display: none; }
+
+  /* ---- Stacked review page (DMs review beside the customer's deck, 16 Dec 2026; Figma 1824:11400 / 1824:11053).
+     At 1200px wide or less, `stackReview()` adds .stacked and moves the panel under the slide (before the details); the
+     composer is pinned to the window bottom (fixed; left / width set from #rvWork) and #rvWork gets its height as
+     bottom padding (--composer-h), so it never covers the last comment. The slide fits a full-width 16:9 area. */
+  .review.stacked { grid-template-columns: minmax(0, 1fr); }
+  .review.stacked .rv-work { padding-bottom: calc(24px + var(--composer-h, 0px)); }
+  .review.stacked .rv-panel { flex: none; min-height: 0; overflow: hidden; border: 1px solid #DDE4EE; border-radius: 6px; }   /* outline/soft/neutral, radii/m */
+  .review.stacked .rv-ptitle { height: 72px; box-sizing: border-box; padding: 12px 20px; }
+  .review.stacked .rv-sender { height: auto; min-height: 70px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .review.stacked .rv-sender .who, .review.stacked .rv-sender .when { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-content: center; align-items: center; column-gap: 4px; row-gap: 4px; }
+  .review.stacked .rv-sender .l { flex: 0 0 100%; }
+  .review.stacked .rv-sender .who b, .review.stacked .rv-sender .team { flex: 0 1 auto; min-width: 0; }
+  .review.stacked .rv-sender .who b::after, .review.stacked .rv-sender .when b::after { content: ","; }   /* "Name, Team" and "14:00, 24 Nov 2026" on one line */
+  .review.stacked .rv-sender .t { flex: none; }
+  .review.stacked .rv-done { margin-top: 0; }
+  .review.stacked .rv-thread, .review.stacked .rv-closed { order: 1; }   /* the All slides approved banner comes before the comments */
+  .review.stacked .rv-thread { flex: none; min-height: 0; overflow: visible; }
+  .review.stacked .rv-composer { position: fixed; bottom: 20px; z-index: 6; box-sizing: border-box; border: 1px solid #DDE4EE; border-radius: 6px; padding: 12px 20px 16px; }   /* 20px under it, as the Figma page's bottom padding (Uda, 16 Dec 2026) */
+  .review.stacked .rv-composer::after { content: ""; position: absolute; left: -1px; right: -1px; top: calc(100% + 1px); height: 20px; background: #F7F9FC; }   /* the gap under the composer hides the page scrolling behind it */
+  .review.stacked .rv-composer[hidden] { display: none; }
+
+  /* ---- Slide details: button + popover on the slide preview, every layout (Uda, 16 Dec 2026; Figma 1825:11829, button
+     1825:11876 = Builder DS Toggle button, popover 1825:12211). The preview box (#rvPreview) holds the slide scroller and,
+     outside it, the button 10px from its left and bottom; the popover opens 7px right of the button, bottoms aligned. */
+  .rv-preview { position: relative; flex: none; }
+  .rv-pvscroll { display: flex; flex-direction: column; }
+  .review.zoomed .rv-work { overflow-x: hidden; }
+  .review.zoomed .rv-pvscroll { overflow-x: auto; overflow-y: hidden; padding: 22px 0 0 22px; margin: -22px 0 0 -22px; }   /* a zoomed slide scrolls sideways here, so the button stays put; the 22px keep pins at the top / left edge visible */
+  .review .rv-sdbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; width: 24px; height: 24px; border-radius: 6px; opacity: .6; transition: opacity .15s ease; }   /* 24px (Uda, 16 Dec 2026; Figma 32) and 60% at rest: covers less of the slide */
+  .rv-sdbtn:hover, .rv-sdbtn:focus-visible, .rv-sdbtn[aria-expanded="true"] { opacity: 1; }
+  .review .rv-sdbtn[aria-expanded="true"] { background: #F7F9FC; border-color: #3B74F5; color: #2557D4; }   /* Toggle button Active: outline/strong/brand, text/color/brand (Figma 1825:11876) */
+  @media (prefers-reduced-motion: reduce) { .rv-sdbtn { transition: none; } }
+  .rv-sdpop { position: absolute; left: 41px; bottom: 10px; z-index: 4; box-sizing: border-box; width: 315px; max-width: calc(100% - 20px); display: flex; flex-direction: column; gap: 16px; padding: 12px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); cursor: default; }   /* elevation/default, outline/soft/neutral, radii/l, Shadow/m */
+  .rv-sdpop[hidden] { display: none; }
+  .rv-sdpop section { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .rv-sdpop .notes { flex: 0 1 auto; min-height: 32px; }
+  .rv-sdpop .fonts { flex: 0 1 auto; }
+  .rv-sdpop h4 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: #1B212C; }   /* text-xs/Medium, text/title */
+  .rv-sdpop p { margin: 0; font-size: 12px; line-height: 16px; color: #454C63; overflow-wrap: anywhere; }   /* text-xs/Regular, text/body */
+  .rv-sdpop .notes p { overflow-y: auto; white-space: pre-wrap; }
+  .rv-sdpop p.sub { color: #6A7389; }   /* text/subtle */
+  .rv-sdpop .tbox { min-height: 0; overflow-y: auto; border: 1px solid #DDE4EE; border-radius: 4px; }   /* outline/soft/neutral, radii/s */
+  .rv-sdpop table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; line-height: 16px; }
+  .rv-sdpop col.f { width: 94px; } .rv-sdpop col.s { width: 72px; }
+  .rv-sdpop th { position: sticky; top: 0; height: 28px; box-sizing: border-box; padding: 4px 8px; background: #F7F9FC; text-align: left; font-weight: 500; color: #6A7389; }   /* background/accent/soft/neutral, text/caption */
+  .rv-sdpop td { height: 31px; box-sizing: border-box; padding: 4px 8px; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #DDE4EE; }
+  .rv-sdpop tbody tr:first-child td { border-top: 0; }
 </style>
 </head>
 <body>
@@ -1606,8 +1654,11 @@
             <div class="rv-busy" aria-hidden="true"><div class="fan"><div class="pos" style="left:13.99px;top:-7.81px;width:107.907px;height:75.77px"><div class="tilt s3"><div class="sl s3"><div class="g3" style="left:8.35px;top:2.78px;width:25.618px;height:2.228px;border-radius:1.114px"></div><div style="left:8.35px;top:6.68px;width:17.821px;height:1.671px;border-radius:0.78px"></div><div class="w" style="left:46.22px;top:4.57px;width:44.553px;height:33.415px;background:none"><div style="left:0px;top:1.56px;width:34.528px;height:1.782px;border-radius:0.891px"></div><div style="left:38.98px;top:0px;width:5.124px;height:5.124px;border-radius:1.392px"></div><div class="w" style="left:40.65px;top:1.67px;width:1.782px;height:1.782px;border-radius:0.613px"></div><div style="left:4.46px;top:10.8px;width:30.073px;height:1.782px;border-radius:0.891px"></div><div class="g3" style="left:38.98px;top:9.24px;width:5.124px;height:5.124px;border-radius:1.392px"></div><div class="w" style="left:40.65px;top:10.92px;width:1.782px;height:1.782px;border-radius:0.613px"></div><div style="left:8.91px;top:20.05px;width:25.618px;height:1.782px;border-radius:0.891px"></div><div style="left:38.98px;top:18.49px;width:5.124px;height:5.124px;border-radius:1.392px"></div><div class="w" style="left:40.65px;top:20.16px;width:1.782px;height:1.782px;border-radius:0.613px"></div></div></div></div></div><div class="pos" style="left:-0.49px;top:-8.93px;width:107.907px;height:75.77px"><div class="tilt s2"><div class="sl s2"><div class="g3" style="left:17.26px;top:2.78px;width:31.187px;height:2.228px;border-radius:1.114px"></div><div style="left:17.26px;top:7.91px;width:23.39px;height:2.116px;border-radius:1.114px"></div><div style="left:17.26px;top:12.36px;width:16.707px;height:2.005px;border-radius:1.114px"></div><div style="left:17.26px;top:23.95px;width:25.618px;height:2.228px;border-radius:1.114px"></div><div style="left:17.26px;top:29.52px;width:18.935px;height:1.893px;border-radius:1.114px"></div><div style="left:56.8px;top:2.56px;width:31.187px;height:26.732px;background:none"><div class="g1" style="left:0px;top:0px;width:31.187px;height:26.732px;border-radius:2.673px"></div><div style="left:3.9px;top:16.15px;width:23.39px;height:1.114px;border-radius:0.557px"></div><div style="left:5.57px;top:11.14px;width:3.453px;height:5.012px;border-radius:0.78px"></div><div class="g3" style="left:11.14px;top:7.8px;width:3.453px;height:8.354px;border-radius:0.78px"></div><div style="left:16.71px;top:9.47px;width:3.453px;height:6.683px;border-radius:0.78px"></div><div class="g3" style="left:22.28px;top:5.01px;width:3.453px;height:11.138px;border-radius:0.78px"></div><div style="left:4.46px;top:20.05px;width:13.366px;height:1.615px;border-radius:0.724px"></div></div></div></div></div><div class="pos" style="left:8.65px;top:16.69px;width:100.767px;height:60.188px"><div class="tilt s1"><div class="sl s1"><div style="left:8.35px;top:10.58px;width:13.366px;height:2.228px;border-radius:1.114px"></div><div class="g3" style="left:8.35px;top:17.26px;width:40.098px;height:4.901px;border-radius:1.448px"></div><div style="left:8.35px;top:27.29px;width:33.415px;height:2.339px;border-radius:1.114px"></div><div style="left:8.35px;top:32.86px;width:23.39px;height:2.339px;border-radius:1.114px"></div><div style="left:8.35px;top:44px;width:7.797px;height:1.559px;border-radius:1.114px"></div><div class="g1" style="left:56.25px;top:9.47px;width:30.073px;height:32.301px;border-radius:3.341px"></div><img src="assets/empty-donut.svg" alt="" width="21.949" height="21.949" style="left:60.31px;top:14.65px"></div></div></div></div></div>
             <p id="rvEmptyMsg">The designers are busy putting together slides right now…</p>
           </div>
-          <figure class="slide" id="figure"><img id="rvImg" alt=""><div id="pins"></div></figure>
-          <div id="rvDetails" class="rv-details" aria-label="Slide details"></div>
+          <div class="rv-preview" id="rvPreview">
+            <div class="rv-pvscroll" id="rvPvScroll"><figure class="slide" id="figure"><img id="rvImg" alt=""><div id="pins"></div></figure></div>
+            <button id="detailsBtn" class="rv-toggle rv-sdbtn" type="button" aria-expanded="false" aria-controls="detailsPop" aria-label="Slide details" title="Slide details"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.00007 3.23169C1.43757 3.23169 1.00007 3.66919 1.00007 4.23169V12.2317C1.00007 12.7942 1.43757 13.2317 2.00007 13.2317H14.0001C14.5626 13.2317 15.0001 12.7942 15.0001 12.2317V4.23169C15.0001 3.66919 14.5626 3.23169 14.0001 3.23169H2.00007ZM7.05719e-05 4.23169C7.05719e-05 3.13794 0.906321 2.23169 2.00007 2.23169H14.0001C15.0938 2.23169 16.0001 3.13794 16.0001 4.23169V12.2317C16.0001 13.3254 15.0938 14.2317 14.0001 14.2317H2.00007C0.906321 14.2317 7.05719e-05 13.3254 7.05719e-05 12.2317V4.23169ZM4.00007 7.48169C3.59382 7.48169 3.25007 7.13794 3.25007 6.73169C3.25007 6.32544 3.59382 5.98169 4.00007 5.98169C4.40632 5.98169 4.75007 6.32544 4.75007 6.73169C4.75007 7.13794 4.40632 7.48169 4.00007 7.48169ZM6.50007 6.23169H12.5001C12.7813 6.23169 13.0001 6.45044 13.0001 6.73169C13.0001 7.01294 12.7813 7.23169 12.5001 7.23169H6.50007C6.21882 7.23169 6.00007 7.01294 6.00007 6.73169C6.00007 6.45044 6.21882 6.23169 6.50007 6.23169ZM6.50007 9.23169H12.5001C12.7813 9.23169 13.0001 9.45044 13.0001 9.73169C13.0001 10.0129 12.7813 10.2317 12.5001 10.2317H6.50007C6.21882 10.2317 6.00007 10.0129 6.00007 9.73169C6.00007 9.45044 6.21882 9.23169 6.50007 9.23169ZM3.25007 9.73169C3.25007 9.32544 3.59382 8.98169 4.00007 8.98169C4.40632 8.98169 4.75007 9.32544 4.75007 9.73169C4.75007 10.1379 4.40632 10.4817 4.00007 10.4817C3.59382 10.4817 3.25007 10.1379 3.25007 9.73169Z" fill="currentColor"/></svg></button>
+            <div class="rv-sdpop" id="detailsPop" role="dialog" aria-label="Slide details" hidden></div>
+          </div>
         </div>
       </div>
       <aside class="rv-panel">
@@ -1754,7 +1805,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.1";   // dashboard version (no UI); 1.1 = load reduction
+const DASH_VERSION = "1.3";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key");
 const loadSince = () => new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
@@ -3190,7 +3241,7 @@ function openReview(slideKey, shotId) {
   renderReview();
   $("backBtn").focus({ focusVisible: false });
 }
-function closeReview() { $("reviewView").hidden = true; $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true; S.slideKey = null; renderBoard(); }
+function closeReview() { showDetails(false); $("reviewView").hidden = true; $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true; S.slideKey = null; renderBoard(); }
 function currentShot() {
   const vers = S.versions[S.slideKey]; if (!vers) return null;
   return vers.find((v) => v.id === S.shotId) || vers[0];
@@ -3203,6 +3254,7 @@ try { const v = JSON.parse(localStorage.getItem("qa.view") || "{}"); if (v.zoom 
 function saveView() { try { localStorage.setItem("qa.view", JSON.stringify(VIEW)); } catch (e) {} }
 function fitScale() { const col = $("rvScroll").clientWidth || 1; const w = $("rvImg").getBoundingClientRect().width; return w ? w / col : 1; }
 function applyView() {
+  stackReview();
   const rv = $("reviewView"), work = $("rvWork"), fig = $("figure");
   rv.classList.toggle("no-strip", !VIEW.strip);
   $("stripToggle").setAttribute("aria-pressed", String(VIEW.strip));
@@ -3216,12 +3268,33 @@ function applyView() {
     fig.style.width = "";
     const sw = $("rvStripWrap"), strip = VIEW.strip ? sw.offsetHeight : 24;
     let banners = 0; { const sb = $("rvStageBanner"); if (!sb.hidden) banners += sb.offsetHeight; }   // stage banner: no gap above it
-    const h = work.clientHeight - strip - 20 - banners - 24;
+    // Stacked: the slide fits a full-width 16:9 area (whole slide, never cropped); the panel follows under it
+    const h = rv.classList.contains("stacked") ? Math.floor($("rvScroll").clientWidth * 9 / 16) : work.clientHeight - strip - 20 - banners - 24;
     rv.style.setProperty("--fit-h", Math.max(200, h) + "px");
   } else {
     const col = $("rvScroll").clientWidth;
     fig.style.width = Math.round(col * VIEW.zoom) + "px";
   }
+  placeDetails();
+}
+// Stacked review page (16 Dec 2026, Figma 1824:11400): at 1200px wide or less the panel moves under the slide
+// (before the fonts / notes) and the composer is pinned to the window bottom; wider windows keep the side panel.
+const STACK_MQ = window.matchMedia("(max-width: 1200px)");
+const isStacked = () => $("reviewView").classList.contains("stacked");
+function stackReview() {
+  const rv = $("reviewView"), panel = rv.querySelector(".rv-panel"), main = rv.querySelector(".rv-main"), on = STACK_MQ.matches;
+  rv.classList.toggle("stacked", on);
+  if (on && panel.parentNode !== $("rvScroll")) $("rvPreview").after(panel);
+  if (!on && panel.parentNode !== main) main.append(panel);
+  placeComposer();
+}
+// Fixed composer: as wide as the slide column (inside #rvWork's 24px sides), and #rvWork keeps its height free at the bottom
+function placeComposer() {
+  const rv = $("reviewView"), c = $("composer"), work = $("rvWork");
+  if (!rv.classList.contains("stacked")) { c.style.left = c.style.width = ""; rv.style.removeProperty("--composer-h"); return; }
+  const r = work.getBoundingClientRect();
+  c.style.left = Math.round(r.left + 24) + "px"; c.style.width = Math.max(0, work.clientWidth - 48) + "px";
+  rv.style.setProperty("--composer-h", (c.hidden || rv.hidden ? 0 : c.offsetHeight + 20) + "px");   // + the 20px gap under it
 }
 function setZoom(z) { VIEW.zoom = z; saveView(); applyView(); }
 function zoomStep(dir) {
@@ -3348,7 +3421,7 @@ function renderDoneBanner(proj) {
   }
   if (!done || st.closed) { box.hidden = true; box.dataset.sig = ""; return; }
   const n = proj.slides.length;
-  $("rvDoneText").textContent = n === 1 ? "The slide is approved and ready to compile." : "All " + n + " slides are approved and ready to compile.";
+  $("rvDoneText").textContent = n === 1 ? "1 slide has been approved and is ready for you to compile" : n + " slides have been approved and are ready for you to compile";   // copy: Uda, 16 Dec 2026
   $("rvDoneStep1").textContent = baseFileText(proj) + " in PowerPoint";
   if (box.dataset.sig !== sig) { $("rvDoneSteps").hidden = true; $("rvDoneNext").setAttribute("aria-expanded", "false"); }
   box.dataset.sig = sig; box.hidden = false;
@@ -3459,7 +3532,8 @@ async function renderReview() {
   $("decisionBox").classList.toggle("ruled", !$("thread").hidden || !$("closedNote").hidden);
   $("figure").classList.toggle("readonly", !S.canComment);
   $("closedNote").hidden = isLatest || ro;
-  renderDetails(shot, vers);
+  if (!$("detailsPop").hidden && $("detailsPop").dataset.shot !== shot.id) showDetails(false);   // another slide or version: close the details
+  renderDetails(shot);
   applyView();
 }
 // Left rail: every slide sent in this order, newest version of each
@@ -3558,9 +3632,9 @@ function renderComments(shot) {
     if (!nums[c.id]) return;
     const p = el("button", "pin" + (c.resolved ? " resolved" : "") + (S.hot === c.id ? " hot" : ""));
     p.style.left = (c.x * 100) + "%"; p.style.top = (c.y * 100) + "%";
-    p.setAttribute("aria-label", "Comment " + nums[c.id]);
+    p.setAttribute("aria-label", "Comment " + nums[c.id]); p.dataset.pin = c.id;
     p.append(el("span", "", nums[c.id]));
-    p.onclick = (e) => { e.stopPropagation(); S.hot = c.id; S.active = c.id; renderComments(shot); const t = document.querySelector('[data-cid="' + c.id + '"]'); if (t) t.scrollIntoView({ block: "nearest" }); };
+    p.onclick = (e) => { e.stopPropagation(); S.hot = c.id; S.active = c.id; renderComments(shot); const t = document.querySelector('[data-cid="' + c.id + '"]'); if (t) t.scrollIntoView({ block: isStacked() ? "center" : "nearest" }); };
     pins.append(p);
   });
   if (S.draft) {
@@ -3578,6 +3652,13 @@ function renderComments(shot) {
     const li = el("li", "rv-comment" + (c.resolved ? " resolved" : "") + (S.hot === c.id ? " hot" : "") + (S.active === c.id ? " active" : "")); li.dataset.cid = c.id;
     li.onmouseenter = () => { S.hot = c.id; renderPinsOnly(shot); li.classList.add("hot"); };
     li.onmouseleave = () => { S.hot = null; renderPinsOnly(shot); li.classList.remove("hot"); };
+    // Stacked layout: the slide is above the panel, so a click on a pinned comment scrolls to its pin
+    if (nums[c.id]) li.onclick = (e) => {
+      if (!isStacked() || e.target.closest("button, a, audio, input, .player")) return;
+      S.active = c.id; renderComments(shot);
+      const pin = $("pins").querySelector('[data-pin="' + c.id + '"]');
+      if (pin) pin.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
     const body = el("div", "body");
     if (c.audio_path) body.append(voiceEl(c));
     if (c.body) body.append(el("p", "", c.body));
@@ -3674,7 +3755,6 @@ async function fillVoiceSources(cs) {
     if (!a.getAttribute("src")) a.src = u;
   });
 }
-const SMALL_PT = 10; // flag text smaller than this
 const fmtPt = (n) => (Math.round(n * 2) / 2).toString();
 // details (fonts, speaker notes) aren't read with the board (load reduction, 16 Dec 2026): fetched for the version shown, kept per id
 const DETAILS = {};
@@ -3686,44 +3766,64 @@ async function shotDetails(shot) {
   }
   shot.details = DETAILS[shot.id];
 }
-function renderDetails(shot, vers) {
-  const box = $("rvDetails"); box.innerHTML = "";
+// Slide details popover (Figma 1825:12211): Speaker notes, then the "Font used" table (Family / Size / Applied at)
+function renderDetails(shot) {
+  const box = $("detailsPop"); box.innerHTML = ""; box.dataset.shot = shot.id;
+  const msg = (t) => { const p = el("p", "sub", t); box.append(p); placeDetails(); };
   if (shot.details === undefined) {
-    shotDetails(shot).then(() => { const c = currentShot(); if (c && c.id === shot.id) renderDetails(c, vers); }, () => { box.innerHTML = ""; box.append(el("p", "", "Couldn't load the details. Open the slide again to retry.")); });
+    msg("Loading details\u2026");
+    shotDetails(shot).then(() => { const c = currentShot(); if (c && c.id === shot.id) renderDetails(c); }, () => { if (box.dataset.shot === shot.id) { box.innerHTML = ""; msg("Couldn't load the details. Open the slide again to retry."); } });
     return;
   }
   const d = shot.details;
-  if (!d) { box.append(el("p", "", "Font and speaker-note details weren't captured for this version.")); return; }
-  if (d.error) { box.append(el("p", "", "Details couldn't be read on the designer's computer: " + d.error + ".")); return; }
-
-  // Fonts (Figma 880:19507): Family, Size, Applied at (the text it's used on, else where it's used)
-  const fc = el("section");
-  const fh = el("h4", "", "Fonts");
-  const small = d.smallest !== null && d.smallest !== undefined && d.smallest < SMALL_PT;
-  if (small) fh.append(el("span", "warn", "Text under " + SMALL_PT + "pt"));
+  if (!d) { msg("Details aren\u2019t available for this version."); return; }
+  if (d.error) { msg("Details couldn't be read on the designer's computer: " + d.error + "."); return; }
+  // Speaker notes, shown as-is; the DM compares them with the client's original file
+  const nc = el("section", "notes"); nc.append(el("h4", "", "Speaker notes"));
+  const notes = d.notes && d.notes.present && String(d.notes.text || "").trim();
+  nc.append(notes ? el("p", "", d.notes.text) : el("p", "sub", "No speaker notes"));
+  box.append(nc);
+  // Font used: Family, Size, Applied at (the text it's used on, else where it's used; full text in the tooltip)
+  const fc = el("section", "fonts"), fh = el("h4", "", "Font used");
+  const fonts = d.fonts || [];
   fc.append(fh);
-  if (!d.fonts.length) fc.append(el("p", "", "No text on this slide."));
+  if (!fonts.length) fc.append(el("p", "sub", "No text on this slide."));
   else {
-    const t = el("table", "rv-ftable"), hr = el("tr");
-    ["Family", "Size", "Applied at"].forEach((h) => hr.append(el("th", "", h)));
+    const wrap = el("div", "tbox"), t = el("table"), cg = el("colgroup");
+    cg.append(el("col", "f"), el("col", "s"), el("col")); t.append(cg);
+    const hr = el("tr"); ["Family", "Size", "Applied at"].forEach((h) => hr.append(el("th", "", h)));
     const th = el("thead"); th.append(hr); t.append(th);
     const tb = el("tbody");
-    d.fonts.forEach((f) => {
+    fonts.forEach((f) => {
       const r = el("tr");
       const fam = el("td", "", f.font); fam.title = f.font;
-      const size = el("td", f.size < SMALL_PT ? "small" : "", fmtPt(f.size) + "pt");
-      const where = f.roles.join(", ") + (f.count > 1 ? " (" + f.count + "\u00D7)" : "");
+      const size = el("td", "", fmtPt(f.size) + "pt");
+      const where = (f.roles || []).join(", ") + (f.count > 1 ? " (" + f.count + "\u00D7)" : "");
       const used = el("td", "", f.sample || where); used.title = f.sample ? "\u201C" + f.sample + "\u201D \u2014 " + where : where;
       r.append(fam, size, used); tb.append(r);
     });
-    t.append(tb); fc.append(t);
+    t.append(tb); wrap.append(t); fc.append(wrap);
   }
-  if (d.shrunk && d.shrunk.length) fc.append(el("p", "dnote", "Autofit is shrinking text in: " + d.shrunk.join(", ") + ". Sizes shown are as displayed."));
+  if (d.shrunk && d.shrunk.length) fc.append(el("p", "sub", "Autofit is shrinking text in: " + d.shrunk.join(", ") + ". Sizes shown are as displayed."));
   box.append(fc);
-  // Speaker notes, shown as-is; the DM compares them with the client's original file
-  const nc = el("section"); nc.append(el("h4", "", "Speaker notes"));
-  nc.append(el("p", "", d.notes.present ? d.notes.text : "This slide has no speaker notes."));
-  box.append(nc);
+  placeDetails();
+}
+// Button 10px from the preview's left and bottom (above a horizontal scroll bar, if any); popover 7px to its right with the
+// bottoms aligned, or above the button when there's no room on the right; its height stays inside the preview (the table scrolls)
+function placeDetails() {
+  const wrap = $("rvPreview"), sc = $("rvPvScroll"), btn = $("detailsBtn"), pop = $("detailsPop");
+  const bar = Math.max(0, sc.offsetHeight - sc.clientHeight), bottom = 10 + bar;
+  btn.style.bottom = bottom + "px";
+  if (pop.hidden) return;
+  const W = wrap.clientWidth, H = wrap.clientHeight, right = W - 41 - 10 >= 315;   // 10 + 24px button + 7
+  pop.style.left = right ? "41px" : "10px";
+  pop.style.bottom = (right ? bottom : bottom + 31) + "px";
+  pop.style.maxHeight = Math.max(80, H - (right ? bottom : bottom + 31) - 10) + "px";
+}
+function showDetails(on, focusBtn) {
+  const btn = $("detailsBtn"), pop = $("detailsPop");
+  pop.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+  if (on) placeDetails(); else if (focusBtn) btn.focus();
 }
 function renderPinsOnly(shot) {
   const cs = S.comments[shot.id] || []; const nums = pinnedNumbers(cs);
@@ -4255,6 +4355,9 @@ function rtSync() {
   $("zoomLevel").onclick = () => setZoom("fit");
   $("rvImg").addEventListener("load", () => { if (!$("reviewView").hidden) applyView(); });
   window.addEventListener("resize", () => { if (!$("reviewView").hidden) applyView(); });
+  // Stacked layout: cross the 1200px line, and keep the pinned composer as wide as the slide column and its height reserved
+  STACK_MQ.addEventListener("change", () => { if (!$("reviewView").hidden) applyView(); else stackReview(); });
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeComposer()); ro.observe($("composer")); ro.observe($("rvWork")); }
   // Shadow under the floating strip only once the slide is scrolling beneath it
   // The stage banner sticks right under the strip: keep its top at the strip's height (0 when the strip is hidden)
   if (window.ResizeObserver) new ResizeObserver(() => $("rvWork").style.setProperty("--strip-h", $("rvStripWrap").offsetHeight + "px")).observe($("rvStripWrap"));
@@ -4269,6 +4372,20 @@ function rtSync() {
   $("removePin").onclick = () => { S.draft = null; renderComments(currentShot()); };
   $("commentBody").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addComment(); });
 
+  // Slide details: the button toggles the popover; a click outside or Esc closes it (a click on the slide then only closes
+  // it, no pin); clicks on the button or in the popover never reach the slide, so they never add a pin
+  $("detailsBtn").onclick = () => showDetails($("detailsPop").hidden);
+  document.addEventListener("click", (e) => {
+    if ($("detailsPop").hidden) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    if (path.includes($("detailsPop")) || path.includes($("detailsBtn"))) return;
+    showDetails(false);
+    if (path.includes($("figure"))) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("detailsPop").hidden || $("reviewView").hidden) return;
+    e.stopPropagation(); e.preventDefault(); showDetails(false, true);
+  }, true);
   $("figure").addEventListener("click", (e) => {
     if (e.target.closest(".pin:not(.draft)")) return;
     if (!S.canComment) return;
@@ -4277,7 +4394,7 @@ function rtSync() {
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     S.draft = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 };
     renderComments(currentShot());
-    $("commentBody").focus();
+    $("commentBody").focus({ preventScroll: true });   // the composer is always in view (pinned to the window bottom when stacked)
   });
 
   document.addEventListener("keydown", (e) => {

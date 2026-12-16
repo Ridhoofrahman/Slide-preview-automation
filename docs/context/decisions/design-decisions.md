@@ -170,6 +170,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - Built 2 Dec 2026 (dashboard).
 
 ## Visual
+- Slide details (fonts, speaker notes) moved from the review panel into a button + popover on the slide preview, every layout; button 24 × 24 (smaller than Figma's 32), 60% at rest, 100% on hover, focus or while open (Uda, 16 Dec 2026). A small tab on the slide's left edge was tried the same day and rejected: back to the button. No "Text under 10pt" warning or red font sizes in the popover.
+- Review page stacks the panel under the slide below 1200 px, with the composer pinned to the window bottom, for side-by-side reviewing (16 Dec 2026).
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
 - Purple info banners (rounded boxes on `background/accent/soft/information`) always have the 1px purple border `outline/soft/information` #BDA6EE, also where Figma draws none (Uda, 9 Dec 2026, panel v3.03). Not for the full-width review band (`.rv-sbanner.info`) or tags.
 - **Every dropdown opens a Builder DS Menu**, never the system popup (Uda, 15 Dec 2026): `menu-select.js` in both apps. The field stays the select (look, label, value, validation unchanged); its menu has team/office groups as headers with dividers, hover and selected in brand Medium, disabled options grey, Shadow/m. Lists over 15 options (and the designer picker) get a search field on top. Opt out with `data-native`.
