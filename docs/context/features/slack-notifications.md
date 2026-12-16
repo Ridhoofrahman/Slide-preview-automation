@@ -9,8 +9,8 @@ Direct messages from the Slideshot bot, batched per recipient and order.
 | Temporary DM (while active) | Same as the DM: slides sent or revised by their team (`sql/temp-dm-notify.sql`) |
 
 ## Rules
-- **Batching:** 3 min for slides sent, 5 min for decisions, 1 min for assignment changes.
-- **No self-notifications:** nobody hears about their own actions.
+- **Batching:** 3 min for slides sent, 5 min for decisions; assignment changes have no window and go out at the next cron run, within a minute (Uda, 16 Dec 2026; was 1 min).
+- **No self-notifications:** nobody hears about their own actions, except assignment changes: a DM who assigns slides to themselves gets "You assigned yourself slides … in #N. Open the deck in PowerPoint and type #N in Slideshot." (Uda, 16 Dec 2026).
 - **Tag team:** each DM hears only about their own team.
 - **Content:** no images, comment text or customer names; just order number, slide numbers and a link.
 - **Plumbing:** a database queue plus an Edge Function. Slack's own Do Not Disturb handles quiet hours.

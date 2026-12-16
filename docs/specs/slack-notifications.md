@@ -7,18 +7,18 @@ Agreed with Uda on 19 Nov 2026. Save as `docs/specs/slack-notifications.md`, the
 - Messages are **batched** per recipient and order:
   - slides sent and new versions: **3 min**
   - changes requested and approvals: **5 min**
-  - assignment changes: **1 min** (agreed 19 Nov 2026; the assign dialog saves several rows at once)
+  - assignment changes: **no window** (`interval '0'`, Uda 16 Dec 2026; was 1 min): sent by the next cron run, so within a minute. The cron runs every minute, which still groups the rows one save of the assign dialog writes.
 - Deleting an order notifies nobody (agreed 19 Nov 2026). "moved to …" names the other designer by name only ("Kevin").
 - Out-of-hours: rely on Slack's own Do Not Disturb. No shift logic in v1.
 - **Privacy:** no slide images, no comment text, no customer or file names in Slack. Use the order number only (`#351164`), slide numbers, counts and a link.
-- Nobody is notified about their own action (actor = recipient → skip).
+- Nobody is notified about their own action (actor = recipient → skip), **except `assignment_changed`** (Uda, 16 Dec 2026): a DM who assigns slides to themselves gets the message, reading "You assigned yourself slides 6–10 in #351164. Open the deck in PowerPoint and type #351164 in Slideshot." The "changed" and "no longer have slides" texts are the same as for anyone else.
 
 ## v1 events
 | Key | Source | Condition | Recipient | Window |
 |---|---|---|---|---|
 | `slide_sent` | `slide_shots` INSERT | `version = 1` | every DM whose `profiles.team = new.team` (`design_managers` join `profiles`) | 3 min |
 | `slide_revised` | `slide_shots` INSERT | `version > 1` | same as above | 3 min |
-| `assignment_changed` | `slide_assignments` INSERT / UPDATE / DELETE | slides added, removed or the row deleted | `assignee_id` (old and new assignee on UPDATE) | 1 min |
+| `assignment_changed` | `slide_assignments` INSERT / UPDATE / DELETE | slides added, removed or the row deleted | `assignee_id` (old and new assignee on UPDATE), also when it is the DM who saved | next run (≤ 1 min) |
 | `changes_requested` | `slide_shots` UPDATE | `status` changed to `changes` | `designer_id` | 5 min |
 | `approved` | `slide_shots` UPDATE | `status` changed to `approved` | `designer_id` | 5 min |
 
@@ -64,6 +64,7 @@ Slide lists use the panel's range format (`1–5, 7`). Recipients see `Name_Team
 | `assignment_changed` (new) | Ridho assigned you slides 6–10 in #351164. Open the deck in PowerPoint and type #351164 in Slideshot. |
 | `assignment_changed` (changed) | Your slides in #351164 changed: you now have 6–8. Slides 9–10 moved to Kevin. |
 | `assignment_changed` (removed) | You no longer have slides in #351164. |
+| `assignment_changed` (new, assigned to yourself) | You assigned yourself slides 6–10 in #351164. Open the deck in PowerPoint and type #351164 in Slideshot. |
 | `changes_requested` | Ridho requested changes on slides 2 and 4 in #351164 (3 comments). Open the deck, fix them and upload the latest version. |
 | `approved` | Ridho approved slides 1, 3 and 5 in #351164. |
 

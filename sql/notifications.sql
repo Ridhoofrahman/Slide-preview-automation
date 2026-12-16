@@ -55,7 +55,7 @@ revoke all on sequence public.notification_queue_id_seq from anon, authenticated
 create or replace function public.notify_window(p_event text) returns interval
   language sql immutable set search_path = public
   as $$ select case p_event when 'slide_sent' then interval '3 minutes' when 'slide_revised' then interval '3 minutes'
-                            when 'assignment_changed' then interval '1 minute' else interval '5 minutes' end $$;
+                            when 'assignment_changed' then interval '0' else interval '5 minutes' end $$;
 
 -- Adds one row; joins the open group of the same key (same send_after) or starts a new one.
 create or replace function public.notify_enqueue(p_event text, p_recipient uuid, p_actor uuid, p_order_key text,
@@ -65,7 +65,8 @@ as $$
 declare gk text; sa timestamptz; nm text;
 begin
   if p_recipient is null or coalesce(p_order_key, '') = '' then return; end if;
-  if p_actor is not null and p_actor = p_recipient then return; end if;          -- never about your own action
+  -- Never about your own action, except a DM who assigns slides to themselves (Uda, 16 Dec 2026).
+  if p_actor is not null and p_actor = p_recipient and p_event <> 'assignment_changed' then return; end if;
   gk := concat_ws('|', p_recipient::text, p_order_key, p_event, p_group_extra);
   perform pg_advisory_xact_lock(hashtext(gk));                                    -- one send_after per group
   select q.send_after into sa from public.notification_queue q

@@ -92,6 +92,8 @@ export function buildMessage(rows: QueueRow[], ctx: Context): Message | null {
       // Order deleted (its whole distribution is gone): say nothing. The assign dialog always keeps at least one row.
       if (!after.length) return ctx.assignments.length ? { text: `You no longer have slides in ${order}.` } : null;
       if (!before.length) {
+        if (last.actor_id && last.actor_id === first.recipient_id)                   // a DM who assigned themselves
+          return { text: `You assigned yourself ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${order} in Slideshot.` };
         const by = who(ctx, last.actor_id, last.actor_name, false);
         return { text: `${by} assigned you ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${order} in Slideshot.` };
       }

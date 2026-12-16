@@ -16,6 +16,7 @@
 ## Orders and distribution
 - Order identity = order number. Revisions keep the same ID as their First Draft (Inner Platform).
 - Distribution is per stage; only the latest stage counts.
+- Slide positions follow the file as it changes: numbering and full deck vs working file are re-read; sent slides keep their positions (Uda, 16 Dec 2026, v3.12).
 - Sent positions follow the designer: another designer's send never moves my slide, even with the same slide id (Uda, 9 Dec 2026, v3.01).
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8, Feedback (FB) 0.25 / 0.5 / 1 / 4 per slide (3 Dec 2026).
 - The stage follows the Inner Platform: the follow-up of a Sample Draft is the First Draft (3 Dec 2026).
@@ -93,7 +94,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - Auto-signup limited to @24slides.com, plus allowlists.
 
 ## Notifications
-- Slack direct messages, batched 3 / 5 / 1 min. No images, comment text or customer names.
+- Slack direct messages, batched 3 / 5 min; assignment changes go out at the next cron run (window 0, within a minute; Uda, 16 Dec 2026, was 1 min). No images, comment text or customer names.
+- Never about your own action, except assignment changes: a DM who assigns slides to themselves gets "You assigned yourself slides … in #N. Open the deck in PowerPoint and type #N in Slideshot." (Uda, 16 Dec 2026; live in `notify_enqueue` since that day).
 
 ## Content check
 - Feature named Content check (as in the Inner Platform), 8 Dec 2026.

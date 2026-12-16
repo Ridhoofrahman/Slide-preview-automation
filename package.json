@@ -9,7 +9,8 @@
     "shot": "node dev/shot.mjs",
     "docs": "python3 docs/gen/gen.py",
     "docs:shots": "node dev/feature-shots.mjs",
-    "test": "node dev/test/stages.test.mjs"
+    "test": "node dev/test/stages.test.mjs",
+    "notify-bundle": "sh dev/bundle-notify.sh"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
