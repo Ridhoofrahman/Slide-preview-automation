@@ -25,9 +25,10 @@
 6. The DM copies the link for the PM.
 
 ## Status (16 Dec 2026)
-- Panel **v3.11** (dashboard 1.3):
+- Panel **v3.12** (dashboard 1.3):
   - review page: fonts and speaker notes in a button + popover on the slide preview (every layout), instead of under the slide (dashboard 1.3, mock-tested; 16 Dec 2026);
   - review page in a narrow window (1200 px or less, DMs reviewing beside the customer's deck): the panel moves under the slide as one card, the slide fills the width (always whole), the comment box is pinned to the window bottom; All slides approved copy "n slides have been approved and are ready for you to compile" (dashboard 1.2, mock-tested; 16 Dec 2026);
+  - slide positions follow the file as it changes: "Number slides from" is read again (slide count change, panel back in view, after a send; at most every 30 s), full deck vs working file is computed from the file, and a short line says when unsent slides' numbers changed (v3.12, Uda's test #111111, mock-tested; 16 Dec 2026);
   - lighter on the database after the 16 Dec 2026 overload (all testers blocked ~1.5 h; compute upgraded from NANO to Micro the same day): live updates filtered to the order (add-in) or team (dashboard), timers only as a fallback (2 min), exact order matching with indexes, the dashboard reloads only the changed order 3 s after a change (v3.11, mock-tested; needs `sql/load-reduction.sql` on live before the push; 16 Dec 2026);
   - the full deck never counts as a working file (a wrongly saved flag is cleared), and a file numbered from N keeps PowerPoint's numbers on the designer's slots, also over the designer's send from another file; the preview never reads "Slide null" (v3.10, pilot #355266, mock-tested; 16 Dec 2026);
   - every dropdown in the add-in and the dashboard opens the same Builder DS menu as the designer picker instead of the system list; long lists (teams) get a search field (`menu-select.js`; v3.08, mock-tested; 15 Dec 2026);

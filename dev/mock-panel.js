@@ -25,6 +25,12 @@ const db={design_managers:new URLSearchParams(location.search).get('dm')?[{user_
  if(pl==='B'){ids.splice(0,31);if(qs.get('newids'))ids.splice(0,11,...[...Array(11)].map((_,i)=>'wip'+(i+32)+'#'+(i+101)));window.__exportB64=window.__exportB64||'UEsDBBQAAAAAAPNukF1b+FJ2swAAALMAAAAUAAAAcHB0L3ByZXNlbnRhdGlvbi54bWw8P3htbCB2ZXJzaW9uPSIxLjAiPz48cDpwcmVzZW50YXRpb24geG1sbnM6cD0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3ByZXNlbnRhdGlvbm1sLzIwMDYvbWFpbiIgZmlyc3RTbGlkZU51bT0iMzIiPjxwOnNsZFN6IGN4PSIxMjE5MjAwMCIgY3k9IjY4NTgwMDAiLz48L3A6cHJlc2VudGF0aW9uPlBLAQIUAxQAAAAAAPNukF1b+FJ2swAAALMAAAAUAAAAAAAAAAAAAACAAQAAAABwcHQvcHJlc2VudGF0aW9uLnhtbFBLBQYAAAAAAQABAEIAAADlAAAAAAA=';settings['slideqa.fileKey']='fk-wip';}
  if(qs.get('wf'))settings['slideqa.workfile']='45236';
  if(qs.get('sent'))db.slide_shots.push({id:'p32',order_key:'45236',file_key:'fk-1234:u-bela',slide_id:'deck32#32',project:'Order #45236',slide_number:32,designer:'Bela',designer_id:'u-bela',team:'Cascade',status:'ready',version:1,image_path:'p',created_at:iso(30),total_slides:42});}}
+// ?pilot=U (v3.12, Uda's test on #111111): a 69-slide file, Bela assigned 33-34, Kevin the rest. In the page:
+// __setFirst(34) changes "Number slides from"; __keepOnly([33,34]) deletes every other slide (1-based places in the file)
+{if(qs.get('pilot')==='U'){ids.splice(0,ids.length,...[...Array(69)].map((_,i)=>'deck'+(i+1)+'#'+(i+1)));
+ db.slide_assignments=[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[33,34]},{order_key:'45236',order_name:'Order #45236',assignee_id:'u-kevin',assignee_name:'Kevin',assignee_team:'Cascade',slides:[...Array(69)].map((_,i)=>i+1).filter(n=>n!==33&&n!==34)}];}
+ window.__deckIds=ids;window.__keepOnly=(places)=>{const keep=places.map(p=>ids[p-1]);ids.splice(0,ids.length,...keep);};
+ window.__setFirst=async(n)=>{if(!window.JSZip)await needJSZip();const z=new JSZip();z.file('ppt/presentation.xml','<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'+(n>1?' firstSlideNum="'+n+'"':'')+'><p:sldSz cx="12192000" cy="6858000"/></p:presentation>');window.__exportB64=await z.generateAsync({type:'base64'});};}
 // ?alt=free: Bela has slides 1-8, so 9 and 10 are unassigned · ?alt=sent: slide 10 was sent as an alternative of slide 1
 // ?alt=mid: slide 2 of the file is marked as an alternative of slide 1 (inserted mid-deck), the rest must keep their numbers
 // ?first=7: the file numbers its slides from 7 (Design > Slide Size); Bela is assigned 7-16

@@ -740,6 +740,8 @@
   /* New slide in a revision (Figma 1751:29736): under the preview, Banner Information */
   .new-ask { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #BDA6EE; border-radius: 8px; background: #F0EBFC; color: #6035C4; font-size: 14px; line-height: 20px; }
   .new-ask[hidden] { display: none; }
+  .new-ask.num-info { align-items: flex-start; margin-top: 8px; }   /* v3.12: "Slide numbers updated…" (panel info style) */
+  .new-ask.num-info .alt-x { margin-top: 2px; }
   .new-ask button { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; cursor: pointer; }
   .new-ask button:hover { text-decoration: underline; }
   .new-ask button:focus-visible { outline: 2px solid #3D66F5; outline-offset: 2px; border-radius: 4px; }
@@ -946,6 +948,7 @@
               <div id="sentOverlay" class="sent-overlay" hidden role="status"><span class="ok-icon"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="sentOverlayText"></span></div>
             </div>
             <div class="new-ask" id="newAsk" role="status" hidden><span id="newAskText"></span><button type="button" id="newAskBtn">Confirm</button></div>
+            <div class="new-ask num-info" id="numInfo" role="status" hidden><span id="numInfoText"></span><button type="button" class="alt-x" id="numInfoX" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.8 1.8)" d="M8.28531 0.580065L4.70247 4.19179L8.28531 7.80352C8.43823 7.93485 8.43823 8.15375 8.28531 8.28508C8.15423 8.43831 7.93576 8.43831 7.80468 8.28508L4.2 4.69524L0.595319 8.28508C0.464239 8.43831 0.245774 8.43831 0.114694 8.28508C-0.0382315 8.15375 -0.0382315 7.93485 0.114694 7.80352L3.69753 4.19179L0.114694 0.580065C-0.0382315 0.44873 -0.0382315 0.229837 0.114694 0.0985016C0.245774 -0.0328339 0.464239 -0.0328339 0.595319 0.0985016L4.2 3.68834L7.80468 0.0985016C7.93576 -0.0328339 8.15423 -0.0328339 8.28531 0.0985016C8.43823 0.229837 8.43823 0.44873 8.28531 0.580065Z" fill="currentColor"/></svg></button></div>
           </div>
           <div class="pos-pop" id="altPop" hidden role="dialog" aria-labelledby="apTitle">
             <p class="pp-title" id="apTitle">Alternative slide</p>
@@ -1005,7 +1008,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.11";
+const APP_VERSION = "3.12";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1062,8 +1065,12 @@ async function readDeck() {
     const slides = ctx.presentation.slides; slides.load("items/id");
     const sel = ctx.presentation.getSelectedSlides(); sel.load("items/id");
     await ctx.sync();
+    const before = unsentNums(), count = S.slides ? S.slides.length : null;
     S.slides = slides.items.map((s, i) => ({ id: s.id, local: i + 1, n: i + 1 }));
     applyWorkingMap();
+    // v3.12 (Uda's test #111111): the file changes while the panel is open. A new slide count re-reads "Number slides from"
+    // and tells the designer when unsent slides moved
+    if (count != null && count !== S.slides.length) { numsChanged(before, "count"); readFirstNum(); }
     S.currentId = sel.items.length ? sel.items[0].id : null;
   });
 }
@@ -1102,18 +1109,36 @@ async function firstNumFrom(b64) {
   if (p.cx) S.fileSz = { cx: p.cx, cy: p.cy };   // the open file's slide size, for the compile check
   return p.first;
 }
-// Once per file open, in the background: export one slide and read its number. Never blocks; gives up after 15 s.
+// In the background: export one slide and read its number. Never blocks; gives up after 15 s. v3.12 (Uda's test #111111):
+// read again when the slide count changes, when the panel comes back into view and after each send (that send's export
+// is reused), at most once per 30 s; a request inside the 30 s runs when they are over.
+const FIRSTNUM_GAP = 30000;
 async function readFirstNum() {
-  if (S.firstNumRead) return; S.firstNumRead = true;
+  if (S.firstNumBusy) { S.firstNumAgain = true; return; }
+  const wait = S.firstNumAt ? S.firstNumAt + FIRSTNUM_GAP - Date.now() : 0;
+  if (wait > 0) { if (!S.firstNumTimer) S.firstNumTimer = setTimeout(() => { S.firstNumTimer = null; readFirstNum(); }, wait); return; }
+  S.firstNumAt = Date.now(); S.firstNumBusy = true;
   try {
-    const id = (S.slides && S.slides[0] && S.slides[0].id) || S.currentId; if (!id) return;
-    const b64 = await Promise.race([slideExport(id), new Promise((r) => setTimeout(() => r(null), 15000))]);
-    setFirstNum(await firstNumFrom(b64));
+    const id = (S.slides && S.slides[0] && S.slides[0].id) || S.currentId;
+    if (id) { const b64 = await Promise.race([slideExport(id), new Promise((r) => setTimeout(() => r(null), 15000))]); setFirstNum(await firstNumFrom(b64)); }
   } catch (e) {}
+  finally { S.firstNumBusy = false; if (S.firstNumAgain) { S.firstNumAgain = false; readFirstNum(); } }
 }
 function setFirstNum(v) {
   if (!v || v === (S.firstNum || 1)) return false;
-  S.firstNum = v; applyWorkingMap(); render(); return true;
+  const before = unsentNums(), known = S.firstNumKnown;
+  S.firstNum = v; applyWorkingMap();
+  if (known) numsChanged(before, "first");   // not on the first read after opening the file: nothing was shown before
+  render(); return true;
+}
+// Positions of my unsent slides (id -> number), to tell when the file's changes moved them
+function unsentNums() { const o = {}; (S.slides || []).forEach((x) => { if (!x.sentAt && !x.alt) o[x.id] = x.n || 0; }); return o; }
+function numsChanged(before, why) {
+  if (!before || !S.slides) return;
+  const moved = S.slides.some((x) => !x.sentAt && !x.alt && x.id in before && (x.n || 0) !== before[x.id]);
+  if (!moved) return;
+  S.numInfo = why === "first" ? "Slide numbers updated: this file now starts at slide " + (S.firstNum || 1) + "."
+    : "Slide numbers updated: this file now has " + S.slides.length + " slide" + (S.slides.length === 1 ? "" : "s") + ".";
 }
 // Fonts, sizes and speaker notes for the DM. Never blocks sending if it fails.
 async function readDetails(id, keep) {
@@ -1406,6 +1431,7 @@ function render() {
   // "Which slide is for slide 12?" (v2.98): this slide is after the deck's last slide and the count didn't match
   const askFor = cur && cur.askNew && !alt ? (S.newSlots || []).find((t) => !S.slides.some((x) => x.n === t)) : null;
   $("newAsk").hidden = !askFor;
+  $("numInfo").hidden = !S.numInfo; $("numInfoText").textContent = S.numInfo || "";
   if (askFor) { $("newAskText").textContent = "Is this slide " + askFor + "?"; $("newAskBtn").onclick = () => setPosition(cur.id, askFor); }
   // Alternative: purple tag; the × only before it's sent (after that, later versions stay alternatives of the same slide)
   $("altTag").hidden = !alt;
@@ -1700,18 +1726,19 @@ function applyWorkingMap() {
   const all = S.slides; S.slides = all.filter((x) => !x.alt);
   try { mapPositions(); } finally { S.slides = all; S.slides.forEach((x) => { if (x.alt) { x.n = null; x.sentAt = null; } }); }
 }
-// v3.10 (pilot #355266): a file with at least as many slides as my highest assigned position is the full deck, never a
-// working file, whatever the saved flag says (the flag is cleared). Only working files map their slides onto my slots.
+// v3.10 (pilot #355266) / v3.12 (Uda's test #111111, decided 16 Dec 2026): full deck vs working file is computed from the
+// file as it is now, never stored (slideqa.workfile is ignored). Full deck = the file's last number (after "Number slides
+// from") reaches my highest assigned slide to work on (new slides of a revision come after the deck, so they don't count;
+// with only new slides, the stage's deck size): every slide keeps its own number. Fewer = a working file: my unsent slides
+// fill my slots in order (from the file's first number when that is one of my slots, step 2c).
 function isFullDeck() {
-  const slots = S.mySlides || [];
-  return !!(S.assignLoaded && slots.length && (S.slides || []).length >= Math.max(...slots));
+  const mine = S.mySlides || []; if (!S.assignLoaded || !mine.length) return true;
+  const news = new Set(S.newSlots || []), work = mine.filter((n) => !news.has(n));
+  const need = work.length ? Math.max(...work) : S.base || Math.max(...mine);
+  const count = (S.slides || []).filter((x) => !x.alt).length;
+  return (S.firstNum || 1) - 1 + count >= need;
 }
-function workingFile() {
-  if (docStore.get("slideqa.workfile") !== orderKey()) return false;
-  if (!isFullDeck()) return true;
-  docStore.set("slideqa.workfile", "");   // saved wrongly (e.g. at the order step): this is the full deck
-  return false;
-}
+function workingFile() { return !isFullDeck(); }
 // My own send at a position from another file of mine (not in this file): a slide that PowerPoint numbers there replaces it
 function ownSendElsewhere(id, pos) {
   if ((S.slides || []).some((x) => x.id === id)) return false;
@@ -1722,6 +1749,9 @@ function mapPositions() {
   const working = workingFile();
   const slots = (S.mySlides || []).slice();
   let saved = {}; try { saved = JSON.parse(docStore.get("slideqa.map") || "{}"); } catch (e) {}
+  // v3.12: a saved move onto a position that is no longer one of my slots is dropped
+  if (S.assignLoaded && slots.length) { const keep = {}; Object.keys(saved).forEach((id) => { if (slots.includes(saved[id])) keep[id] = saved[id]; });
+    if (Object.keys(keep).length !== Object.keys(saved).length) { saved = keep; docStore.set("slideqa.map", JSON.stringify(keep)); } }
   const sentAt = sentPositions();
   const mine = new Set(S.slides.map((x) => x.id));
   const pick = (x) => { const m = saved[x.id]; return m && (!working || slots.includes(m)) ? m : null; };
@@ -2348,6 +2378,7 @@ async function markReady() {
     const keep = {};
     const details = await readDetails(cur.id, keep);
     // The number can change while the panel is open: if it did, the position changes too, so show it and let the designer send again
+    S.firstNumAt = Date.now();   // v3.12: this export is the numbering read for the next 30 s
     if (setFirstNum(await firstNumFrom(keep.b64))) {
       const now = currentSlide();
       if (!now || now.id !== cur.id || (now.alt || now.n) !== pos) { say($("msg"), "Slide numbering in this file changed. Check the slide number and send again", "warn"); return; }
@@ -2449,7 +2480,7 @@ async function enterApp(user, team) {
   // v3.02: read the deck, my sends and the distribution before the first render, so a slide never shows its place in the
   // file first and then jumps to its order position (the loading screen stays until then)
   try { await readDeck(); S.thumbKey = null; } catch (e) { say($("msg"), "Couldn't read the presentation: " + e.message, "err"); }
-  readFirstNum();   // background; re-maps and re-renders if the file doesn't start at slide 1
+  readFirstNum().then(() => { S.firstNumKnown = true; });   // background; re-maps and re-renders if the file doesn't start at slide 1
   try { await loadReviews(); } catch (e) { say($("msg"), "Couldn't load review status: " + e.message, "err"); }
   saveProfile(user);
   showDashboardLink(user);
@@ -2463,7 +2494,8 @@ async function enterApp(user, team) {
   setInterval(() => { if (!document.hidden) refreshReviewsSoon(S.rtJoined ? REFRESH_LIVE : REFRESH_OFFLINE - 1000); }, REFRESH_OFFLINE);
   // Keep the live preview fresh while a new version is being prepared
   setInterval(() => { const c = currentSlide(); if (!document.hidden && c && viewFor(c).mode === "update" && !S.busy) renderThumb(); }, 5000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshReviewsSoon(); if (CB.stale) cbarSoon(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshReviewsSoon(); if (CB.stale) cbarSoon(); readFirstNum(); } });
+  window.addEventListener("focus", () => readFirstNum());   // v3.12: back from Design > Slide Size
 }
 
 // Ask for the order number once per deck; it must match an order the DM has distributed
@@ -4273,6 +4305,7 @@ Office.onReady(async (info) => {
   window.addEventListener("resize", () => { if (CMP.open) cmpSize(); });
   $("altBtn").onclick = (e) => { e.stopPropagation(); if ($("altPop").hidden) openAltPop(); else if (S.closeAltPop) S.closeAltPop(); };
   $("altX").onclick = () => { const cur = currentSlide(); if (cur) setAlt(cur.id, null); };
+  $("numInfoX").onclick = () => { S.numInfo = ""; render(); };
   $("mapSwap").onclick = (e) => { e.stopPropagation(); if ($("mapPop").hidden) openMapPop(); else if (S.closeMapPop) S.closeMapPop(); };
   $("editNoteBtn").onclick = () => { S.noteOpen = !($("noteField").hidden === false); render(); if (!$("noteField").hidden) $("note").focus(); };
   $("note").addEventListener("input", () => { if (S.currentId) S.notes[S.currentId] = $("note").value; });
