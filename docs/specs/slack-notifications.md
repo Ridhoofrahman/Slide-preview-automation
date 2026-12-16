@@ -11,7 +11,7 @@ Agreed with Uda on 19 Nov 2026. Save as `docs/specs/slack-notifications.md`, the
 - Deleting an order notifies nobody (agreed 19 Nov 2026). "moved to …" names the other designer by name only ("Kevin").
 - Out-of-hours: rely on Slack's own Do Not Disturb. No shift logic in v1.
 - **Privacy:** no slide images, no comment text, no customer or file names in Slack. Use the order number only (`#351164`), slide numbers, counts and a link.
-- Nobody is notified about their own action (actor = recipient → skip), **except `assignment_changed`** (Uda, 16 Dec 2026): a DM who assigns slides to themselves gets the message, reading "You assigned yourself slides 6–10 in #351164. Open the deck in PowerPoint and type #351164 in Slideshot." The "changed" and "no longer have slides" texts are the same as for anyone else.
+- Nobody is notified about their own action (actor = recipient → skip), **except `assignment_changed`** (Uda, 16 Dec 2026): a DM who assigns slides to themselves gets the message, reading "You assigned yourself slides 6–10 in #351164. Open the deck in PowerPoint and type #351164 in Slideshot." The "changed" and "no longer have slides" texts are the same as for anyone else. Deployed and tested on live 16 Dec 2026 (Uda): arrived within a minute.
 
 ## v1 events
 | Key | Source | Condition | Recipient | Window |

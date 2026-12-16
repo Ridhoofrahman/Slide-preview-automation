@@ -101,8 +101,8 @@ console.log('Dashboard (DM, team Cascade)');
   // Review page: details are fetched for the open version only
   ok(await p.evaluate(() => S.shots.every((s) => s.details === undefined)), 'board rows without details');
   await p.evaluate((key) => openProject(S.projects[key]), proj.key); await p.waitForTimeout(2000);
-  const det = await p.evaluate(() => document.getElementById('rvDetails').innerText);
-  ok(/Fonts|weren.t captured/.test(det), 'review page still shows the details', det.slice(0, 80));
+  const det = await p.evaluate(() => document.getElementById('detailsPop').textContent);
+  ok(/Font used|Fonts|weren.t captured/.test(det), 'review page still shows the details', det.slice(0, 80));
   ok((await qlog(p)).includes('slide_shots[id]'), 'details read for the open version');
   ok(!p.errors.length, 'no page errors', p.errors);
   await p.close();
