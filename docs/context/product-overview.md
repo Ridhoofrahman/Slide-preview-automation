@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (16 Dec 2026)
-- Panel **v3.12** (dashboard 1.3):
+- Panel **v3.12** (dashboard 1.4):
+  - deadline fields (Assign order, Temporary DM) use the Builder DS date + time picker (dashboard 1.4, mock-tested; 17 Dec 2026);
   - review page: fonts and speaker notes in a button + popover on the slide preview (every layout), instead of under the slide (dashboard 1.3, mock-tested; 16 Dec 2026);
   - review page in a narrow window (1200 px or less, DMs reviewing beside the customer's deck): the panel moves under the slide as one card, the slide fills the width (always whole), the comment box is pinned to the window bottom; All slides approved copy "n slides have been approved and are ready for you to compile" (dashboard 1.2, mock-tested; 16 Dec 2026);
   - slide positions follow the file as it changes: "Number slides from" is read again (slide count change, panel back in view, after a send; at most every 30 s), full deck vs working file is computed from the file, and a short line says when unsent slides' numbers changed (v3.12, Uda's test #111111, mock-tested; 16 Dec 2026);

@@ -1545,6 +1545,33 @@
   .rv-sdpop th { position: sticky; top: 0; height: 28px; box-sizing: border-box; padding: 4px 8px; background: #F7F9FC; text-align: left; font-weight: 500; color: #6A7389; }   /* background/accent/soft/neutral, text/caption */
   .rv-sdpop td { height: 31px; box-sizing: border-box; padding: 4px 8px; color: #454C63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #DDE4EE; }
   .rv-sdpop tbody tr:first-child td { border-top: 0; }
+  /* Builder DS Datepicker "Time picker" (1061:483): padding 12, gap 8, radius 8, 38px days, Time column 97 wide. The day variants hold old raw
+     colours in the library (no tokens); mapped to today's tokens: body / subtle text, today = accent soft brand + brand text, hover = elevation/sunken,
+     selected = background/brand/default with white text. Menu items = .base_menu_item (hover #F7F9FC + brand Medium, selected brand Medium). */
+  .dp-pop { position: fixed; z-index: 2147483000; display: flex; align-items: stretch; gap: 8px; box-sizing: border-box; padding: 11px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); font-family: "Geist", "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 20px; color: #454C63; }
+  .dp-cal { flex: none; width: 266px; display: flex; flex-direction: column; }
+  .dp-line { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+  .dp-nav { width: 40px; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: #5C6480; cursor: pointer; }
+  .dp-nav .ic { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; }   /* .Button/Icon: 16px icon, padding 4 */
+  .dp-nav svg { width: 16px; height: 16px; }
+  .dp-nav:hover .ic { background: #EEF2F8; }
+  .dp-title { padding: 8px 4px; font-weight: 500; color: #1B212C; white-space: pre; }
+  .dp-row { display: flex; }
+  .dp-wd, .dp-day { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 999px; }
+  .dp-day { padding: 0; border: 0; background: #FFFFFF; font: inherit; color: #454C63; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dp-day.ntm { color: #6A7389; }
+  .dp-day:hover { background: #EEF2F8; }
+  .dp-day.today { background: #EEF4FF; color: #2557D4; }
+  .dp-day.today:hover { background: #D9E6FF; }
+  .dp-day.sel, .dp-day.sel:hover { background: #2557D4; color: #FFFFFF; }
+  .dp-div { flex: none; width: 1px; margin-right: -1px; background: #EEF2F8; }   /* divider/soft; Figma draws it as a 0-wide line, and its border sits inside the 12px padding: 403px wide */
+  .dp-time { flex: none; width: 97px; display: flex; flex-direction: column; min-height: 0; }
+  .dp-thead { flex: none; height: 40px; display: flex; align-items: center; padding: 0 8px; font-weight: 500; color: #1B212C; }
+  .dp-tlist { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #C2CCDB transparent; }
+  .dp-opt { display: block; width: 100%; box-sizing: border-box; padding: 9px 8px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: #454C63; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dp-opt:hover { background: #F7F9FC; color: #2557D4; font-weight: 500; }
+  .dp-opt.sel { color: #2557D4; font-weight: 500; }
+  .dp-day:focus-visible, .dp-opt:focus-visible, .dp-nav:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
 </style>
 </head>
 <body>
@@ -1805,7 +1832,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.3";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover
+const DASH_VERSION = "1.4";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key");
 const loadSince = () => new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
@@ -2904,13 +2931,119 @@ function designerSelect(value, label) {
 // Deadline field: shows "Today, 14:00"; a click opens the browser's date + time picker
 const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()); };
 function dueLabel(d) { const k = dayDiff(d); return (k === 0 ? "Today" : k === 1 ? "Tomorrow" : k === -1 ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })) + ", " + hhmm(d); }
+// Deadline field + Builder DS Datepicker "Time picker" (Figma Builder DS 1055:585 / 1061:483; Uda, 17 Dec 2026): a click (or
+// Enter / Space / ↓ on the field) opens the calendar (weeks from Monday) with a Time column (00:00–23:30, every 30 min).
+// The hidden datetime-local input keeps the value ("YYYY-MM-DDTHH:MM"), so the dialogs read it as before.
+const DP_CHEV_L = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path transform="translate(3.6 0)" d="M-1.29557 6.8151L3.95443 1.5651C4.28255 1.20963 4.85677 1.20963 5.1849 1.5651C5.54036 1.89323 5.54036 2.46745 5.1849 2.79557L0.563802 7.41666L5.1849 12.0651C5.54036 12.3932 5.54036 12.9674 5.1849 13.2956C4.85677 13.651 4.28255 13.651 3.95443 13.2956L-1.29557 8.04557C-1.65104 7.71745 -1.65104 7.14323 -1.29557 6.8151Z" fill="currentColor"/></svg>';
+const DP_CHEV_R = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M12.1016 7.14844C12.457 7.47656 12.457 8.05078 12.1016 8.37891L6.85156 13.6289C6.52344 13.9844 5.94922 13.9844 5.62109 13.6289C5.26562 13.3008 5.26562 12.7266 5.62109 12.3984L10.2422 7.75L5.62109 3.12891C5.26562 2.80078 5.26562 2.22656 5.62109 1.89844C5.94922 1.54297 6.52344 1.54297 6.85156 1.89844L12.1016 7.14844Z" fill="currentColor"/></svg>';   // chevron-left / -right solid (Builder DS 1055:118; the left one's path starts off-canvas in the export, shifted 3.6px)
+const DP = { pop: null, field: null };
+function dpClose(focus) {
+  if (!DP.pop) return;
+  const f = DP.field; DP.pop.remove(); DP.pop = null; DP.field = null;
+  document.removeEventListener("pointerdown", dpOutside, true); window.removeEventListener("resize", dpPlace); document.removeEventListener("scroll", dpPlace, true);
+  if (f) { f.setAttribute("aria-expanded", "false"); if (focus) f.querySelector(".as-duein").focus(); }
+}
+function dpOutside(e) { if (DP.pop && !DP.pop.contains(e.target) && !DP.field.contains(e.target)) dpClose(false); }
+// Under the field, left-aligned; above it when there's no room below; kept inside the window
+function dpPlace() {
+  if (!DP.pop) return;
+  const r = DP.field.getBoundingClientRect(), p = DP.pop, w = p.offsetWidth, h = p.offsetHeight;
+  const below = window.innerHeight - r.bottom - 8 >= h || r.top - 8 < h;
+  p.style.top = Math.round(below ? Math.min(r.bottom + 4, window.innerHeight - h - 8) : r.top - 4 - h) + "px";
+  p.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - w - 8))) + "px";
+}
+function dpOpen(f) {
+  if (DP.field === f) { dpClose(true); return; }
+  dpClose(false); MenuSelect.close();
+  const inp = f.querySelector(".as-duein"), z = (n) => String(n).padStart(2, "0");
+  const cur = inp.value ? new Date(inp.value) : null;
+  const st = { y: (cur || new Date()).getFullYear(), m: (cur || new Date()).getMonth(), date: cur ? new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()) : null, time: cur ? z(cur.getHours()) + ":" + z(cur.getMinutes()) : null };
+  const pop = el("div", "dp-pop"); pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Choose date and time");
+  const cal = el("div", "dp-cal"), head = el("div", "dp-line"), prev = el("button", "dp-nav"), next = el("button", "dp-nav"), title = el("span", "dp-title");
+  prev.type = next.type = "button"; prev.innerHTML = '<span class="ic">' + DP_CHEV_L + "</span>"; next.innerHTML = '<span class="ic">' + DP_CHEV_R + "</span>"; prev.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
+  title.setAttribute("aria-live", "polite"); head.append(prev, title, next);
+  const grid = el("div", "dp-grid"); grid.setAttribute("role", "grid");
+  cal.append(head, grid);
+  const tcol = el("div", "dp-time"), thead = el("div", "dp-thead", "Time"), list = el("div", "dp-tlist"); list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Time");
+  tcol.append(thead, list);
+  pop.append(cal, el("div", "dp-div"), tcol);
+  const commit = () => {
+    if (!st.date || !st.time) return;
+    inp.value = st.date.getFullYear() + "-" + z(st.date.getMonth() + 1) + "-" + z(st.date.getDate()) + "T" + st.time;
+    inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const paintDays = () => {
+    title.textContent = new Date(st.y, st.m, 1).toLocaleDateString("en-GB", { month: "long" }) + " " + st.y;
+    grid.innerHTML = "";
+    const wk = el("div", "dp-row"); ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].forEach((d) => { const c = el("span", "dp-wd", d); c.setAttribute("role", "columnheader"); wk.append(c); }); grid.append(wk);
+    const first = new Date(st.y, st.m, 1), start = new Date(st.y, st.m, 1 - ((first.getDay() + 6) % 7));
+    const last = new Date(st.y, st.m + 1, 0), weeks = Math.ceil(((first.getDay() + 6) % 7 + last.getDate()) / 7);
+    for (let w = 0; w < weeks; w++) {
+      const row = el("div", "dp-row"); row.setAttribute("role", "row");
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + i);
+        const b = el("button", "dp-day", String(d.getDate())); b.type = "button"; b.setAttribute("role", "gridcell");
+        b.setAttribute("aria-label", d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+        if (d.getMonth() !== st.m) b.classList.add("ntm");
+        if (+d === +today) { b.classList.add("today"); b.setAttribute("aria-current", "date"); }
+        const sel = st.date && +d === +st.date; if (sel) b.classList.add("sel"); b.setAttribute("aria-selected", String(!!sel));
+        b.tabIndex = sel || (!st.date && +d === +today) ? 0 : -1;
+        b.onclick = () => { st.date = d; if (d.getMonth() !== st.m) { st.y = d.getFullYear(); st.m = d.getMonth(); } paintDays(); commit(); grid.querySelector(".dp-day.sel").focus(); if (!st.time) { const t = list.querySelector(".dp-opt"); if (t) t.focus({ preventScroll: true }); } };
+        row.append(b);
+      }
+      grid.append(row);
+    }
+    if (!grid.querySelector('.dp-day[tabindex="0"]')) grid.querySelector(".dp-day:not(.ntm)").tabIndex = 0;
+    dpPlace();
+  };
+  const step = (n) => { const d = new Date(st.y, st.m + n, 1); st.y = d.getFullYear(); st.m = d.getMonth(); paintDays(); };
+  prev.onclick = () => step(-1); next.onclick = () => step(1);
+  // Arrow keys move between days (into the next / previous month), Page Up / Down change the month
+  grid.addEventListener("keydown", (e) => {
+    const b = e.target.closest(".dp-day"); if (!b) return;
+    const days = [...grid.querySelectorAll(".dp-day")], i = days.indexOf(b), mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); step(e.key === "PageUp" ? -1 : 1); grid.querySelector('.dp-day[tabindex="0"]').focus(); return; }
+    if (!mv) return; e.preventDefault();
+    const t = days[i + mv];
+    if (t) { days.forEach((x) => { x.tabIndex = -1; }); t.tabIndex = 0; t.focus(); return; }
+    const label = b.getAttribute("aria-label"); step(mv > 0 ? 1 : -1);
+    const ds = [...grid.querySelectorAll(".dp-day")], j = ds.findIndex((x) => x.getAttribute("aria-label") === label), k = j >= 0 ? j + mv : (mv > 0 ? 7 + i % 7 : ds.length - 7 + i % 7);
+    const to = ds[Math.max(0, Math.min(ds.length - 1, k))]; ds.forEach((x) => { x.tabIndex = -1; }); to.tabIndex = 0; to.focus();
+  });
+  const times = []; for (let h = 0; h < 24; h++) for (const m of ["00", "30"]) times.push(z(h) + ":" + m);
+  if (st.time && !times.includes(st.time)) { times.push(st.time); times.sort(); }   // an older deadline at e.g. 17:15 stays visible and selected
+  times.forEach((t) => {
+    const o = el("button", "dp-opt", t); o.type = "button"; o.setAttribute("role", "option");
+    const sel = t === st.time; o.classList.toggle("sel", sel); o.setAttribute("aria-selected", String(sel));
+    o.onclick = () => { st.time = t; list.querySelectorAll(".dp-opt").forEach((x) => { const on = x === o; x.classList.toggle("sel", on); x.setAttribute("aria-selected", String(on)); });
+      if (!st.date) { st.date = new Date(today); st.y = today.getFullYear(); st.m = today.getMonth(); paintDays(); }   // a time first = today
+      commit(); dpClose(true); };
+    list.append(o);
+  });
+  list.addEventListener("keydown", (e) => {
+    const o = e.target.closest(".dp-opt"); if (!o || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+    e.preventDefault(); const t = e.key === "ArrowDown" ? o.nextElementSibling : o.previousElementSibling; if (t) t.focus();
+  });
+  pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); dpClose(true); } });
+  (f.closest("dialog[open]") || document.body).append(pop);
+  DP.pop = pop; DP.field = f; f.setAttribute("aria-expanded", "true");
+  paintDays();
+  // Time list: the selected time in view, else 09:00 at the top
+  const at = list.querySelector(".dp-opt.sel") || [...list.children].find((x) => x.textContent === "09:00");
+  if (at) list.scrollTop = at.offsetTop - list.offsetTop - (at.classList.contains("sel") ? (list.clientHeight - at.offsetHeight) / 2 : 0);
+  const focusTo = grid.querySelector('.dp-day[tabindex="0"]'); if (focusTo) focusTo.focus({ preventScroll: true });
+  document.addEventListener("pointerdown", dpOutside, true); window.addEventListener("resize", dpPlace); document.addEventListener("scroll", dpPlace, true);
+}
 function dueField(iso, ph, labelId) {
-  const f = el("div", "as-due"); f.innerHTML = ICONS.calclock;
+  const f = el("div", "as-due"); f.innerHTML = ICONS.calclock; f.setAttribute("aria-expanded", "false");
   const txt = el("span", "as-duetxt"); const inp = document.createElement("input");
-  inp.type = "datetime-local"; inp.className = "as-duein"; inp.setAttribute("aria-labelledby", labelId || "asDueLbl"); inp.value = toLocalInput(iso);
+  inp.type = "datetime-local"; inp.className = "as-duein"; inp.setAttribute("aria-labelledby", labelId || "asDueLbl"); inp.setAttribute("aria-haspopup", "dialog"); inp.value = toLocalInput(iso);
   const show = () => { const v = inp.value; txt.textContent = v ? dueLabel(new Date(v)) : ph || "Select a date"; txt.classList.toggle("ph", !v); f.title = v ? new Date(v).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Set a deadline"; };
   inp.addEventListener("change", show); inp.addEventListener("input", show);
-  f.onclick = () => { try { inp.showPicker(); } catch (e) { inp.focus(); } };
+  f.onclick = (e) => { if (DP.pop && DP.pop.contains(e.target)) return; dpOpen(f); };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); dpOpen(f); } });
+  inp.addEventListener("click", (e) => e.preventDefault());
   f.append(txt, inp); show();
   return f;
 }
@@ -4341,7 +4474,7 @@ function rtSync() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("zoomPop").hidden) { zoomShow(false); $("zoomToggle").focus(); } });
   // Esc with the designer menu open closes only the menu; closing the dialog closes the menu too
   // Esc with a menu open closes only the menu (menu-select.js); any dialog that closes takes its menu along
-  document.querySelectorAll("dialog").forEach((d) => { d.addEventListener("cancel", (e) => { if (MenuSelect.isOpen()) { e.preventDefault(); MenuSelect.close(true); } }); d.addEventListener("close", () => MenuSelect.close()); });
+  document.querySelectorAll("dialog").forEach((d) => { d.addEventListener("cancel", (e) => { if (MenuSelect.isOpen()) { e.preventDefault(); MenuSelect.close(true); } else if (DP.pop) { e.preventDefault(); dpClose(true); } }); d.addEventListener("close", () => { MenuSelect.close(); dpClose(false); }); });
   $("asAdd").onclick = () => { const r = assignRow(); $("asRows").append(r); syncStageMode(); updateRemoveButtons(); r.querySelector("select").focus(); r.scrollIntoView({ block: "nearest" }); };
   $("asCancel").onclick = () => $("assignDialog").close();
   $("tdOpen").onclick = openTempDM;

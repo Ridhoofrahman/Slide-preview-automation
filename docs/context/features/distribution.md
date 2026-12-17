@@ -8,7 +8,7 @@ Side nav with **Distribution** and **Assigned orders**.
 |---|---|
 | Order number | Same ID as in the Inner Platform; revisions reuse it |
 | Link to Inner Platform | Optional, one per order (table `order_links`, `sql/order-links.sql`); https on 24slides.com or a subdomain, else "Use a link from the Inner Platform (https://…24slides.com/…)." and no save. Adjusting shows it; change or clear it there |
-| Deadline | Date and time |
+| Deadline | Date and time, picked in the Builder DS Datepicker "Time picker" (calendar from Monday + Time column 00:00–23:30 every 30 min; dashboard 1.4, 17 Dec 2026) |
 | Stage | Sample Draft / First Draft / Revision 1–10 |
 | Designer + slides per treatment | **FU** Fix-up (1 pt), **RD** Redesign (4 pt), **RW** Redraw (8 pt), **FB** Feedback (0.25 / 0.5 / 1 / 4 pt), e.g. `1-10` |
 | Note | For the designer; "+ Designer" adds a row |

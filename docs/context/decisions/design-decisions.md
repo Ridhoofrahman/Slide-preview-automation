@@ -173,6 +173,7 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 
 ## Visual
 - Slide details (fonts, speaker notes) moved from the review panel into a button + popover on the slide preview, every layout; button 24 × 24 (smaller than Figma's 32), 60% at rest, 100% on hover, focus or while open (Uda, 16 Dec 2026). A small tab on the slide's left edge was tried the same day and rejected: back to the button. No "Text under 10pt" warning or red font sizes in the popover.
+- Deadline fields use the Builder DS Datepicker "Time picker" (calendar + 30-minute Time list) instead of the browser's picker (Uda, 17 Dec 2026). Its day colours are mapped to current tokens because the library variants still hold old raw colours.
 - Review page stacks the panel under the slide below 1200 px, with the composer pinned to the window bottom, for side-by-side reviewing (16 Dec 2026).
 - Every floating popover and menu uses **Shadow/m** (1 Dec 2026). Tooltips and the toast keep their own shadow.
 - Purple info banners (rounded boxes on `background/accent/soft/information`) always have the 1px purple border `outline/soft/information` #BDA6EE, also where Figma draws none (Uda, 9 Dec 2026, panel v3.03). Not for the full-width review band (`.rv-sbanner.info`) or tags.
