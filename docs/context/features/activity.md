@@ -50,6 +50,17 @@ Illustration (sleeping calendar, `assets/activity-empty.svg`, exported from Figm
 - The Activity icon in the side nav component still uses raw `Greyscale/500` (built: Builder DS colours).
 - The component description of 701:7378 still mentions an underline on hover.
 
+## Order activity (built, dashboard 1.6, 17 Dec 2026, Figma 1850:11832)
+- **Button** on the review page header: Toggle button with `list-timeline` (16, exported from Figma), between Zoom and the slide-list toggle. Active (open) = `#F7F9FC`, `#3B74F5` border and icon, like the other toggles.
+- **Popover** under it: same panel as Activity (white, `#DDE4EE`, radius 12, padding 16, gap 12, Shadow/m), 400 wide, at most 463 high (scrolls inside), right edge aligned with the button, 7px below it.
+- **Title** "Order #351265 activities" (16/24 SemiBold `#454C63`). Figma writes "Order 351265"; the app writes "Order #N" everywhere, so the title follows the app.
+- **Only this order's events** (matched by order digits), every day at once (no date row), newest first, 20 at a time with Show more. Same event cards as Activity.
+- **Time:** within 24 h "2 min ago" / "3 h ago" (Figma); older "15 Dec, 13:32" (not in Figma: the list spans days).
+- **Click** a card: the popover closes and that slide opens. **Closes** on the button, a click outside, Esc (Esc closes only the popover, not the review page) and leaving the review page.
+- **Live:** re-rendered with the review page on realtime reloads.
+- **Empty:** same illustration with "No activity on this order yet" (not in Figma).
+- Code: `#rvActBtn`, `#rvActPop`, `RVACT`, `rvActSet`, `renderOrderActivity`, `rvActTime`; `actEvents(order)` and `actCard(e, inOrder)` are shared with Activity. Mock: `/review?act=1&order=351265&slide=1&rvact=1`.
+
 ## Later
 - More event types (distribution assigned or changed, final file on Drive, temporary DM set).
 - A date picker (the calendar icon isn't clickable yet).

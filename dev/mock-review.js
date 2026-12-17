@@ -146,6 +146,8 @@ if(new URLSearchParams(location.search).get('details')){const g=(n)=>db.slide_sh
  g(2).forEach(x=>{x.details={fonts:F3.slice(0,2),smallest:28,notes:{present:false,text:''},size:{w:13.33,h:7.5}};});
  g(3).forEach(x=>{x.details=null;});
  if(new URLSearchParams(location.search).get('details')==='many')g(1).forEach(x=>{x.details.fonts=Array.from({length:14},(_,i)=>({font:['Arial','Calibri','Georgia'][i%3],size:10+i*2,roles:['body'],count:1,sample:'Sample text line '+(i+1)}));});}
+// &rvact=1: opens the order activity popover on the review page (use with &order=N&slide=M)
+if(new URLSearchParams(location.search).get('rvact'))window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('rvActBtn');if(b)b.click();},1500));
 if(new URLSearchParams(location.search).get('actopen'))window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('actBtn');if(b)b.click();},900));
 window.supabase={createClient(){return{auth:{getSession:async()=>({data:{session:OUT?null:{user}}}),signInWithOAuth:async()=>({data:{},error:null}),signOut:async()=>{},updateUser:async()=>({data:{user},error:null}),signInWithPassword:async()=>({data:{user},error:null})},from:q,
  rpc:async(name)=>({data:name==='is_member'?VIEWER!=='out':name==='is_temp_dm'?VIEWER==='temp':null,error:null}),

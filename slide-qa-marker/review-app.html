@@ -1262,6 +1262,10 @@
   .ac-panel { position: absolute; left: calc(100% + 15px); top: 0; height: 100%; width: 400px; max-width: calc(100vw - 132px); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 12px; box-shadow: var(--sh-m); z-index: 9; overflow: hidden; }
   .ac-panel[hidden] { display: none; }
+  /* Order activity (dashboard 1.6, 17 Dec 2026, Figma 1850:11832): the same panel as a popover under the review header's
+     list-timeline toggle, right edges aligned, 7px below it; only the open order's events, every day, newest first. */
+  .rv-actwrap { position: relative; }
+  .rv-actpop { left: auto; right: 0; top: calc(100% + 7px); height: auto; max-height: min(463px, calc(100vh - 72px)); max-width: calc(100vw - 32px); z-index: 30; }
   .ac-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; }
   .ac-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #454C63; }   /* text-base/Semi-bold, text/body */
   .ac-date { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; white-space: nowrap; }   /* text-s/Medium (Figma 1440:66662) */
@@ -1525,6 +1529,19 @@
   .rv-preview { position: relative; flex: none; }
   .rv-pvscroll { display: flex; flex-direction: column; }
   .review.zoomed .rv-work { overflow-x: hidden; }
+  /* Side strip (dashboard 1.5, 17 Dec 2026, Figma 1848:12355): wider than 1200px the slide strip is a column on the left,
+     like PowerPoint, and scrolls on its own; at 1200px or less (.stacked) it stays on top. applyView adds .side
+     (not stacked, strip shown). Figma: strip 170 wide (elevation/sunken, outline/soft/neutral line on its right),
+     slides 12px apart from 9px down; 16px around the slide. */
+  .review.side .rv-work { display: grid; grid-template-columns: 170px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; row-gap: 0; padding: 0 16px 16px 0; }
+  .review.side .rv-stripwrap { grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: 0; z-index: 5; width: 170px; height: var(--work-h, 100%); margin: 0 0 -16px; padding: 0; box-sizing: border-box; background: #EEF2F8; border-bottom: 0; border-right: 1px solid #DDE4EE; }
+  .review.side .rv-strip { display: flex; flex-direction: column; height: 100%; }
+  .review.side .rv-scroll { display: none; }   /* no arrows: the column scrolls with the wheel / trackpad */
+  .review.side .rv-rail { flex: 1; min-height: 0; flex-direction: column; align-items: flex-start; gap: 12px; padding: 9px 6px 9px 2px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 9px 0; }   /* the selected slide keeps its 9px from the edge when scrolled into view */
+  .review.side .rv-work > .rv-sbanner { grid-column: 2; grid-row: 1; margin: 0 -16px 0 -16px; top: 0; }   /* stage banner over the slide column, under the header */
+  .review.side .rv-scrollarea { grid-column: 2; grid-row: 2; padding-top: 16px; }
+  .rv-ftip.right { transform: translateY(-50%); }
+  .rv-ftip.right::before { left: -7px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 0; border-right: 7px solid #1B212C; }
   .review.zoomed .rv-pvscroll { overflow-x: auto; overflow-y: hidden; padding: 22px 0 0 22px; margin: -22px 0 0 -22px; }   /* a zoomed slide scrolls sideways here, so the button stays put; the 22px keep pins at the top / left edge visible */
   .review .rv-sdbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; width: 24px; height: 24px; border-radius: 6px; opacity: .6; transition: opacity .15s ease; }   /* 24px (Uda, 16 Dec 2026; Figma 32) and 60% at rest: covers less of the slide */
   .rv-sdbtn:hover, .rv-sdbtn:focus-visible, .rv-sdbtn[aria-expanded="true"] { opacity: 1; }
@@ -1663,6 +1680,10 @@
             <button id="zoomLevel" class="rv-tool rv-zoomlevel" type="button" title="Fit the slide to the window">100%</button>
             <button id="zoomIn" class="rv-tool" type="button" aria-label="Zoom in" title="Zoom in">+</button>
           </div></div>
+        </div>
+        <div class="rv-actwrap">
+          <button id="rvActBtn" class="rv-toggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="rvActPop" aria-label="Order activity" title="Order activity"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path transform="translate(1.6 1.6)" d="M4.88 0H10.24C10.72 0 11.0933 0.373333 11.0933 0.853333V2.56C11.0933 3.04 10.72 3.41333 10.24 3.41333H4.88C4.64 3.41333 4.42667 3.33333 4.26667 3.17333L3.12 2C2.96 1.84 2.96 1.57333 3.12 1.41333L4.26667 0.24C4.42667 0.08 4.64 0 4.88 0ZM4.88 0.853333L4.02667 1.70667L4.88 2.56H10.24V0.853333H4.88ZM0.64 2.34667C0.293333 2.34667 0 2.05333 0 1.70667C0 1.36 0.293333 1.06667 0.64 1.06667C0.986667 1.06667 1.28 1.36 1.28 1.70667C1.28 2.05333 0.986667 2.34667 0.64 2.34667ZM0.64 7.04C0.293333 7.04 0 6.74667 0 6.4C0 6.05333 0.293333 5.76 0.64 5.76C0.986667 5.76 1.28 6.05333 1.28 6.4C1.28 6.74667 0.986667 7.04 0.64 7.04ZM0 11.0933C0 10.7467 0.293333 10.4533 0.64 10.4533C0.986667 10.4533 1.28 10.7467 1.28 11.0933C1.28 11.44 0.986667 11.7333 0.64 11.7333C0.293333 11.7333 0 11.44 0 11.0933ZM4.88 9.38667H10.24C10.72 9.38667 11.0933 9.76 11.0933 10.24V11.9467C11.0933 12.4267 10.72 12.8 10.24 12.8H4.88C4.64 12.8 4.42667 12.72 4.26667 12.56L3.12 11.3867C2.96 11.2267 2.96 10.96 3.12 10.8L4.26667 9.62667C4.42667 9.46667 4.64 9.38667 4.88 9.38667ZM4.88 10.24L4.02667 11.0933L4.88 11.9467H10.24V10.24H4.88ZM4.26667 4.93333C4.42667 4.77333 4.64 4.69333 4.88 4.69333H11.9467C12.4267 4.69333 12.8 5.06667 12.8 5.54667V7.25333C12.8 7.73333 12.4267 8.10667 11.9467 8.10667H4.88C4.64 8.10667 4.42667 8.02667 4.26667 7.86667L3.12 6.69333C2.96 6.53333 2.96 6.26667 3.12 6.10667L4.26667 4.93333ZM11.9467 5.54667H4.88L4.02667 6.4L4.88 7.25333H11.9467V5.54667Z" fill="currentColor"/></svg></button>
+          <section id="rvActPop" class="ac-panel rv-actpop" aria-labelledby="rvActTitle" hidden><div class="ac-head"><h2 id="rvActTitle"></h2></div><div class="ac-list" id="rvActList"></div></section>
         </div>
         <button id="stripToggle" class="rv-toggle" type="button" aria-pressed="true" aria-label="Slide list" title="Hide the slide list"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 6.69326H2.00001V11.4136C2.00015 12.1351 2.58548 12.7198 3.30704 12.7198H12.693C13.4145 12.7198 13.9999 12.1351 14 11.4136V6.69326ZM14 4.58701C14 3.86536 13.4146 3.27998 12.693 3.27998H3.30704C2.58539 3.27998 2.00001 3.86536 2.00001 4.58701V5.89326H14V4.58701ZM14.8 11.4136C14.7999 12.5769 13.8564 13.5198 12.693 13.5198H3.30704C2.14365 13.5198 1.20015 12.5769 1.20001 11.4136V4.58701C1.20001 3.42353 2.14356 2.47998 3.30704 2.47998H12.693C13.8565 2.47998 14.8 3.42353 14.8 4.58701V11.4136Z" fill="currentColor"/></svg></button>
       </div>
@@ -1832,7 +1853,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.4";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker
+const DASH_VERSION = "1.6";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key");
 const loadSince = () => new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
@@ -2811,11 +2832,12 @@ function actWire() {
   $("actPrev").onclick = () => move(-1);
   $("actNext").onclick = () => move(1);
 }
-// Every event of the orders on my board, newest first
-function actEvents() {
+// Every event of the orders on my board, newest first; with an order key only that order's (order activity on the review page)
+function actEvents(only) {
   const me = displayName(S.user); const who = (n) => (n && n === me ? "You" : n || "Someone");
   const order = (x) => { const id = orderId(x.project); return /^\d+$/.test(id) ? "Order #" + id : (x.project || "").trim(); };
-  const onBoard = (x) => !!S.projects[(x.project || "").trim().toLowerCase()];
+  const okey = (x) => orderId(x.project) || (x.project || "").trim().toLowerCase();
+  const onBoard = only ? (x) => okey(x) === only : (x) => !!S.projects[(x.project || "").trim().toLowerCase()];
   const shots = S.shots.filter(onBoard), byId = {}; shots.forEach((x) => { byId[x.id] = x; });
   const ev = [];
   shots.forEach((x) => {
@@ -2844,7 +2866,7 @@ function actVoice(cm) {
   }
   return w;
 }
-function actCard(e) {
+function actCard(e, inOrder) {
   const li = el("li", "ac-ev k-" + e.kind), ic = el("span", "ic"); ic.innerHTML = ACT_ICON[e.kind]; li.append(ic);
   const tx = el("div", "tx" + (e.note || e.quote || e.kind === "voice" ? " rich" : "")), line = el("p", "line");
   e.parts.forEach(([str, strong]) => { if (str) line.append(strong ? el("b", "", str) : document.createTextNode(str)); });
@@ -2854,11 +2876,12 @@ function actCard(e) {
   if (e.quote) tx.append(el("p", "quote", "“" + e.quote + "”"));
   const meta = el("div", "meta" + (e.kind === "comment" || e.kind === "voice" ? " pt" : ""));
   if (e.pin) { meta.append(el("span", "pn", String(e.pin)), el("span", "dot")); }
-  meta.append(el("span", "", ACT.day === 0 ? ago(e.t) : hhmm(new Date(e.t))));
+  meta.append(el("span", "", inOrder ? rvActTime(e.t) : ACT.day === 0 ? ago(e.t) : hhmm(new Date(e.t))));
   tx.append(meta); li.append(tx);
   if (!S.viewer && e.shot) {   // designers have no review page: their events don't open anything
     li.classList.add("go"); li.tabIndex = 0; li.setAttribute("role", "link");
-    li.onclick = () => { actSet(false); S.project = (e.shot.project || "").trim().toLowerCase(); openReview(slideKeyOf(e.shot)); };
+    li.onclick = inOrder ? () => { rvActSet(false); openReview(slideKeyOf(e.shot)); }
+      : () => { actSet(false); S.project = (e.shot.project || "").trim().toLowerCase(); openReview(slideKeyOf(e.shot)); };
     li.onkeydown = (k) => { if (k.key === "Enter" && k.target === li) li.click(); };
   }
   return li;
@@ -2887,6 +2910,48 @@ function renderActivity() {
   }
   box.scrollTop = top;
   // A classic scrollbar (mouse, Windows) takes width: move it into the panel's right padding so the cards keep their Figma width
+  box.style.marginRight = ""; const gutter = box.offsetWidth - box.clientWidth; if (gutter > 0) box.style.marginRight = -Math.min(gutter, 12) + "px";
+}
+
+// ---- Order activity (dashboard 1.6, Figma 1850:11832): the Activity cards of the open order only, in a popover under the
+// review header's toggle. Every day at once (no date row), newest first, ACT_STEP at a time with Show more. Closes on the
+// toggle, a click outside, Esc, leaving the review page; a card opens its slide (and closes the popover).
+const RVACT = { open: false, shown: ACT_STEP };
+// Within 24 h "2 min ago" / "3 h ago" (as in Figma); older "14 Dec, 14:05" (not in Figma: the list spans days)
+function rvActTime(t) {
+  if (Date.now() - new Date(t) < 864e5) return ago(t);
+  const d = new Date(t); return d.getDate() + " " + MON3[d.getMonth()] + ", " + hhmm(d);
+}
+function rvActOutside(e) {
+  if (!RVACT.open) return;
+  const path = e.composedPath ? e.composedPath() : [];
+  if (path.includes($("rvActPop")) || path.includes($("rvActBtn"))) return;
+  rvActSet(false);
+}
+function rvActSet(open) {
+  RVACT.open = open;
+  if (open) RVACT.shown = ACT_STEP;
+  $("rvActPop").hidden = !open;
+  $("rvActBtn").setAttribute("aria-pressed", String(open)); $("rvActBtn").setAttribute("aria-expanded", String(open));
+  document.removeEventListener("click", rvActOutside);
+  if (open) { renderOrderActivity(); $("rvActList").scrollTop = 0; setTimeout(() => document.addEventListener("click", rvActOutside), 0); }
+}
+function renderOrderActivity() {
+  if (!RVACT.open) return;
+  const p = S.projects[S.project], key = orderId((p && (p.name || p.key)) || S.project) || S.project;
+  $("rvActTitle").textContent = (shownName(p) || (p && p.name) || "Order") + " activities";
+  const ev = actEvents(key), box = $("rvActList"), top = box.scrollTop; box.innerHTML = "";
+  if (!ev.length) {   // not in Figma: same empty state as the Activity panel
+    const em = el("div", "ac-empty"), im = new Image(); im.alt = ""; im.src = "assets/activity-empty.svg"; im.width = 140; im.height = 97;
+    em.append(im, el("p", "", "No activity on this order yet")); box.append(em); return;
+  }
+  const list = el("ol"); ev.slice(0, RVACT.shown).forEach((e) => list.append(actCard(e, true))); box.append(list);
+  if (ev.length > RVACT.shown) {
+    const more = el("button", "ac-more", "Show more"); more.type = "button";
+    more.onclick = () => { RVACT.shown += ACT_STEP; renderOrderActivity(); };
+    box.append(more);
+  }
+  box.scrollTop = top;
   box.style.marginRight = ""; const gutter = box.offsetWidth - box.clientWidth; if (gutter > 0) box.style.marginRight = -Math.min(gutter, 12) + "px";
 }
 
@@ -3374,7 +3439,7 @@ function openReview(slideKey, shotId) {
   renderReview();
   $("backBtn").focus({ focusVisible: false });
 }
-function closeReview() { showDetails(false); $("reviewView").hidden = true; $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true; S.slideKey = null; renderBoard(); }
+function closeReview() { if (RVACT.open) rvActSet(false); showDetails(false); $("reviewView").hidden = true; $("reviewView").classList.remove("empty"); $("rvEmpty").hidden = true; S.slideKey = null; renderBoard(); }
 function currentShot() {
   const vers = S.versions[S.slideKey]; if (!vers) return null;
   return vers.find((v) => v.id === S.shotId) || vers[0];
@@ -3390,6 +3455,8 @@ function applyView() {
   stackReview();
   const rv = $("reviewView"), work = $("rvWork"), fig = $("figure");
   rv.classList.toggle("no-strip", !VIEW.strip);
+  const side = !rv.classList.contains("stacked") && VIEW.strip;   // strip on the left, wider than 1200px (Figma 1848:12355)
+  rv.classList.toggle("side", side);
   $("stripToggle").setAttribute("aria-pressed", String(VIEW.strip));
   $("stripToggle").title = VIEW.strip ? "Hide the slide list" : "Show the slide list";
   const fit = VIEW.zoom === "fit";
@@ -3402,7 +3469,9 @@ function applyView() {
     const sw = $("rvStripWrap"), strip = VIEW.strip ? sw.offsetHeight : 24;
     let banners = 0; { const sb = $("rvStageBanner"); if (!sb.hidden) banners += sb.offsetHeight; }   // stage banner: no gap above it
     // Stacked: the slide fits a full-width 16:9 area (whole slide, never cropped); the panel follows under it
-    const h = rv.classList.contains("stacked") ? Math.floor($("rvScroll").clientWidth * 9 / 16) : work.clientHeight - strip - 20 - banners - 24;
+    const h = rv.classList.contains("stacked") ? Math.floor($("rvScroll").clientWidth * 9 / 16)
+      : side ? work.clientHeight - 16 - banners - 16   // side strip: 16px above and under the slide
+      : work.clientHeight - strip - 20 - banners - 24;
     rv.style.setProperty("--fit-h", Math.max(200, h) + "px");
   } else {
     const col = $("rvScroll").clientWidth;
@@ -3515,7 +3584,11 @@ function renderStageTag(p) {
 // One floating tooltip for the review page (the strip scrolls, so a tooltip inside it would be clipped)
 function floatTip(target, text, dx) {
   const tip = () => { let t = $("rvFtip"); if (!t) { t = el("div", "rv-ftip"); t.id = "rvFtip"; t.setAttribute("role", "tooltip"); t.hidden = true; document.body.append(t); } return t; };
-  const show = () => { const t = tip(), r = target.getBoundingClientRect(); t.textContent = text || target.dataset.text || ""; t.style.left = (r.left + r.width / 2 + (dx || 0)) + "px"; t.style.top = (r.bottom + 20) + "px"; t.hidden = false; };
+  const show = () => {
+    const t = tip(), r = target.getBoundingClientRect(), right = !!target.closest(".review.side .rv-rail");   // side strip: the tip sits to the right
+    t.textContent = text || target.dataset.text || ""; t.classList.toggle("right", right);
+    t.style.left = (right ? r.right + 12 : r.left + r.width / 2 + (dx || 0)) + "px"; t.style.top = (right ? r.top + r.height / 2 : r.bottom + 20) + "px"; t.hidden = false;
+  };
   const hide = () => { const t = $("rvFtip"); if (t) t.hidden = true; };
   target.addEventListener("mouseenter", show); target.addEventListener("mouseleave", hide);
   target.addEventListener("focus", show); target.addEventListener("blur", hide);
@@ -3595,6 +3668,7 @@ function renderEmptyOrder() {
 // "Order #351265" everywhere (Uda, 8 Dec 2026)
 function shownName(p) { const id = p && orderId(p.name || p.key); return /^\d+$/.test(id || "") ? "Order #" + id : (p && p.name) || ""; }
 async function renderReview() {
+  renderOrderActivity();   // realtime reloads re-render the review page: keep the order activity current
   if (!S.slideKey && S.project && $("reviewView").classList.contains("empty")) { renderEmptyOrder(); return; }
   const shot = currentShot(); if (!shot) { closeReview(); return; }
   S.shotId = shot.id;
@@ -4471,6 +4545,7 @@ function rtSync() {
   // Zoom: the magnifier shows or hides the zoom control
   const zoomShow = (on) => { $("zoomPop").hidden = !on; $("zoomToggle").setAttribute("aria-pressed", String(on)); $("zoomToggle").setAttribute("aria-expanded", String(on)); if (on) applyView(); };
   $("zoomToggle").onclick = () => zoomShow($("zoomPop").hidden);
+  $("rvActBtn").onclick = () => rvActSet(!RVACT.open);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("zoomPop").hidden) { zoomShow(false); $("zoomToggle").focus(); } });
   // Esc with the designer menu open closes only the menu; closing the dialog closes the menu too
   // Esc with a menu open closes only the menu (menu-select.js); any dialog that closes takes its menu along
@@ -4493,6 +4568,8 @@ function rtSync() {
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeComposer()); ro.observe($("composer")); ro.observe($("rvWork")); }
   // Shadow under the floating strip only once the slide is scrolling beneath it
   // The stage banner sticks right under the strip: keep its top at the strip's height (0 when the strip is hidden)
+  // Side strip: as tall as the work area, sticky while the slide scrolls
+  if (window.ResizeObserver) new ResizeObserver(() => $("rvWork").style.setProperty("--work-h", $("rvWork").clientHeight + "px")).observe($("rvWork"));
   if (window.ResizeObserver) new ResizeObserver(() => $("rvWork").style.setProperty("--strip-h", $("rvStripWrap").offsetHeight + "px")).observe($("rvStripWrap"));
   $("rvWork").addEventListener("scroll", () => $("rvStripWrap").classList.toggle("stuck", $("rvWork").scrollTop > 2), { passive: true });
   window.addEventListener("resize", () => { if (!$("reviewView").hidden) updateRailArrows(); });
@@ -4533,9 +4610,12 @@ function rtSync() {
   document.addEventListener("keydown", (e) => {
     if ($("reviewView").hidden || $("deleteDialog").open) return;
     const typing = /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName);
+    if (e.key === "Escape" && RVACT.open) { rvActSet(false); $("rvActBtn").focus(); return; }
     if (e.key === "Escape") { if (S.draft) { S.draft = null; renderComments(currentShot()); } else if (!typing) closeReview(); }
     if (!typing && e.key === "ArrowLeft") step(-1);
     if (!typing && e.key === "ArrowRight") step(1);
+    // Side strip: ↑ / ↓ too, unless a menu or popover has focus
+    if (!typing && (e.key === "ArrowUp" || e.key === "ArrowDown") && $("reviewView").classList.contains("side") && !document.activeElement.closest(".rv-dsel, .rv-sdpop, .rv-zoompop, .rv-actpop, [role=menu], [role=listbox], dialog")) { e.preventDefault(); step(e.key === "ArrowUp" ? -1 : 1); }
   });
 
   // Back from Slack: supabase-js (implicit flow) reads the tokens from the URL hash while it starts up
