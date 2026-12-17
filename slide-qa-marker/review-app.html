@@ -1853,51 +1853,73 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.6.1";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity
+const DASH_VERSION = "1.7";   // dashboard version (no UI); 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key");
 const loadSince = () => new Date(Date.now() - Math.max(RETENTION_DAYS, cfg.DAYS_TO_SHOW || 0) * 864e5).toISOString();
-async function readShots(build) {
-  let r = await build(S.sb.from("slide_shots").select(shotCols()));
-  if (r.error && !S.noOrderKey && /order_key/.test(r.error.message || "")) { S.noOrderKey = true; r = await build(S.sb.from("slide_shots").select(shotCols())); }
-  if (r.error) throw r.error;
-  return r.data || [];
+// Supabase returns at most 1000 rows per request (API setting Max rows), whatever .limit() asks for (17 Dec 2026: the board
+// read the newest 1000 shots of every team and showed older orders empty). Reads that can pass that page with range():
+// make() builds the query, with an order that ends on a unique column so pages neither repeat nor skip rows. Stops when a
+// page is short, or after PAGE_STOP pages with a warning ({capped: true}). An error returns {data: null, error}.
+const PAGE_ROWS = 1000, PAGE_STOP = 20;
+async function readPaged(make, what) {
+  const out = [];
+  for (let p = 0; p < PAGE_STOP; p++) {
+    const r = await make().range(p * PAGE_ROWS, p * PAGE_ROWS + PAGE_ROWS - 1);
+    if (r.error) return { data: null, error: r.error };
+    const d = r.data || []; out.push(...d);
+    if (d.length < PAGE_ROWS) return { data: out, error: null };
+  }
+  console.warn("Slideshot: " + (what || "read") + " stopped after " + PAGE_STOP + " pages (" + out.length + " rows); the rest isn't loaded");
+  return { data: out, error: null, capped: true };
 }
+// Slides, newest first, every page. filter(q) adds the filters. Returns {rows, capped}.
+async function readShots(filter) {
+  const make = () => filter(S.sb.from("slide_shots").select(shotCols())).order("created_at", { ascending: false }).order("id");
+  let r = await readPaged(make, "slides");
+  if (r.error && !S.noOrderKey && /order_key/.test(r.error.message || "")) { S.noOrderKey = true; r = await readPaged(make, "slides"); }
+  if (r.error) throw r.error;
+  return { rows: r.data, capped: !!r.capped };
+}
+// Comments of these slides: 150 slide ids per request (URL length), each chunk paged (a chunk can pass 1000 comments)
 async function readComments(ids, into) {
   for (let i = 0; i < ids.length; i += 150) {
-    const res = await S.sb.from("shot_comments").select("*").in("shot_id", ids.slice(i, i + 150)).order("created_at");
+    const chunk = ids.slice(i, i + 150);
+    const res = await readPaged(() => S.sb.from("shot_comments").select("*").in("shot_id", chunk).order("created_at").order("id"), "comments");
     if (res.error) throw res.error;
     res.data.forEach((c) => { (into[c.shot_id] = into[c.shot_id] || []).push(c); });
   }
 }
 async function loadAll() {
-  const data = await readShots((q) => q.gte("created_at", loadSince()).order("created_at", { ascending: false }).limit(3000));
+  const got = await readShots((q) => q.gte("created_at", loadSince())), data = got.rows;
   S.shots = data;
+  S.shotsComplete = !got.capped;   // the daily clean-up decides only from a complete read
   S.comments = {};
   await readComments(data.map((r) => r.id), S.comments);
   // Final files on Google Drive (phase 3): the latest upload per order; quietly empty if the table isn't there yet
-  const dl = await S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").order("uploaded_at", { ascending: false }).limit(1000);
+  const dl = await readPaged(() => S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").order("uploaded_at", { ascending: false }).order("order_key").order("stage"), "deliveries");
   S.deliveries = {}; S.allDeliveries = dl.error ? [] : dl.data || [];
   if (!dl.error) dl.data.forEach((d) => { if (!S.deliveries[d.order_key]) S.deliveries[d.order_key] = d; });
   // Explicit stages (sql/revision-stages.sql); quietly empty if the table isn't there yet
-  const os = await S.sb.from("order_stages").select("*");
+  const os = await readPaged(() => S.sb.from("order_stages").select("*").order("order_key").order("stage"), "order stages");
   S.orderStages = os && !os.error ? os.data || [] : [];
   // Slide files too big to store (panel v3.01, sql/slide-files-too-big.sql): the DM copies them by hand when compiling.
   // Quietly empty until the SQL has run (no status column)
-  const tb = await S.sb.from("slide_files").select("*").eq("status", "too_big").limit(1000);
+  const tb = await readPaged(() => S.sb.from("slide_files").select("*").eq("status", "too_big").order("id"), "too-big files");
   S.tooBig = {}; if (!tb.error) (tb.data || []).forEach((f) => { S.tooBig[f.file_key + "|" + f.slide_id] = f; });
   // Inner Platform links, one per order (sql/order-links.sql); quietly empty if the table isn't there yet
-  const ol = await S.sb.from("order_links").select("order_key,link");
+  const ol = await readPaged(() => S.sb.from("order_links").select("order_key,link").order("order_key"), "order links");
   S.orderLinks = {};
   if (!ol.error) (ol.data || []).forEach((r) => { if (r.link) S.orderLinks[r.order_key] = r.link; });
-  const ps = await S.sb.from("project_status").select("*");
+  const ps = await readPaged(() => S.sb.from("project_status").select("*").order("key"), "order status");
   S.projectStatus = {};
   if (!ps.error) ps.data.forEach((r) => { S.projectStatus[r.key] = r; });
-  const [pr, as, dms] = await Promise.all([S.sb.from("profiles").select("*"), S.sb.from("slide_assignments").select("*"), S.sb.from("design_managers").select("user_id")]);
+  const [pr, as, dms] = await Promise.all([readPaged(() => S.sb.from("profiles").select("*").order("user_id"), "profiles"),
+    readPaged(() => S.sb.from("slide_assignments").select("*").order("id"), "distribution"), readPaged(() => S.sb.from("design_managers").select("user_id").order("user_id"), "DMs")]);
   S.dmIds = new Set(dms && !dms.error ? dms.data.map((d) => d.user_id) : []);
   S.profiles = pr && !pr.error ? pr.data : [];
   // Temporary DMs who are active now or scheduled (sql/temp-dms.sql); quietly empty if the table isn't there yet
-  const td = await S.sb.from("temp_dms").select("*").is("revoked_at", null).gt("ends_at", new Date().toISOString()).order("starts_at");
+  const td = await readPaged(() => S.sb.from("temp_dms").select("*").is("revoked_at", null).gt("ends_at", new Date().toISOString()).order("starts_at").order("id"), "temporary DMs");
   S.tempDms = td && !td.error ? td.data || [] : [];
   S.assignRaw = as && !as.error ? as.data || [] : [];
   buildIndex();
@@ -1908,13 +1930,14 @@ async function loadAll() {
 async function loadOrders(ids) {
   if (S.noOrderKey) throw new Error("no order_key");
   const keys = [...new Set(ids.flatMap((id) => [id, "order #" + id]))], ofThese = (k) => ids.includes(orderId(k));
-  const data = await readShots((q) => q.in("order_key", ids).gte("created_at", loadSince()).order("created_at", { ascending: false }).limit(3000));
+  const got = await readShots((q) => q.in("order_key", ids).gte("created_at", loadSince())), data = got.rows;
+  if (got.capped) S.shotsComplete = false;
   const comments = {}; await readComments(data.map((r) => r.id), comments);
   const [as, dl, os, tb] = await Promise.all([
-    S.sb.from("slide_assignments").select("*").in("order_key", keys),
-    S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").in("order_key", ids).order("uploaded_at", { ascending: false }),
-    S.sb.from("order_stages").select("*").in("order_key", ids),
-    S.sb.from("slide_files").select("*").in("order_key", ids).eq("status", "too_big")]);
+    readPaged(() => S.sb.from("slide_assignments").select("*").in("order_key", keys).order("id"), "distribution"),
+    readPaged(() => S.sb.from("deliveries").select("order_key,stage,file_name,link,uploaded_at,uploaded_by_name").in("order_key", ids).order("uploaded_at", { ascending: false }).order("order_key").order("stage"), "deliveries"),
+    readPaged(() => S.sb.from("order_stages").select("*").in("order_key", ids).order("order_key").order("stage"), "order stages"),
+    readPaged(() => S.sb.from("slide_files").select("*").in("order_key", ids).eq("status", "too_big").order("id"), "too-big files")]);
   if (as.error) throw as.error;
   (S.shots || []).forEach((x) => { if (ofThese(x.project)) delete S.comments[x.id]; });
   S.shots = (S.shots || []).filter((x) => !ofThese(x.project)).concat(data).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
@@ -2014,18 +2037,23 @@ async function downloadCompileStarter(p) {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 15000);
   } catch (e) { window.alert("Couldn't make the compile file: " + (e.message || e)); }
 }
-// Remove projects with no activity for RETENTION_DAYS (runs at most once a day per browser)
+// Remove orders with no activity for RETENTION_DAYS (runs at most once a day per browser). Decides only from complete data
+// (17 Dec 2026): every slide sent in the last RETENTION_DAYS (S.shots, every page) and every older slide (paged). An order is
+// active when any of its slides (by order digits, any spelling) was sent within RETENTION_DAYS.
 async function cleanupOldProjects() {
+  if (!S.shotsComplete) return false;
   try {
     const today = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem("qa.cleanup") === today) return;
     localStorage.setItem("qa.cleanup", today);
   } catch (e) {}
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 864e5).toISOString();
-  const { data, error } = await S.sb.from("slide_shots").select("id,project,image_path").lt("created_at", cutoff).limit(1000);
+  const { data, error, capped } = await readPaged(() => S.sb.from("slide_shots").select("id,project,image_path").lt("created_at", cutoff).order("created_at").order("id"), "old slides");
   if (error || !data.length) return false;
-  const active = new Set(Object.keys(S.projects));
-  const stale = data.filter((r) => !active.has((r.project || "").trim().toLowerCase()));
+  if (!S.shotsComplete) return false;   // a live update meanwhile hit the page limit
+  const active = new Set((S.shots || []).filter((x) => (x.created_at || "") >= cutoff).map((x) => orderId(x.project)));
+  const stale = data.filter((r) => !active.has(orderId(r.project)));
+  if (capped) console.warn("Slideshot: clean-up removes the first " + data.length + " old slides today, the rest tomorrow");
   if (!stale.length) return false;
   await removeShots(stale.map((r) => r.id), stale.map((r) => r.image_path));
   const keys = [...new Set(stale.map((r) => (r.project || "").trim().toLowerCase()))];
@@ -4104,7 +4132,7 @@ async function dropSlideFiles(rows) {
 // Files whose slide is gone (shot_id was cleared when the slide was deleted, e.g. by an older dashboard). Once a day.
 async function sweepSlideFiles() {
   try { const today = new Date().toISOString().slice(0, 10); if (localStorage.getItem("qa.sweep") === today) return; localStorage.setItem("qa.sweep", today); } catch (e) {}   // once a day per browser (16 Dec 2026)
-  const f = await S.sb.from("slide_files").select("id,storage_path").is("shot_id", null).limit(500);
+  const f = await readPaged(() => S.sb.from("slide_files").select("id,storage_path").is("shot_id", null).order("id"), "orphan slide files");
   if (!f.error) await dropSlideFiles(f.data || []);
 }
 async function removeShots(ids, imagePaths) {
@@ -4115,7 +4143,8 @@ async function removeShots(ids, imagePaths) {
     if (!f.error) await dropSlideFiles(f.data || []);
   }
   for (let i = 0; i < ids.length; i += 150) {
-    const c = await S.sb.from("shot_comments").select("audio_path").in("shot_id", ids.slice(i, i + 150)).not("audio_path", "is", null);
+    const chunk = ids.slice(i, i + 150);
+    const c = await readPaged(() => S.sb.from("shot_comments").select("audio_path").in("shot_id", chunk).not("audio_path", "is", null).order("id"), "voice notes");
     if (!c.error) files = files.concat(c.data.map((x) => x.audio_path));
   }
   for (let i = 0; i < ids.length; i += 150) {
@@ -4168,13 +4197,13 @@ async function deleteProject() {
     // All spellings of this project name, including versions older than the board shows
     const names = [...new Set(S.shots.filter((s) => (s.project || "").trim().toLowerCase() === key).map((s) => s.project))];
     if (names.length) {
-      const { data: all, error } = await S.sb.from("slide_shots").select("id,image_path,team").in("project", names);
+      const { data: all, error } = await readPaged(() => S.sb.from("slide_shots").select("id,image_path,team").in("project", names).order("id"), "order slides");
       if (error) throw error;
       const rows = (all || []).filter((r) => canReview(r));
       await removeShots(rows.map((r) => r.id), rows.map((r) => r.image_path));
     }
     { // and every slide file of this order (by order number), my team's on a tag-team order
-      const f = await S.sb.from("slide_files").select("id,storage_path,team").eq("order_key", orderId((S.projects[key] || {}).name || key));
+      const f = await readPaged(() => S.sb.from("slide_files").select("id,storage_path,team").eq("order_key", orderId((S.projects[key] || {}).name || key)).order("id"), "order slide files");
       if (!f.error) await dropSlideFiles((f.data || []).filter((r) => canReview(r)));
     }
     await S.sb.from("project_status").delete().eq("key", key);

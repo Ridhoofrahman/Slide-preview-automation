@@ -24,8 +24,9 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (16 Dec 2026)
-- Panel **v3.12** (dashboard 1.4):
+## Status (17 Dec 2026)
+- Panel **v3.13** (dashboard 1.7):
+  - board and review page load every slide of the last 30 days, page by page: orders older than the newest 1000 slides showed "nothing sent yet" (Supabase returns at most 1000 rows per request); the daily clean-up decides only from a complete read; the add-in reads an order's slides page by page too (dashboard 1.7, v3.13, mock-tested with 2,500 slides; 17 Dec 2026);
   - deadline fields (Assign order, Temporary DM) use the Builder DS date + time picker (dashboard 1.4, mock-tested; 17 Dec 2026);
   - review page: fonts and speaker notes in a button + popover on the slide preview (every layout), instead of under the slide (dashboard 1.3, mock-tested; 16 Dec 2026);
   - review page in a narrow window (1200 px or less, DMs reviewing beside the customer's deck): the panel moves under the slide as one card, the slide fills the width (always whole), the comment box is pinned to the window bottom; All slides approved copy "n slides have been approved and are ready for you to compile" (dashboard 1.2, mock-tested; 16 Dec 2026);

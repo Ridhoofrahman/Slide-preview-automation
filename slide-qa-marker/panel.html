@@ -1008,7 +1008,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.12";
+const APP_VERSION = "3.13";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1184,8 +1184,8 @@ async function loadAssignments() {
   const all = res.data || [], data = currentStageRows(all);
   // Slides already sent under this order number, to spot a different deck using the same number
   S.assignIds = new Set(all.map((a) => a.id));   // live updates: a deleted row of this order (deletes carry only the id)
-  let sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage", id, null, 1000);
-  if (sent.error && /stage/.test(sent.error.message || "")) sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id", id, null, 1000);
+  let sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage", id);
+  if (sent.error && /stage/.test(sent.error.message || "")) sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id", id);
   S.orderShots = sent.error ? [] : sent.data;
   // Explicit stages (v2.98, Revision rounds; sql/revision-stages.sql): an order with an order_stages row for its current stage
   // keeps each stage apart: positions and versions of earlier stages don't count here. Orders without one keep the v2.86 rule.
@@ -1268,7 +1268,7 @@ async function saveProfile(user) {
 }
 async function loadReviews() {
   // Mine = sent by this account from this file (including slides sent before per-designer keys existed)
-  let { data, error } = await S.sb.from("slide_shots").select(SHOT_COLS).eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false });
+  let { data, error } = await readPaged(() => S.sb.from("slide_shots").select(SHOT_COLS).eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false }).order("id"), "my slides");
   if (error) throw error;
   // v3.02 (pilot #354971): only my sends from this file's current order. Sends made while the file had another Order ID stay
   // in that order (the DM deletes them) and never drive positions, status, versions or feedback here.
@@ -1277,13 +1277,14 @@ async function loadReviews() {
   data = S.myRows;
   const ids = data.map((r) => r.id);   // every stage: the latest of the current stage is picked again when the stage model loads
   S.comments = {};
-  if (ids.length) {
-    const res = await S.sb.from("shot_comments").select("*").in("shot_id", ids).order("created_at");
+  for (let i = 0; i < ids.length; i += 150) {   // 150 slide ids per request (URL length), each chunk paged
+    const chunk = ids.slice(i, i + 150);
+    const res = await readPaged(() => S.sb.from("shot_comments").select("*").in("shot_id", chunk).order("created_at").order("id"), "comments");
     if (res.error) throw res.error;
     res.data.forEach((c) => { (S.comments[c.shot_id] = S.comments[c.shot_id] || []).push(c); });
   }
   // Slide files saved for compile (this file, mine); skipped quietly if the table isn't there yet
-  const sf = await S.sb.from("slide_files").select("*").eq("file_key", fileKey());   // * : status / drive_link only after sql/slide-files-too-big.sql
+  const sf = await readPaged(() => S.sb.from("slide_files").select("*").eq("file_key", fileKey()).order("id"), "slide files");   // * : status / drive_link only after sql/slide-files-too-big.sql
   S.filesLoaded = !sf.error; S.savedFiles = {};
   if (!sf.error) (sf.data || []).filter((r) => !(r.order_key || r.project) || orderId(r.order_key || r.project) === ord).forEach((r) => { S.savedFiles[r.slide_id] = r; });
   // Teammates working on the same order, in their own copies of the deck (v3.11: by exact order key, every spelling of the order)
@@ -1297,14 +1298,29 @@ async function loadReviews() {
 // with the order's digits by trigger, so "Order #354513", "#354513" and "354513" are one key). Before that SQL has run the column
 // is missing: fall back once to the old search on the order name and keep only the rows of this order.
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";   // everything but details (fonts, notes)
-async function shotsOfOrder(cols, id, more, max) {
-  const run = (q) => (more ? more(q) : q).limit(max || 3000);
+// Supabase returns at most 1000 rows per request (Max rows), whatever .limit() asks for (17 Dec 2026, the dashboard lost every
+// order older than the newest 1000 shots). Reads that can pass that page with range(): make() builds the query, ordered on a
+// unique column last so pages neither repeat nor skip rows; stops at a short page, or after PAGE_STOP pages with a warning.
+const PAGE_ROWS = 1000, PAGE_STOP = 20;
+async function readPaged(make, what) {
+  const out = [];
+  for (let p = 0; p < PAGE_STOP; p++) {
+    const r = await make().range(p * PAGE_ROWS, p * PAGE_ROWS + PAGE_ROWS - 1);
+    if (r.error) return { data: null, error: r.error };
+    const d = r.data || []; out.push(...d);
+    if (d.length < PAGE_ROWS) return { data: out, error: null };
+  }
+  console.warn("Slideshot: " + (what || "read") + " stopped after " + PAGE_STOP + " pages (" + out.length + " rows)");
+  return { data: out, error: null, capped: true };
+}
+async function shotsOfOrder(cols, id, more) {
+  const run = (base) => readPaged(() => (more ? more(base()) : base()).order("created_at").order("id"), "order slides");
   if (!S.noOrderKey) {
-    const r = await run(S.sb.from("slide_shots").select(cols).eq("order_key", id));
+    const r = await run(() => S.sb.from("slide_shots").select(cols).eq("order_key", id));
     if (!r.error || !/order_key/.test(r.error.message || "")) return r;
     S.noOrderKey = true;
   }
-  const r = await run(S.sb.from("slide_shots").select(cols).ilike("project", "%" + id + "%"));
+  const r = await run(() => S.sb.from("slide_shots").select(cols).ilike("project", "%" + id + "%"));
   return r.error ? r : { data: (r.data || []).filter((x) => orderId(x.project) === id), error: null };
 }
 // Teammates' latest send per slide, in the current stage (picked again when the stage model loads)
@@ -2577,7 +2593,7 @@ function askOrder(goneId, opts) {
         let working = false;
         if (assignedHere) {
           try { const localIds = await currentSlideIds();
-            const deck = await S.sb.from("slide_shots").select("slide_id").in("project", [...new Set([order, "Order #" + id, id])]).limit(1000);
+            const deck = await readPaged(() => S.sb.from("slide_shots").select("slide_id").in("project", [...new Set([order, "Order #" + id, id])]).order("id"), "order slides");
             const inDeck = new Set((deck.data || []).map((r) => r.slide_id));
             working = inDeck.size > 0 && !localIds.some((sid) => inDeck.has(sid));
           } catch (e2) {}
@@ -2879,7 +2895,7 @@ const STATUS_TEXT = { ready: "is waiting for review", changes: "has changes requ
 async function compilePlan(order) {
   const [sh, fi, as] = await Promise.all([
     shotsOfOrder("id,file_key,slide_id,slide_number,alternative_of,version,status,created_at,designer,designer_id,project", order),
-    S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order),
+    readPaged(() => S.sb.from("slide_files").select("file_key,slide_id,version,storage_path,size_bytes").eq("order_key", order).order("id"), "slide files"),
     S.sb.from("slide_assignments").select("order_key,slides,assignee_name,stage").in("order_key", orderKeys(order))]);
   if (sh.error) throw sh.error;
   const shots = (sh.data || []).filter((r) => orderId(r.project) === order);
@@ -2974,7 +2990,7 @@ const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); r
 async function stagePlan(order) {
   const [sh, fi, as, dl, os] = await Promise.all([
     shotsOfOrder(SHOT_COLS, order),
-    S.sb.from("slide_files").select("*").eq("order_key", order),
+    readPaged(() => S.sb.from("slide_files").select("*").eq("order_key", order).order("id"), "slide files"),
     S.sb.from("slide_assignments").select("*").in("order_key", orderKeys(order)),
     S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order),
     S.sb.from("order_stages").select("*").eq("order_key", order)]);

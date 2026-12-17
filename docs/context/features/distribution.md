@@ -60,4 +60,5 @@ Uses the existing Assign form (`openAssign(key, title, preset, {mode, stage})`, 
 
 ## Assigned orders board
 - One card per order: stacked thumbnails, stage chip, tag team, deadline, progress bar.
+- **Every slide of the last 30 days loads** (dashboard 1.7, 17 Dec 2026, urgent bug): the board read only the newest 1000 slides of all teams (Supabase returns at most 1000 rows per request), so orders older than that (on live: sent before 7 Dec) showed "nothing sent yet", an empty progress bar and an empty review page. Reads now go page by page. The daily clean-up (orders removed 30 days after their last activity) decides only from a complete read; before the fix it could remove slides older than 30 days of an order that was still active but outside the newest 1000. Mock-tested with 2,500 slides (`/review?many=2500`, `dev/test/max-rows.mjs`).
 - The ⋯ menu: copy the final link, compile, assign, delete (delete for real DMs only).

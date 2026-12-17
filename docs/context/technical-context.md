@@ -8,8 +8,8 @@
 
 | File | Role |
 |---|---|
-| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.12) |
-| `review-app.html` | The dashboard; `DASH_VERSION` in the code, not shown (1.4 since 17 Dec 2026: Builder DS date + time picker) |
+| `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.13) |
+| `review-app.html` | The dashboard; `DASH_VERSION` in the code, not shown (1.7 since 17 Dec 2026: paged reads, every shot of the last 30 days) |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |
 | `positions.js` | Which sent slide holds an order position (`SlidePositions`), shared by panel and dashboard (v2.87) |
@@ -61,6 +61,7 @@ They are pasted by hand in the Supabase dashboard, with JWT verification off.
 - **Dashboard reloads one order.** Live changes are collected for 3 s (at most 10 s) and only the changed orders are read again (`loadOrders`); many orders, unknown changes or no `order_key` → full `loadAll`. The board reads `slide_shots` without `details` (fonts, notes); the review page fetches details for the version shown. Clean-up of old orders and the slide-file sweep run at most once a day per browser.
 - **Exact order matching.** Orders are matched by `order_key` (digits, `public.slideshot_order_key()` = the apps' `orderId()`), `slide_assignments` by `in (N, 'order #N')`; no `ilike '%…%'` (leading-wildcard searches scan the whole table).
 - **Indexes** (`sql/load-reduction.sql`, `CREATE INDEX CONCURRENTLY`): `slide_shots (order_key, created_at)`, `(designer_id, file_key)`, `(project)`, `(file_key, slide_id, version)`, `(created_at)`; `shot_comments (shot_id, created_at)`; `slide_files (order_key)`, `(file_key, slide_id)`, `(shot_id)`; `slide_assignments (order_key)`; `deliveries (order_key, uploaded_at)`.
+- **Supabase returns at most 1000 rows per request: reads that can pass that page with range()** (17 Dec 2026, board lost orders older than the newest 1000 shots). `readPaged(make, what)` in both apps: 1000 rows per page, ordered on a unique column last (pages neither repeat nor skip), stops at a short page or after 20 pages with a console warning (`capped`). Dashboard: slides, comments (150 slide ids per request, each chunk paged), distribution, deliveries, order stages, too-big files, links, status, profiles, DMs, temporary DMs, clean-up and delete reads. Add-in: `shotsOfOrder`, my sends, comments, slide files (compile and review). The clean-up runs only when the slide read was complete (`S.shotsComplete`). `.limit()` above 1000 does nothing. Mocks cap at 1000 rows too.
 - **Next step if realtime stays heavy:** Realtime Broadcast from database triggers (see `decisions/pending-decisions.md`).
 
 ## Auth and access
