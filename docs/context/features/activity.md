@@ -53,7 +53,7 @@ Illustration (sleeping calendar, `assets/activity-empty.svg`, exported from Figm
 ## Order activity (built, dashboard 1.6, 17 Dec 2026, Figma 1850:11832)
 - **Button** on the review page header: Toggle button with `list-timeline` (16, exported from Figma), between Zoom and the slide-list toggle. Active (open) = `#F7F9FC`, `#3B74F5` border and icon, like the other toggles.
 - **Popover** under it: same panel as Activity (white, `#DDE4EE`, radius 12, padding 16, gap 12, Shadow/m), 400 wide, at most 463 high (scrolls inside), right edge aligned with the button, 7px below it.
-- **Title** "Order #351265 activities" (16/24 SemiBold `#454C63`). Figma writes "Order 351265"; the app writes "Order #N" everywhere, so the title follows the app.
+- **Title** "Activity" (16/24 SemiBold `#454C63`; Uda, 17 Dec 2026: was "Order #351265 activities", Figma still shows "Order 351265 activities"). The cards leave out "of Order #N" ("You approved slide 1"), since the popover is about one order.
 - **Only this order's events** (matched by order digits), every day at once (no date row), newest first, 20 at a time with Show more. Same event cards as Activity.
 - **Time:** within 24 h "2 min ago" / "3 h ago" (Figma); older "15 Dec, 13:32" (not in Figma: the list spans days).
 - **Click** a card: the popover closes and that slide opens. **Closes** on the button, a click outside, Esc (Esc closes only the popover, not the review page) and leaving the review page.
