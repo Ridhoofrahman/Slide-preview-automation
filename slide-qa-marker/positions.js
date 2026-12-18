@@ -10,7 +10,7 @@
 // conflict and both stay ("sent twice") unless (c) applies.
 //
 // Rows are slide_shots rows: { id, file_key, slide_id, project, slide_number, alternative_of, version, designer,
-// designer_id, created_at }. A slide = file_key|slide_id; its latest row (newest created_at) says where it sits now.
+// designer_id, created_at, deck_no }. Positions are keyed by (order, deck, position); stages are kept apart by the callers. A slide = file_key|slide_id; its latest row (newest created_at) says where it sits now.
 (function (g) {
   const t = (r) => String((r && r.created_at) || "");
   const orderOf = (r) => String((r && r.project) || "").replace(/\D/g, "");
@@ -18,6 +18,9 @@
   const sameDesigner = (q, r) => (q.designer_id && r.designer_id ? q.designer_id === r.designer_id : (q.designer || "") === (r.designer || ""));
   const startFor = (stageStart, r) => String((typeof stageStart === "function" ? stageStart(orderOf(r)) : stageStart) || "");
   const atPosition = (r) => !!r && !r.alternative_of && !!r.slide_number;
+  // Multiple decks per order (18 Dec 2026): positions are per deck (each deck starts at 1); rows without deck_no = deck 1
+  const deckOf = (r) => Number(r && r.deck_no) || 1;
+  const posOf = (r) => orderOf(r) + "|" + deckOf(r) + "|" + r.slide_number;
 
   // Newest row per slide (file_key|slide_id)
   function latestBySlide(rows) {
@@ -29,7 +32,7 @@
   // assigneeOf(orderDigits, position) → the assignee's user id in the current stage (optional)
   function supersedes(q, r, stageStart, assigneeOf) {
     if (q === r || !atPosition(q) || !atPosition(r)) return false;
-    if (orderOf(q) !== orderOf(r) || q.slide_number !== r.slide_number || !(t(q) > t(r))) return false;
+    if (posOf(q) !== posOf(r) || !(t(q) > t(r))) return false;
     if (sameDesigner(q, r)) return true;
     const a = typeof assigneeOf === "function" ? assigneeOf(orderOf(q), q.slide_number) : null;
     if (a && q.designer_id === a && r.designer_id !== a) return true;
@@ -39,7 +42,7 @@
   // latest = one row per slide. Returns the Set of rows that no longer hold their position.
   function superseded(latest, stageStart, assigneeOf) {
     const list = latest || [], out = new Set(), by = {};
-    list.forEach((r) => { if (atPosition(r)) (by[orderOf(r) + "|" + r.slide_number] = by[orderOf(r) + "|" + r.slide_number] || []).push(r); });
+    list.forEach((r) => { if (atPosition(r)) (by[posOf(r)] = by[posOf(r)] || []).push(r); });
     Object.values(by).forEach((a) => { if (a.length > 1) a.forEach((r) => { if (a.some((q) => supersedes(q, r, stageStart, assigneeOf))) out.add(r); }); });
     return out;
   }
@@ -50,7 +53,7 @@
     Object.entries(latest).forEach(([k, r]) => {
       if (!sup.has(r)) return;
       // The same designer's slide first (their own history), else the newest one at the position
-      const live = Object.entries(latest).filter(([, q]) => !sup.has(q) && atPosition(q) && orderOf(q) === orderOf(r) && q.slide_number === r.slide_number)
+      const live = Object.entries(latest).filter(([, q]) => !sup.has(q) && atPosition(q) && posOf(q) === posOf(r))
         .sort((x, y) => (sameDesigner(y[1], r) ? 1 : 0) - (sameDesigner(x[1], r) ? 1 : 0) || t(y[1]).localeCompare(t(x[1])))[0];
       if (live) into[k] = live[0];
     });
@@ -67,5 +70,5 @@
     const ids = new Set(), rows = (groupRows || []).filter((r) => r && !ids.has(r.id) && ids.add(r.id));
     return Math.max(0, rows.length, ...rows.map((r) => r.version || 0)) + 1;
   }
-  g.SlidePositions = { latestBySlide, superseded, supersedes, groups, label, nextVersion, sameDesigner, slideKey, orderOf };
+  g.SlidePositions = { latestBySlide, superseded, supersedes, groups, label, nextVersion, sameDesigner, slideKey, orderOf, deckOf, posOf };
 })(window);

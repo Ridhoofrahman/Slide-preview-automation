@@ -39,6 +39,11 @@
 - **Temporary DM extras (not built):** self-approval label, Slack message when the window starts / summary when it ends. See `features/temporary-dm.md`.
 - **Bulk Mark ready:** skipped slides are listed; partial failures can be retried.
 
+- **Multiple decks per order** (built 18 Dec 2026, dashboard 1.8 + panel v3.14, mock-tested only):
+  - **Before the push:** run `sql/order-decks.sql` on live (after `revision-stages.sql`, `notifications.sql`, `temp-dm-notify.sql`); redeploy `drive-upload` and `notify-slack` (paste `supabase/notify-slack-dashboard.ts`).
+  - **To test in real PowerPoint (Mac and Windows):** assign an order with 3 decks; the same position in two decks; a designer in one deck (question skipped) and in two decks (question asked, choice survives closing the file); Mark ready per deck; compile and upload deck by deck (Drive folders `<order>/<stage>/<deck>/`); the wrong-deck warning; stage done only after the last deck; Add revision with a new slide in deck 2; a single-deck order unchanged.
+  - **Open for Uda:** "Deck A/B/C" (Figma) vs "Deck N" (built); two decks with the same name would share a Drive folder (proposal: require unique names); the deck question has no Content check bar (Figma shows one).
+
 ## Known issues
 - **Test #111111 (Uda):** numbering changed / slides deleted after entering the Order ID weren't picked up. Fixed in v3.12; tested in real PowerPoint by Uda, 16 Dec 2026: works.
 - **16 Dec 2026: database overload (NANO compute), all testers blocked ~1.5 h** (white page / endless loading, ~11:00–12:30 WIB; Auth and table queries timed out while Edge Functions answered). Compute upgraded to Micro; load reduced in v3.11 (filtered realtime, polling only as a fallback, exact order matching, indexes, dashboard reloads one order).

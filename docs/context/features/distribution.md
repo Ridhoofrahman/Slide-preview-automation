@@ -48,6 +48,15 @@ Uses the existing Assign form (`openAssign(key, title, preset, {mode, stage})`, 
 
 - **Internal order** is set once, when the order is first assigned (Uda, 8 Dec 2026). Every later stage keeps it: the switch shows only for an order number with no distribution yet (also when a DM types an existing order in Assign an order), and saving copies the order's setting to the new rows (`orderInternal`).
 
+## Multiple decks per order (Uda, spec 18 Dec 2026; Figma 1860:13252 / 1862:15797 dialog, 1860:19685 / 1860:19830 review, 1864:16009 card, 1864:16212 Distribution; built dashboard 1.8 + panel v3.14, mock-tested only)
+- One order (same number, same stage) can have several **decks**: `deck_no` 1..n, a name, a slide count. Positions are per deck (slide 3 of Deck 1 ≠ slide 3 of Deck 2). An order without `order_decks` rows is one default deck and **shows no deck UI anywhere**.
+- The DM splits the customer's files before assigning; no source-range mapping.
+- **Assign order:** **+ Deck** in the Order details header; the first click adds Deck 1 and Deck 2. Deck rows with a tree line: Deck N, Name (placeholder "Deck name"), Slides, ×. × only while nothing was sent in that deck. ASSIGN TO rows get a **Deck to work** menu (only with 2+ decks), rows sorted by deck; slide fields read "e.g. 1–10". **+ New slide** has a Deck field and the line "Deck 2 has 8 slides. New slides should start at 9.". Overlap / range checks are per deck. Add / adjust prefills the decks of the previous stage.
+- **Review page:** deck menu next to the order name (items as Figma 1876:4202: "Deck N" over the name, right "x/y" over "approved" (green when all approved), else Compiled / Uploaded; no slide count). Assign order's Deck to work menu uses the same item without a status; `&deck=N` deep link (Slack). Stage banner: "2 of 3 decks are uploaded. Deck 2 · Appendix is left." until every deck has a delivery, then "{stage} is uploaded successfully." + Add {next stage}.
+- **Order card:** "3 DECKS" chip. **Distribution:** rows read "Order #N · Deck k".
+- **Delete:** deleting an order (DM or the 30-day retention) also deletes its `order_decks` rows.
+- **Before `sql/order-decks.sql` runs on live:** `order_decks` is unreadable, so the dashboard hides + Deck and reads/writes no `deck_no` (everything stays single deck).
+
 ## Distribution view
 - One day per page, one card per designer. A designer with no orders that day comes last with the table header (no count) and the row "No order assigned yet" (Figma 1820:27784, 15 Dec 2026; before, free designers shared one card).
 - Assigned points per designer.

@@ -29,6 +29,8 @@
 - `temp_dms`: Temporary DM windows (`sql/temp-dms.sql`);
 - `slide_files`: one .pptx per sent slide, for compile;
 - `deliveries`: final files on Google Drive, per order and stage;
+- `order_decks` (`sql/order-decks.sql`, **must be run on live**): `order_key, deck_no (1..50), name, created_by, created_at`, unique (order_key, deck_no); members read, DMs write. No rows = one default deck.
+- `deck_no int not null default 1` on `slide_assignments`, `slide_shots`, `slide_files`, `deliveries`, `compile_errors`, `order_stages`; keys now `order_stages (order_key, stage, deck_no)`, `deliveries (order_key, stage, deck_no)`, `slide_files (file_key, slide_id)` unchanged; `order_stages.compiled_at` (set by the add-in after a compile). `positions.js` keys positions by order | deck | slide number. Both apps read `deck_no` only when `order_decks` is readable and write it only on 2+ decks;
 - `compile_errors`: every compile or Drive upload error the add-in meets (v2.95, `sql/compile-errors.sql`; each user inserts own rows, DMs read);
 - `login_handoffs`;
 - `notification_queue`: Slack messages waiting to be sent.

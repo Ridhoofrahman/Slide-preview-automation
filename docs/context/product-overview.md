@@ -24,8 +24,9 @@
 5. All approved: the DM opens the customer's latest file, compiles the stage's approved slides into it from the add-in, and saves to Google Drive.
 6. The DM copies the link for the PM.
 
-## Status (17 Dec 2026)
-- Panel **v3.13** (dashboard 1.7):
+## Status (18 Dec 2026)
+- Panel **v3.18** (dashboard 1.8.2):
+  - **multiple decks per order**: the DM adds decks in Assign order, designers pick their file's deck once, DMs compile and upload deck by deck into one Drive folder per deck; a stage is done when every deck is on Drive; single-deck orders unchanged (v3.14–3.18 / 1.8–1.8.2, mock-tested; needs `sql/order-decks.sql` and redeploys of `drive-upload` and `notify-slack`; 18 Dec 2026);
   - board and review page load every slide of the last 30 days, page by page: orders older than the newest 1000 slides showed "nothing sent yet" (Supabase returns at most 1000 rows per request); the daily clean-up decides only from a complete read; the add-in reads an order's slides page by page too (dashboard 1.7, v3.13, mock-tested with 2,500 slides; 17 Dec 2026);
   - deadline fields (Assign order, Temporary DM) use the Builder DS date + time picker (dashboard 1.4, mock-tested; 17 Dec 2026);
   - review page: fonts and speaker notes in a button + popover on the slide preview (every layout), instead of under the slide (dashboard 1.3, mock-tested; 16 Dec 2026);

@@ -15,7 +15,7 @@ const now=Date.now(),iso=(m)=>new Date(now-m*60000).toISOString();
 const db={design_managers:new URLSearchParams(location.search).get('dm')?[{user_id:'u-bela'}]:[],slide_shots:[],shot_comments:[],
  teams:[...'Ablaze Alpha Avvenger Bright Cascade Clementine Clover Cosmic Fortis Fourtastic Horme Hustle Jackdaw Magnetic Meraki Nucleonz Phoenix Radiant Sirius Titant Vincero'.split(' ').map(n=>({name:n,office:'Indonesia',active:true})),...'Alpaka Kaleido Polaris'.split(' ').map(n=>({name:n,office:'Peru',active:true}))],
  profiles:[{user_id:'u-bela',name:'Bela',team:new URLSearchParams(location.search).get('team')==='none'?null:(new URLSearchParams(location.search).get('team')||'Cascade')}],
- slide_files:[],deliveries:[],compile_errors:[],order_stages:[],slide_assignments:[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[1,2,3,4,5,6,7,8,9,10]},
+ slide_files:[],deliveries:[],compile_errors:[],order_stages:[],order_decks:[],slide_assignments:[{order_key:'45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:[1,2,3,4,5,6,7,8,9,10]},
                     {order_key:'45236',order_name:'Order #45236',assignee_id:'u-kevin',assignee_name:'Kevin',assignee_team:'Cascade',slides:[11]}]};
 // ?pilot=A|B (v3.09, pilot #355266): Bela is assigned 32-42. A = the original 42-slide deck; B = a WIP file with slides 1-31
 // deleted and "Number slides from" 32 (11 slides, 32-42). &wf=1: the file carries the working-file flag. &sent=32: slide 32 was
@@ -88,6 +88,17 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
  db.slide_assignments=[{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-bela',assignee_name:'Bela',assignee_team:'Cascade',slides:cm==='blocked'?[1,3,6]:[1,3]},{order_key:'Order #45236',order_name:'Order #45236',assignee_id:'u-rio',assignee_name:'Rio',assignee_team:'Cascade',slides:[2]}];
  db.slide_shots.forEach(r=>{if(!(cm==='blocked'&&r.slide_id==='slide-2'))db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000})});
 }}
+// ?decks=d1|d2 (v3.14, designer Bela): order #45236 has 3 decks. d1 = Bela is assigned in Deck 2 only (slides 1-5; Kevin has
+// Deck 1 slides 1-10 and Deck 2 slides 6-8, and already sent Deck 1 slide 1 from his file): the deck question is skipped.
+// d2 = Bela also has Deck 1 slide 11: the question is asked. &deck=N = the file already knows its deck.
+{const dk=qs.get('decks');if(dk==='d1'||dk==='d2'){
+ db.order_decks.push({order_key:'45236',deck_no:1,name:'Annual report'},{order_key:'45236',deck_no:2,name:'Appendix'},{order_key:'45236',deck_no:3,name:'Speaker notes'});
+ const A=(id,nm,sl,d)=>({order_key:'45236',order_name:'Order #45236',assignee_id:id,assignee_name:nm,assignee_team:'Cascade',slides:sl,deck_no:d,stage:'First Draft'});
+ db.slide_assignments=[A('u-kevin','Kevin',[1,2,3,4,5,6,7,8,9,10],1),A('u-bela','Bela',[1,2,3,4,5],2),A('u-kevin','Kevin',[6,7,8],2)].concat(dk==='d2'?[A('u-bela','Bela',[11],1)]:[]);
+ db.slide_shots.push({id:'k1',order_key:'45236',file_key:'fk-kevin:u-kevin',slide_id:'k-1',project:'Order #45236',slide_number:1,designer:'Kevin',designer_id:'u-kevin',team:'Cascade',status:'ready',version:1,image_path:'p',created_at:iso(30),total_slides:10,deck_no:1,stage:'First Draft'});
+ db.order_stages.push(...[[1,10],[2,8],[3,5]].map(([d,n])=>({order_key:'45236',stage:'First Draft',deck_no:d,base_count:n})));
+ if(qs.get('deck'))settings['slideqa.deck']=qs.get('deck');
+}}
 // ?stage=ready|notready|short|rev|revonly|again|sample|fdsample|full|onlyagain|onlychanged (+ dm=1): compile into the customer's file (v2.77). The open file is the customer's 12-slide deck
 // (its slide ids don't match the sent ones); First Draft: Anwar 1-4, Ridho 5 and 12 (+ alternative 5a). rev = Revision 1 (Anwar 2-3)
 // after a First Draft upload; short = the file has only 10 slides; again = this file was compiled for First Draft before.
@@ -125,8 +136,22 @@ if(qs.get('ask'))settings['slideqa.orderSet']='';
   if(sm==='full'){ids.splice(6);db.slide_assignments=rows('First Draft',[1,2,3,4],[5,6]);db.slide_shots.push(...[1,2,3,4].map(n=>S(n,'anwar')),S(5,'ridho'),S(6,'ridho'));}
   if(['onlyagain','onlychanged','onlygone','onlystage'].includes(sm)){ids.splice(0,ids.length,...(sm==='onlygone'?['c1#1','c5#3']:['c1#1','c2#2','c5#3']));settings['slideshot.compiled']=JSON.stringify({order:'45236',stage:'Sample Draft',at:iso(90),alts:[],mode:'only',slots:[{n:1,id:'c1#1'},{n:2,id:'c2#2'},{n:5,id:'c5#3'}]});}
  }
+ // Multiple decks (v3.14) with stage=ready&dm=1: ?decks=3 = the First Draft above is Deck 1 (Annual report, 12 slides); Deck 2
+ // (Appendix, 8): Anwar 1-3, approved; Deck 3 (Speaker notes, 5): Ridho 1-2, one waiting. &deck=1 = the file already knows its deck
+ // (else "Which deck is this?"). &dfile=8 = the open file has 8 slides (wrong deck). &up=23 = decks 2 and 3 are on Drive (this
+ // upload is the last: "All 3 decks are on Drive"); &up=2 = deck 2 only. &cmp=3 = deck 3 is compiled.
+ if(qs.get('decks')==='3'){
+  db.order_decks.push({order_key:'45236',deck_no:1,name:'Annual report'},{order_key:'45236',deck_no:2,name:'Appendix'},{order_key:'45236',deck_no:3,name:'Speaker notes'});
+  db.slide_assignments.forEach(a=>{a.deck_no=1});db.slide_shots.forEach(r=>{r.deck_no=1});
+  db.slide_assignments.push(Object.assign(rows('First Draft',[1,2,3])[0],{deck_no:2}),Object.assign(rows('First Draft',[],[1,2])[1],{deck_no:3}));
+  db.slide_shots.push(...[1,2,3].map(n=>S(n,'anwar',{id:'d2a'+n,file_key:'fk-anwar-d2:u-anwar',slide_id:'d2-anwar-'+n,deck_no:2})),S(1,'ridho',{id:'d3r1',file_key:'fk-ridho-d3:u-ridho',slide_id:'d3-ridho-1',deck_no:3}),S(2,'ridho',{id:'d3r2',file_key:'fk-ridho-d3:u-ridho',slide_id:'d3-ridho-2',deck_no:3,status:'ready'}));
+  db.order_stages.push({order_key:'45236',stage:'First Draft',deck_no:1,base_count:12},{order_key:'45236',stage:'First Draft',deck_no:2,base_count:8},{order_key:'45236',stage:'First Draft',deck_no:3,base_count:5,compiled_at:qs.get('cmp')==='3'?iso(20):null});
+  const up=qs.get('up')||'';[2,3].forEach(k=>{if(up.includes(String(k)))db.deliveries.push({order_key:'45236',stage:'First Draft',deck_no:k,name:k===2?'Appendix':'Speaker notes',link:'https://drive.google.com/file/d/mockdeck'+k+'/view',uploaded_at:iso(30)})});
+  if(qs.get('deck'))settings['slideqa.deck']=qs.get('deck');
+  if(qs.get('dfile'))ids.splice(+qs.get('dfile'));
+ }
  const lat={};db.slide_shots.forEach(r=>{const k=r.file_key+'|'+r.slide_id;if(!lat[k]||r.version>lat[k].version)lat[k]=r});
- Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));
+ Object.values(lat).forEach(r=>db.slide_files.push({order_key:'45236',file_key:r.file_key,slide_id:r.slide_id,version:r.version,deck_no:r.deck_no||1,storage_path:'45236/'+r.designer_id+'/'+r.slide_id+'.pptx',size_bytes:900000}));
  db.profiles.push({user_id:'u-anwar',name:'Anwar',team:'Cosmic'},{user_id:'u-ridho',name:'Ridho',team:'Cosmic'});
  }}
 // Revision rounds (v2.98, explicit stages: order_stages rows). Designer (Bela, order #45236, 10-slide deck):
@@ -202,9 +227,9 @@ if(qs.get('bigids')){setTimeout(()=>{if(!/^cust/.test(ids[0]||''))return;ids.spl
   if(action==='bigslide_start'){if(bd==='old')return Promise.reject(new Error('Only a DM can upload final files.'));const k='big/'+b.order+'/'+b.slide;files[k]=files[k]||{id:'mockbig'+Math.random().toString(36).slice(2,8),fn:b.order+'_Slide '+b.slide+'.pptx'};window.__driveReset('mock:'+k);return{uploadUrl:'mock:'+k,fileName:files[k].fn}}
   if(action==='bigslide_finish'){if(bd==='fail')return Promise.reject(new Error('Drive 503: backend error'));return{link:'https://drive.google.com/file/d/'+b.fileId+'/view',name:'x'}}
   if(action==='slides'){if(dm==='gsfail')return Promise.reject(new Error('Drive 500: conversion failed'));return{link:'https://docs.google.com/presentation/d/mockgs'+Math.random().toString(36).slice(2,6)+'/edit',name:b.order+'_'+b.name+'_'+b.stage}}
-  if(action==='start'){const pdf=b.kind==='pdf',fn=b.order+'_'+b.name+'_'+b.stage+(pdf?'.pdf':'.pptx'),k=b.order+'/'+b.stage+(pdf?'/pdf':'');const rep=!!files[k]&&files[k].fn===fn;files[k]=files[k]&&rep?files[k]:{id:'mock'+Math.random().toString(36).slice(2,8),fn};window.__driveReset('mock:'+k);return{uploadUrl:'mock:'+k,fileName:fn,path:k+'/'+fn,replacing:rep,kind:pdf?'pdf':'pptx'}}
+  if(action==='start'){window.__start=b;const pdf=b.kind==='pdf',fn=b.order+'_'+b.name+'_'+b.stage+(pdf?'.pdf':'.pptx'),k=b.order+'/'+b.stage+(b.deck?'/'+b.deck.folder:'')+(pdf?'/pdf':'');const rep=!!files[k]&&files[k].fn===fn;files[k]=files[k]&&rep?files[k]:{id:'mock'+Math.random().toString(36).slice(2,8),fn};window.__driveReset('mock:'+k);return{uploadUrl:'mock:'+k,fileName:fn,path:k+'/'+fn,replacing:rep,kind:pdf?'pdf':'pptx'}}
   if(action==='previews'){if(dm==='prevold')return Promise.reject(new Error('unknown action'));return{folderLink:'https://drive.google.com/drive/folders/mockprev',uploads:b.files.map(f=>(window.__driveReset('mockjpg:'+f.name),{name:f.name,uploadUrl:'mockjpg:'+f.name})),removed:0}}
-  if(action==='finish'){const f=Object.values(files).find(x=>x.id===b.fileId);const link='https://drive.google.com/file/d/'+b.fileId+'/view';const i=db.deliveries.findIndex(d=>d.order_key===b.order&&d.stage===b.stage);const row={order_key:b.order,stage:b.stage,name:b.name,link,uploaded_at:new Date().toISOString()};if(i>=0)db.deliveries[i]=row;else db.deliveries.push(row);return{link,name:f.fn}}};
+  if(action==='finish'){const f=Object.values(files).find(x=>x.id===b.fileId);const link='https://drive.google.com/file/d/'+b.fileId+'/view';const dn=b.deck?b.deck.no:1;window.__finish=b;if(b.kind==='pdf')return{link,name:f.fn};const i=db.deliveries.findIndex(d=>d.order_key===b.order&&d.stage===b.stage&&(d.deck_no||1)===dn);const row={order_key:b.order,stage:b.stage,deck_no:dn,name:b.name,link,uploaded_at:new Date().toISOString()};if(i>=0)db.deliveries[i]=row;else db.deliveries.push(row);return{link,name:f.fn,stageFolderLink:b.deck?'https://drive.google.com/drive/folders/mock'+b.order:undefined}}};
  // v3.04: a fake resumable session per upload URL (chunks with Content-Range, "bytes */size" asks what it has).
  // ?drive=huge: 430 MB file. &net=drop: the connection drops once at 60% (half a chunk arrived); noprog: no upload progress
  // events (as a webview might); slow: ~0.6 s per 8 MB chunk (time left shows after 10 s). window.__upLog lists every request.

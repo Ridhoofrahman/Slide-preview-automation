@@ -36,6 +36,7 @@
     rows.forEach((a) => { if (a.stage) names.add(a.stage); });
     recs.forEach((s) => { if (s.stage) names.add(s.stage); });
     shots.forEach((s) => { if (s.stage) names.add(s.stage); });
+    (input.stageNames || []).forEach((n) => names.add(n));   // multiple decks: every deck of an order has the order's stages
     if (!names.size && (rows.length || shots.length)) names.add(input.fallback || "First Draft");
     const list = [...names].filter((n) => stageNum(n) >= 0).sort((a, b) => stageNum(a) - stageNum(b)).map((name) => {
       const rec = recs.find((s) => s.stage === name) || {};
@@ -152,4 +153,24 @@
     };
   }
   g.SlideStages = { STAGES, stageNum, nextStage, model, altPosition };
+
+  // Multiple decks per order (Uda, 18 Dec 2026; sql/order-decks.sql). One order (same number, same stage) can have several
+  // decks; each deck has deck_no 1..n, a name and, per stage, a slide count (order_stages.base_count of that stage and deck).
+  // Positions are per deck. An order without order_decks rows is one default deck (deck_no 1) and shows no deck UI anywhere.
+  const deckOf = (r) => Number(r && r.deck_no) || 1;
+  // decks(records, ...rowLists): [{no, name}] by number. Records = order_decks rows of one order; deck numbers seen in other
+  // rows (slides, distribution) are added without a name, so a deck is never lost when its record is missing.
+  function decks(records) {
+    const by = {};
+    (records || []).forEach((d) => { const n = deckOf(d); by[n] = { no: n, name: String(d.name || "").trim() }; });
+    Array.prototype.slice.call(arguments, 1).forEach((list) => (list || []).forEach((r) => { const n = deckOf(r); if (!by[n]) by[n] = { no: n, name: "" }; }));
+    const out = Object.values(by).sort((a, b) => a.no - b.no);
+    return out.length ? out : [{ no: 1, name: "" }];
+  }
+  const multi = (list) => (list || []).length > 1;
+  const label = (d) => "Deck " + (d && d.no ? d.no : d || 1);
+  // "Deck 2 · Appendix" (name left out when empty)
+  const full = (d) => label(d) + (d && d.name ? " \u00B7 " + d.name : "");
+  const only = (no) => (r) => deckOf(r) === (Number(no) || 1);
+  g.SlideDecks = { deckOf, decks, multi, label, full, only };
 })(typeof window !== "undefined" ? window : globalThis);

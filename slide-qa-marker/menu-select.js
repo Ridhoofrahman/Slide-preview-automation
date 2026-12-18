@@ -5,7 +5,10 @@
 // left out; disabled options show greyed. A long list (more than 15 options), or a select with data-search, gets a
 // search field on top (placeholder = data-search or "Search"; empty text = data-empty or "No results").
 // An option's data-label is shown in the menu instead of its text (e.g. the designer picker: "Name" in the menu,
-// "Name_Team" in the field). Opt out with data-native.
+// "Name_Team" in the field). An option's data-sub adds a caption line under it (two-line item with a check when chosen).
+// An option's data-kicker / data-stat make a deck item (add-in deck question, 18 Dec 2026): a small line over the label and a
+// status on the right (data-stat, data-stat2 under it, data-tone ok / wait).
+// Opt out with data-native.
 (function () {
   const CSS = `
   .ms-menu { position: fixed; z-index: 2147483000; box-sizing: border-box; min-width: 120px; max-width: 320px; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m, 0 4px 6px -2px rgba(163,173,194,.12), 0 10px 16px -3px rgba(163,173,194,.16)); font-family: inherit; font-size: 14px; line-height: 20px; color: #454C63; text-align: left; }
@@ -26,7 +29,29 @@
   .ms-item.on { color: #2557D4; font-weight: 500; }
   .ms-item.off { color: #A3ADC2; cursor: default; }
   .ms-div { flex: none; height: 1px; margin: 0 4px; background: #EEF2F8; }
-  .ms-empty { margin: 0; padding: 8px; color: #6A7389; }`;
+  .ms-empty { margin: 0; padding: 8px; color: #6A7389; }
+  .ms-item.two { gap: 8px; padding: 8px 10px; border-radius: 6px; white-space: normal; }
+  .ms-item.two .ms-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ms-item.two .ms-t b { font-weight: 500; font-size: 14px; line-height: 18px; color: #1B212C; }
+  .ms-item.two .ms-t span { font-size: 12px; line-height: 16px; color: #6A7389; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-item.two.act, .ms-item.two.on { background: #EEF2F8; font-weight: 400; }
+  .ms-item.two svg { flex: none; width: 16px; height: 16px; }
+  .ms-item.deck { gap: 8px; padding: 8px 10px; border-radius: 6px; white-space: normal; }
+  .ms-item.deck .ms-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ms-item.deck .ms-t span { font-size: 12px; line-height: 16px; color: #6A7389; }
+  .ms-item.deck .ms-t b { font-weight: 400; font-size: 14px; line-height: 20px; color: #454C63; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-item.deck .ms-s { flex: none; display: flex; flex-direction: column; align-items: flex-end; color: #454C63; }
+  .ms-item.deck .ms-s b { font-weight: 500; font-size: 12px; line-height: normal; }
+  .ms-item.deck .ms-s span { font-size: 10px; line-height: 12px; letter-spacing: .4px; }
+  .ms-item.deck .ms-s.reg { color: #6A7389; }
+  .ms-item.deck .ms-s.reg b { font-weight: 400; }   /* text/caption, like "Deck N" */   /* data-tone "reg": plain text (slide count in the add-in deck question) */
+  .ms-item.deck .ms-s.ok { color: #0C7F49; }
+  .ms-item.deck .ms-s.wait { color: #B87800; }
+  .ms-item.deck.act, .ms-item.deck.on { background: #EEF2F8; font-weight: 400; }`;
+  // Deck items (option data-kicker, Figma 1876:4202): "Deck 1" over the deck name, a status on the right (data-stat over
+  // data-stat2, data-tone "ok" green / "wait" yellow)
+  // Two-line items (option data-sub, e.g. the deck menu, Figma 1863:15742): title + a caption line, check on the chosen one
+  const CHECK = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#2557D4"/></svg>';
   // Builder DS Icon/regular/xmark
   const XMARK = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><g transform="translate(3 3)"><path d="M13.8088 0.966775L7.83745 6.98632L13.8088 13.0059C14.0637 13.2248 14.0637 13.5896 13.8088 13.8085C13.5904 14.0638 13.2263 14.0638 13.0078 13.8085L7 7.82541L0.992198 13.8085C0.773732 14.0638 0.409623 14.0638 0.191157 13.8085C-0.0637191 13.5896 -0.0637191 13.2248 0.191157 13.0059L6.16255 6.98632L0.191157 0.966775C-0.0637191 0.747883 -0.0637191 0.383062 0.191157 0.164169C0.409623 -0.0547231 0.773732 -0.0547231 0.992198 0.164169L7 6.14723L13.0078 0.164169C13.2263 -0.0547231 13.5904 -0.0547231 13.8088 0.164169C14.0637 0.383062 14.0637 0.747883 13.8088 0.966775Z" fill="currentColor"/></g></svg>';
   const fold = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -66,7 +91,7 @@
   // The select's options as groups: [{title, opts: [{v, text, off, on}]}]
   function groupsOf(sel) {
     const out = []; let loose = null;
-    const add = (o, g) => { if (o.value === "" || o.hidden) return; g.opts.push({ v: o.value, text: o.dataset.label || o.textContent, off: o.disabled || (o.parentNode && o.parentNode.disabled), on: o.selected && sel.value === o.value }); };
+    const add = (o, g) => { if (o.value === "" || o.hidden) return; g.opts.push({ v: o.value, text: o.dataset.label || o.textContent, sub: o.dataset.sub || "", kicker: o.dataset.kicker || "", stat: o.dataset.stat || "", stat2: o.dataset.stat2 || "", tone: o.dataset.tone || "", off: o.disabled || (o.parentNode && o.parentNode.disabled), on: o.selected && sel.value === o.value }); };
     [...sel.children].forEach((c) => {
       if (c.tagName === "OPTGROUP") { loose = null; const g = { title: c.label, opts: [] }; [...c.children].forEach((o) => add(o, g)); if (g.opts.length) out.push(g); }
       else if (c.tagName === "OPTION") { if (!loose) { loose = { title: "", opts: [] }; out.push(loose); } add(c, loose); }
@@ -105,6 +130,12 @@
         if (g.title) { const h = document.createElement("div"); h.className = "ms-head"; h.id = id + "H" + k; h.textContent = g.title; box.setAttribute("aria-labelledby", h.id); box.append(h); }
         opts.forEach((o) => {
           const it = document.createElement("div"); it.className = "ms-item" + (o.on ? " on" : "") + (o.off ? " off" : ""); it.textContent = o.text; it.title = o.text;
+          if (o.kicker || o.stat) {
+            it.classList.add("deck"); it.textContent = "";
+            const t = document.createElement("span"); t.className = "ms-t"; const b = document.createElement("b"); b.textContent = o.text; if (o.kicker) { const k = document.createElement("span"); k.textContent = o.kicker; t.append(k); } t.append(b); it.append(t);
+            if (o.stat) { const s2 = document.createElement("span"); s2.className = "ms-s" + (o.tone ? " " + o.tone : ""); const sb = document.createElement("b"); sb.textContent = o.stat; s2.append(sb); if (o.stat2) { const ss = document.createElement("span"); ss.textContent = o.stat2; s2.append(ss); } it.append(s2); }
+            it.title = (o.kicker ? o.kicker + " \u00B7 " : "") + o.text;
+          } else if (o.sub) { it.classList.add("two"); it.textContent = ""; const t = document.createElement("span"); t.className = "ms-t"; const b = document.createElement("b"); b.textContent = o.text; const sp = document.createElement("span"); sp.textContent = o.sub; t.append(b, sp); it.append(t); it.title = o.text + " \u00B7 " + o.sub; if (o.on) it.insertAdjacentHTML("beforeend", CHECK); }
           it.id = id + "O" + items.length; it.dataset.v = o.v; it.setAttribute("role", "option"); it.setAttribute("aria-selected", o.on ? "true" : "false"); if (o.off) it.setAttribute("aria-disabled", "true");
           box.append(it); items.push(it);
         });

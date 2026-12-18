@@ -54,7 +54,51 @@
   .order-edit { position: relative; flex: none; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 2px; background: none; color: #5C6480; cursor: pointer; opacity: 0; pointer-events: none; }   /* icon/neutral */
   .order-edit::before { content: ""; position: absolute; inset: -6px; }   /* 24px hit area around the 12px icon */
   .order-edit svg { width: 12px; height: 12px; }
-  .head-bar:hover .order-edit, .order-edit:focus-visible { opacity: 1; pointer-events: auto; }
+  .head-bar:hover .order-edit, .cp-head:hover .order-edit, .order-edit:focus-visible { opacity: 1; pointer-events: auto; }
+  /* Multiple decks (v3.14, 18 Dec 2026). Header: "Deck 1 · Name" under the Order ID (Figma 1860:23510, 1873:3804), pencil on
+     hover like the Order ID; compile header: "Deck 1" over the name on the right (Figma 1876:4218) */
+  .deck-line { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .deck-line[hidden] { display: none; }
+  .deck-line #deckText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-hl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cp-deck { flex: none; max-width: 150px; display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; line-height: 16px; }
+  .cp-deck[hidden] { display: none; }
+  .cp-deck .k { color: #6A7389; white-space: nowrap; }
+  .cp-deck .n { max-width: 100%; display: flex; align-items: center; gap: 4px; font-weight: 500; color: #454C63; }
+  .cp-deck .n span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-deck .order-edit { margin-left: -16px; }   /* at rest the name sits flush right (F7); on hover it makes room for the pencil (F5) */
+  .cp-head:hover .cp-deck .order-edit, .cp-deck .order-edit:focus-visible { margin-left: 0; }
+  /* "Which deck is this?" (Figma 1860:23453, 1876:4151) */
+  .deck-gate .head-bar { flex: none; }
+  .dk-field { position: relative; display: flex; align-items: center; }
+  .dk-field select { width: 100%; height: 40px; padding: 8px 40px 8px 8px; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 2px rgba(24, 39, 75, .05); appearance: none; -webkit-appearance: none; font: 14px/20px var(--font); color: #454C63; cursor: pointer; }
+  .dk-field select:invalid, .dk-field select.ph { color: #6A7389; }
+  .dk-field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .dk-field select[aria-invalid="true"] { border-color: #FFB0B0; background: #FFF1F1; }
+  .dk-field svg { position: absolute; right: 8px; pointer-events: none; }
+  .deck-gate .field-error { margin-top: -12px; font-size: 12px; line-height: 16px; color: #D62020; }
+  .deck-gate .field-error:empty { display: none; }
+  /* "Other decks in this order" at the bottom of the compile screens (Figma 1879:4092): closed by default */
+  .cp-odk { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+  .cp-odk[hidden] { display: none; }
+  .cp-flow:not([hidden]) ~ .cp-odk { margin-top: 0; }
+  .cp-odk-h { display: flex; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: 500 12px/16px var(--font); color: #454C63; }
+  .cp-odk-h span { flex: 1; min-width: 0; }
+  .cp-odk-h svg { flex: none; transform: rotate(180deg); }
+  .cp-odk-h[aria-expanded="true"] svg { transform: none; }
+  .cp-odk-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .cp-odk-r { display: flex; align-items: center; gap: 8px; overflow: hidden; font-size: 12px; line-height: 16px; color: #6A7389; }
+  .cp-odk-r .no { flex: none; width: 40px; white-space: nowrap; }
+  .cp-odk-r svg { flex: none; }
+  .cp-odk-r .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-odk-r .st { flex: none; white-space: nowrap; }
+  .cp-odk-r .st.wait { font-weight: 500; color: #B87800; }
+  .cp-odk-r .st.ok { font-weight: 500; color: #0C7F49; }
+  /* Wrong deck (Figma 1876:4033): two brand text buttons */
+  .cp-act.brand, .cp-step.warn .cp-act.brand { height: 20px; margin-top: 0; color: #2557D4; display: block; }
+  .cp-step.warn.dk .cp-txt { display: flex; flex-direction: column; gap: 8px; }
+  .cp-step.warn.dk .cp-txt > p:first-child { font-weight: 500; color: #AD7300; }
+  .cp-step.warn.dk .cp-sub { margin: 0; color: #6A7389; }
   .link { border: 0; background: none; padding: 0; color: var(--link); cursor: pointer; text-decoration: underline; text-underline-position: from-font; font-size: 13px; line-height: 1.45; font-family: var(--font); }
   a.link { align-self: flex-start; }
   #reviewLinkWrap { display: flex; line-height: 0; }
@@ -317,7 +361,7 @@
   /* Compile an order (phase 2) + final file on Google Drive (phase 3). Figma 784:2369 (C1-C8, D1-D11).
      Builder DS palette of 2026-11-25 (same as the rest of the panel since v2.55). */
   #compileView { min-height: 100vh; display: flex; flex-direction: column; background: #F7F9FC; }   /* elevation/secondary */
-  .cp-head { display: flex; flex-direction: column; padding: 12px 20px; background: #EEF2F8; }   /* elevation/sunken */
+  .cp-head { display: flex; align-items: center; gap: 4px; padding: 12px 20px; background: #EEF2F8; }   /* elevation/sunken */
   .cp-kicker { margin: 0; font-size: 12px; line-height: 16px; color: #6A7389; }
   .cp-order { margin: 0; font-size: 20px; line-height: 32px; font-weight: 500; color: #1A1F2E; }
   .cp-body { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 20px; background: #EEF2F8; }   /* elevation/sunken (Figma 1410:62419) */
@@ -853,8 +897,19 @@
 </svg></div>
     <footer class="foot og-foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
   </section>
+  <section id="deckView" class="order-gate deck-gate" hidden aria-labelledby="deckTitle">
+    <div class="head-bar"><div class="head-order"><span class="order-label">Order ID</span><span class="project" id="dkOrder"></span></div></div>
+    <form id="deckForm" class="og-body" novalidate>
+      <div class="og-text"><h1 id="deckTitle">Which deck is this?</h1><p class="order-sub" id="deckSub"></p></div>
+      <div class="dk-field"><select id="deckSel" aria-labelledby="deckTitle" aria-describedby="deckErr" required><option value="">Select a deck</option></select><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path transform="translate(2.885 7.2)" d="M16.8148 0.242693C17.1384 -0.0808971 17.6629 -0.0808971 17.9865 0.242693C18.3101 0.566283 18.3101 1.0908 17.9865 1.41439L10.2863 9.11459C9.63912 9.76168 8.59005 9.76169 7.94289 9.11459L0.242693 1.41439C-0.0808976 1.0908 -0.0808976 0.566283 0.242693 0.242693C0.566283 -0.0808975 1.0908 -0.0808975 1.41439 0.242693L9.11459 7.94289L16.8148 0.242693Z" fill="#5C6480"/></svg></div>
+      <span class="field-error" id="deckErr" aria-live="polite"></span>
+      <div class="og-btns"><button id="deckBtn" class="primary og-btn" type="submit">Continue</button><button id="deckCancel" class="secondary og-cancel" type="button">Cancel</button></div>
+    </form>
+    <div style="margin-top:auto"></div>
+    <footer class="foot og-foot"><button type="button" class="foot-top" aria-expanded="false"><span class="foot-name"></span><span class="foot-team"></span></button><div class="foot-more" hidden><span class="foot-dash"></span><span class="foot-r"><span class="appVersion"></span><span class="foot-dot" aria-hidden="true"></span><button type="button" class="foot-signout">Sign out</button></span></div></footer>
+  </section>
   <section id="compileView" class="compile-gate" hidden aria-labelledby="cpOrder">
-    <header class="cp-head"><p class="cp-kicker">Order ID</p><h1 class="cp-order" id="cpOrder"></h1></header>
+    <header class="cp-head"><div class="cp-hl"><p class="cp-kicker">Order ID</p><h1 class="cp-order" id="cpOrder"></h1></div><div class="cp-deck" id="cpDeck" hidden><span class="k" id="cpDeckNo"></span><span class="n"><span id="cpDeckName"></span><button type="button" class="order-edit" id="cpDeckEdit" aria-label="Change deck"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.2 1.2036)" d="M7.5757 0.599793C7.36952 0.599793 7.18209 0.674767 7.05088 0.824715L5.94501 1.91184L7.68816 3.65499L8.77529 2.56786C8.92523 2.41791 9.00021 2.23048 9.00021 2.0243C9.00021 1.81812 8.92523 1.63069 8.77529 1.49948L8.11926 0.824715C7.96931 0.674767 7.78188 0.599793 7.5757 0.599793ZM1.74646 6.11039L3.48961 7.85354L7.25706 4.08609L5.51391 2.34294L1.74646 6.11039ZM1.35285 6.57898C1.31536 6.63521 1.27788 6.71018 1.25913 6.78516L0.678083 8.94066L2.81484 8.34087C2.88982 8.32212 2.96479 8.28464 3.02102 8.24715L1.35285 6.57898ZM6.61978 0.393614C6.86345 0.149948 7.21957 0 7.5757 0C7.93183 0 8.28795 0.149948 8.53162 0.393614L9.20639 1.06838C9.45005 1.31205 9.6 1.66817 9.6 2.0243C9.6 2.38043 9.45005 2.73655 9.20639 2.98022L3.69579 8.49082C3.48961 8.69699 3.24595 8.84694 2.96479 8.92192L0.565622 9.57794C0.415674 9.61543 0.246982 9.57794 0.134521 9.46548C0.0220595 9.35302 -0.034171 9.18433 0.0220595 9.03438L0.678083 6.63521C0.7718 6.35405 0.903005 6.11039 1.10918 5.90421L6.61978 0.393614Z" fill="currentColor"/></svg></button></span></div></header>
     <button type="button" class="cbar top" id="cpBar" aria-expanded="true" hidden><span class="cbar-l">Compile slides</span><span class="cbar-r"></span></button>
     <div class="cp-body">
       <div class="cp-flow" id="cpFlow">
@@ -900,15 +955,18 @@
         <div class="cp-step err dv-fail" id="dvFail" role="alert" hidden><div class="cp-rail"><span class="cp-ico"></span></div><div class="cp-txt"><p id="dvFailText"></p></div></div>
       </div>
       <div class="dv-done" id="dvDone" hidden>
-        <h2 class="dv-title" id="dvDoneTitle" tabindex="-1"><span class="dv-drive"></span>Deck is ready to share!</h2>
+        <h2 class="dv-title" id="dvDoneTitle" tabindex="-1"><span class="dv-drive"></span><span id="dvDoneT">Deck is ready to share!</span></h2>
         <p class="dv-done-text" id="dvDoneText"></p>
-        <div class="dv-card"><p class="dv-card-t">File link</p><a id="dvLink" target="_blank" rel="noopener"></a>
+        <div class="dv-card" id="dvFolder" hidden><p class="dv-card-t">Order folder</p><a id="dvFolderLink" target="_blank" rel="noopener"></a>
+          <div class="dv-row"><button id="dvFolderCopy" class="dv-small" type="button">Copy link</button></div></div>
+        <div class="dv-card"><p class="dv-card-t" id="dvLinkT">File link</p><a id="dvLink" target="_blank" rel="noopener"></a>
           <div class="dv-row"><button id="dvCopy" class="dv-small" type="button">Copy link</button><button id="dvReplace" class="dv-ghost" type="button">Replace file</button></div></div>
         <div class="dv-card" id="dvGsCard" hidden><p class="dv-card-t">Google Slides link</p><div class="dv-cbody" role="status" aria-live="polite"></div><div class="dv-row" hidden><button class="dv-small" type="button"></button></div></div>
         <div class="dv-card" id="dvPdfCard" hidden><p class="dv-card-t">PDF link</p><div class="dv-cbody" role="status" aria-live="polite"></div><div class="dv-row" hidden><button class="dv-small" type="button"></button></div></div>
         <div class="dv-card" id="dvPrev" hidden><p class="dv-card-t">JPG link</p><div id="dvPrevBody" role="status" aria-live="polite"></div>
           <div class="dv-row" id="dvPrevRow" hidden><button id="dvPrevBtn" class="dv-small" type="button"></button></div></div>
       </div>
+      <div class="cp-odk" id="cpOther" hidden><button type="button" class="cp-odk-h" id="cpOtherBtn" aria-expanded="false" aria-controls="cpOtherList"><span>Other decks in this order</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M9.8501 8.27862C10.0119 8.44041 10.2742 8.44041 10.4359 8.27862C10.5977 8.11682 10.5977 7.85456 10.4359 7.69277L6.58585 3.84267C6.26227 3.51912 5.73773 3.51912 5.41415 3.84267L1.56405 7.69277C1.40226 7.85456 1.40226 8.11682 1.56405 8.27862C1.72585 8.44041 1.98811 8.44041 2.1499 8.27862L6 4.42852L9.8501 8.27862Z" fill="#5C6480"/></svg></button><div id="cpOtherList" hidden></div></div>
     </div>
     <div class="cp-dock">
     <div class="dv-bar" id="dvBar" hidden><p class="dv-bar-note" id="dvBarNote" hidden></p><div class="dv-bar-row"><span id="dvBarText"></span><span id="dvBarPct"></span></div><div class="dv-bar-track" role="progressbar" aria-label="Upload progress"></div></div>
@@ -919,7 +977,7 @@
     <div class="container">
       <header class="head">
         <div class="head-bar">
-          <div class="head-order"><div class="order-top"><span class="order-label" id="orderLabel">Order ID</span><button type="button" class="order-edit" id="orderEdit" aria-label="Change Order ID"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.2 1.2036)" d="M7.5757 0.599793C7.36952 0.599793 7.18209 0.674767 7.05088 0.824715L5.94501 1.91184L7.68816 3.65499L8.77529 2.56786C8.92523 2.41791 9.00021 2.23048 9.00021 2.0243C9.00021 1.81812 8.92523 1.63069 8.77529 1.49948L8.11926 0.824715C7.96931 0.674767 7.78188 0.599793 7.5757 0.599793ZM1.74646 6.11039L3.48961 7.85354L7.25706 4.08609L5.51391 2.34294L1.74646 6.11039ZM1.35285 6.57898C1.31536 6.63521 1.27788 6.71018 1.25913 6.78516L0.678083 8.94066L2.81484 8.34087C2.88982 8.32212 2.96479 8.28464 3.02102 8.24715L1.35285 6.57898ZM6.61978 0.393614C6.86345 0.149948 7.21957 0 7.5757 0C7.93183 0 8.28795 0.149948 8.53162 0.393614L9.20639 1.06838C9.45005 1.31205 9.6 1.66817 9.6 2.0243C9.6 2.38043 9.45005 2.73655 9.20639 2.98022L3.69579 8.49082C3.48961 8.69699 3.24595 8.84694 2.96479 8.92192L0.565622 9.57794C0.415674 9.61543 0.246982 9.57794 0.134521 9.46548C0.0220595 9.35302 -0.034171 9.18433 0.0220595 9.03438L0.678083 6.63521C0.7718 6.35405 0.903005 6.11039 1.10918 5.90421L6.61978 0.393614Z" fill="currentColor"/></svg></button></div><span id="projectName" class="project" aria-labelledby="orderLabel projectName"></span></div>
+          <div class="head-order"><div class="order-top"><span class="order-label" id="orderLabel">Order ID</span><button type="button" class="order-edit" id="orderEdit" aria-label="Change Order ID"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.2 1.2036)" d="M7.5757 0.599793C7.36952 0.599793 7.18209 0.674767 7.05088 0.824715L5.94501 1.91184L7.68816 3.65499L8.77529 2.56786C8.92523 2.41791 9.00021 2.23048 9.00021 2.0243C9.00021 1.81812 8.92523 1.63069 8.77529 1.49948L8.11926 0.824715C7.96931 0.674767 7.78188 0.599793 7.5757 0.599793ZM1.74646 6.11039L3.48961 7.85354L7.25706 4.08609L5.51391 2.34294L1.74646 6.11039ZM1.35285 6.57898C1.31536 6.63521 1.27788 6.71018 1.25913 6.78516L0.678083 8.94066L2.81484 8.34087C2.88982 8.32212 2.96479 8.28464 3.02102 8.24715L1.35285 6.57898ZM6.61978 0.393614C6.86345 0.149948 7.21957 0 7.5757 0C7.93183 0 8.28795 0.149948 8.53162 0.393614L9.20639 1.06838C9.45005 1.31205 9.6 1.66817 9.6 2.0243C9.6 2.38043 9.45005 2.73655 9.20639 2.98022L3.69579 8.49082C3.48961 8.69699 3.24595 8.84694 2.96479 8.92192L0.565622 9.57794C0.415674 9.61543 0.246982 9.57794 0.134521 9.46548C0.0220595 9.35302 -0.034171 9.18433 0.0220595 9.03438L0.678083 6.63521C0.7718 6.35405 0.903005 6.11039 1.10918 5.90421L6.61978 0.393614Z" fill="currentColor"/></svg></button></div><span id="projectName" class="project" aria-labelledby="orderLabel projectName"></span><span class="deck-line" id="deckLine" hidden><span id="deckText"></span><button type="button" class="order-edit" id="deckEdit" aria-label="Change deck"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path transform="translate(1.2 1.2036)" d="M7.5757 0.599793C7.36952 0.599793 7.18209 0.674767 7.05088 0.824715L5.94501 1.91184L7.68816 3.65499L8.77529 2.56786C8.92523 2.41791 9.00021 2.23048 9.00021 2.0243C9.00021 1.81812 8.92523 1.63069 8.77529 1.49948L8.11926 0.824715C7.96931 0.674767 7.78188 0.599793 7.5757 0.599793ZM1.74646 6.11039L3.48961 7.85354L7.25706 4.08609L5.51391 2.34294L1.74646 6.11039ZM1.35285 6.57898C1.31536 6.63521 1.27788 6.71018 1.25913 6.78516L0.678083 8.94066L2.81484 8.34087C2.88982 8.32212 2.96479 8.28464 3.02102 8.24715L1.35285 6.57898ZM6.61978 0.393614C6.86345 0.149948 7.21957 0 7.5757 0C7.93183 0 8.28795 0.149948 8.53162 0.393614L9.20639 1.06838C9.45005 1.31205 9.6 1.66817 9.6 2.0243C9.6 2.38043 9.45005 2.73655 9.20639 2.98022L3.69579 8.49082C3.48961 8.69699 3.24595 8.84694 2.96479 8.92192L0.565622 9.57794C0.415674 9.61543 0.246982 9.57794 0.134521 9.46548C0.0220595 9.35302 -0.034171 9.18433 0.0220595 9.03438L0.678083 6.63521C0.7718 6.35405 0.903005 6.11039 1.10918 5.90421L6.61978 0.393614Z" fill="currentColor"/></svg></button></span></div>
           <div class="head-slide"><span class="head-slideno" id="headSlide"></span><span class="tag none" id="curStatus" hidden>Not sent yet</span></div>
         </div>
         <span id="reviewLinkWrap"></span>
@@ -1008,7 +1066,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.13";
+const APP_VERSION = "3.18";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -1181,17 +1239,18 @@ async function loadAssignments() {
   const id = orderKey(), keys = [...new Set([id, "order #" + id, (projectName() || "").trim().toLowerCase()])];
   const res = await S.sb.from("slide_assignments").select("*").in("order_key", keys), error = res.error;
   if (error) { S.assignLoaded = false; return; }
-  const all = res.data || [], data = currentStageRows(all);
+  // v3.14: an order with 2+ decks keeps this file's deck only (the stage is the order's, from every deck's rows)
+  const every = res.data || [], all = every.filter(inDeck), data = currentStageRows(every).filter(inDeck);
   // Slides already sent under this order number, to spot a different deck using the same number
-  S.assignIds = new Set(all.map((a) => a.id));   // live updates: a deleted row of this order (deletes carry only the id)
-  let sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage", id);
+  S.assignIds = new Set(every.map((a) => a.id));   // live updates: a deleted row of this order (deletes carry only the id)
+  let sent = await shotsOfOrder(dcols("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id,stage"), id);
   if (sent.error && /stage/.test(sent.error.message || "")) sent = await shotsOfOrder("id,file_key,slide_id,project,slide_number,version,alternative_of,created_at,designer,designer_id", id);
-  S.orderShots = sent.error ? [] : sent.data;
+  S.orderShots = sent.error ? [] : sent.data.filter(inDeck);
   // Explicit stages (v2.98, Revision rounds; sql/revision-stages.sql): an order with an order_stages row for its current stage
   // keeps each stage apart: positions and versions of earlier stages don't count here. Orders without one keep the v2.86 rule.
   const os = await S.sb.from("order_stages").select("*").eq("order_key", id);
-  const recs = os.error ? [] : os.data || [];
-  S.stageModel = window.SlideStages ? SlideStages.model({ shots: S.orderShots, rows: all, stages: recs, fallback: (data.find((a) => a.stage) || {}).stage || "First Draft" }) : null;
+  const recs = os.error ? [] : (os.data || []).filter(inDeck);
+  S.stageModel = window.SlideStages ? SlideStages.model({ shots: S.orderShots, rows: all, stages: recs, stageNames: stageNamesOf(every), fallback: (currentStageRows(every).find((a) => a.stage) || {}).stage || "First Draft" }) : null;
   S.stageName = S.stageModel ? S.stageModel.current : "";
   S.explicit = !!S.stageName && recs.some((r) => r.stage === S.stageName);
   S.base = S.explicit ? S.stageModel.baseOf(S.stageName) : null;   // slides in the deck when this stage started (null: first stage)
@@ -1202,7 +1261,7 @@ async function loadAssignments() {
   // The current stage started when it was first assigned (v2.87: older sends at a position give way to newer ones)
   S.stageStart = data.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
   S.assignLoaded = true;
-  if (data.length && data[0].order_name && data[0].order_name !== projectName()) docStore.set("slideqa.project", data[0].order_name);
+  if (every.length && every[0].order_name && every[0].order_name !== projectName()) docStore.set("slideqa.project", every[0].order_name);
   S.assign = {}; S.mySlides = [];
   data.forEach((a) => (a.slides || []).forEach((n) => {
     S.assign[n] = a;
@@ -1268,12 +1327,12 @@ async function saveProfile(user) {
 }
 async function loadReviews() {
   // Mine = sent by this account from this file (including slides sent before per-designer keys existed)
-  let { data, error } = await readPaged(() => S.sb.from("slide_shots").select(SHOT_COLS).eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false }).order("id"), "my slides");
+  let { data, error } = await readPaged(() => S.sb.from("slide_shots").select(shotCols()).eq("designer_id", S.user.id).in("file_key", [fileKey(), baseFileKey()]).order("version", { ascending: false }).order("id"), "my slides");
   if (error) throw error;
   // v3.02 (pilot #354971): only my sends from this file's current order. Sends made while the file had another Order ID stay
   // in that order (the DM deletes them) and never drive positions, status, versions or feedback here.
   const ord = orderKey();
-  S.myRows = (data || []).filter((r) => orderId(r.project) === ord); pickLatest();
+  S.myRows = (data || []).filter((r) => orderId(r.project) === ord && inDeck(r)); pickLatest();
   data = S.myRows;
   const ids = data.map((r) => r.id);   // every stage: the latest of the current stage is picked again when the stage model loads
   S.comments = {};
@@ -1286,17 +1345,18 @@ async function loadReviews() {
   // Slide files saved for compile (this file, mine); skipped quietly if the table isn't there yet
   const sf = await readPaged(() => S.sb.from("slide_files").select("*").eq("file_key", fileKey()).order("id"), "slide files");   // * : status / drive_link only after sql/slide-files-too-big.sql
   S.filesLoaded = !sf.error; S.savedFiles = {};
-  if (!sf.error) (sf.data || []).filter((r) => !(r.order_key || r.project) || orderId(r.order_key || r.project) === ord).forEach((r) => { S.savedFiles[r.slide_id] = r; });
+  if (!sf.error) (sf.data || []).filter((r) => (!(r.order_key || r.project) || orderId(r.order_key || r.project) === ord) && inDeck(r)).forEach((r) => { S.savedFiles[r.slide_id] = r; });
   // Teammates working on the same order, in their own copies of the deck (v3.11: by exact order key, every spelling of the order)
   const notMe = (q) => q.neq("designer_id", S.user.id);
-  let team = await shotsOfOrder("id,file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage", ord, notMe);
+  let team = await shotsOfOrder(dcols("id,file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of,stage"), ord, notMe);
   if (team.error && /stage/.test(team.error.message || "")) team = await shotsOfOrder("id,file_key,slide_id,slide_number,version,status,designer,created_at,image_path,alternative_of", ord, notMe);
   S.team = {};
-  if (!team.error) S.teamRows = team.data, teamPick();
+  if (!team.error) S.teamRows = team.data.filter(inDeck), teamPick();
 }
 // Slides of one order by exact order key (v3.11, load reduction 16 Dec 2026; sql/load-reduction.sql fills slide_shots.order_key
 // with the order's digits by trigger, so "Order #354513", "#354513" and "354513" are one key). Before that SQL has run the column
 // is missing: fall back once to the old search on the order name and keep only the rows of this order.
+const shotCols = () => dcols(SHOT_COLS);   // + deck_no once sql/order-decks.sql has run (v3.14)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";   // everything but details (fonts, notes)
 // Supabase returns at most 1000 rows per request (Max rows), whatever .limit() asks for (17 Dec 2026, the dashboard lost every
 // order older than the newest 1000 shots). Reads that can pass that page with range(): make() builds the query, ordered on a
@@ -1413,6 +1473,8 @@ function render() {
   const me = displayName(S.user);
 
   $("projectName").textContent = shownOrder(projectName());
+  const dLine = $("deckLine"); dLine.hidden = !S.multi;
+  if (S.multi) { $("deckText").textContent = deckFull(curDeck()); dLine.title = deckFull(curDeck()); }
   const myTeam = S.myTeam;
   document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = me; });
   document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = myTeam || ""; });
@@ -1927,7 +1989,7 @@ async function cmpGet(key) { try { const db = await cmpDb(); return await new Pr
 async function cmpPut(key, val) { try { const db = await cmpDb(); await new Promise((res) => { const tx = db.transaction("originals", "readwrite"); const st = tx.objectStore("originals"); if (val === null) st.delete(key); else st.put(val, key); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
 // The order's original (if one was chosen on this computer)
 async function cmpInit() {
-  const key = "order:" + orderKey(); if (CMP.key === key) return;
+  const key = "order:" + orderKey() + (S.multi ? ":d" + S.deck : ""); if (CMP.key === key) return;   // v3.14: one original per deck
   CMP.key = key; CMP.open = false; CMP.state = "idle"; CMP.meta = null; CMP.slides = null; CMP.first = 1;
   const v = await cmpGet(key);
   if (v && CMP.key === key) { CMP.meta = { name: v.name, size: v.size, lastModified: v.lastModified }; CMP.slides = v.slides; CMP.first = v.first || 1; CMP.fmtOld = !(v.v >= 2); CMP.linkOld = !(v.v >= 3); CMP.numOld = !(v.v >= 4); }
@@ -2302,7 +2364,7 @@ async function saveForCompile(shot, b64, tries) {
       job.state = "drive"; job.pct = 0; job.b64 = null; renderFile();
       const big = { order_key: orderId(shot.project), project: shot.project, file_key: shot.file_key, slide_id: id, slide_number: shot.slide_number,
         alternative_of: shot.alternative_of || null, shot_id: shot.id, version: shot.version, storage_path: null, size_bytes: blob.size, status: "too_big",
-        team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString() };
+        team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString(), ...deckCol(shot) };
       const r = await S.sb.from("slide_files").upsert(Object.assign({ drive_file_id: null, drive_link: null }, big), { onConflict: "file_key,slide_id" });
       if (job.aborted) return;
       if (r.error) { console.warn("Slideshot: too-big slide not recorded (run sql/slide-files-too-big.sql):", r.error.message || r.error); job.state = "big"; return renderFile(); }
@@ -2334,7 +2396,7 @@ async function saveForCompile(shot, b64, tries) {
     if (job.aborted) return;
     const row = { order_key: orderId(shot.project), project: shot.project, file_key: shot.file_key, slide_id: id, slide_number: shot.slide_number,
       alternative_of: shot.alternative_of || null, shot_id: shot.id, version: shot.version, storage_path: path, size_bytes: blob.size,
-      team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString() };
+      team: shot.team || S.myTeam || null, uploaded_by: S.user.id, uploaded_at: new Date().toISOString(), ...deckCol(shot) };
     // status "saved" clears an earlier too_big of this slide; without the column (before the SQL) save without it
     let r = await S.sb.from("slide_files").upsert(Object.assign({ status: "saved" }, row), { onConflict: "file_key,slide_id" });
     if (r.error && /status/.test(r.error.message || "")) r = await S.sb.from("slide_files").upsert(row, { onConflict: "file_key,slide_id" });
@@ -2405,7 +2467,8 @@ async function markReady() {
     if (up.error) throw up.error;
     const ins = await S.sb.from("slide_shots").insert({
       file_key: key, project: projectName(), slide_id: cur.id, slide_number: cur.alt || cur.n, alternative_of: cur.alt || null, total_slides: S.slides.length,
-      version: version, designer: displayName(S.user), team: S.myTeam || null, note: (!$("noteField").hidden && $("note").value.trim()) || null, image_path: path, details: details
+      version: version, designer: displayName(S.user), team: S.myTeam || null, note: (!$("noteField").hidden && $("note").value.trim()) || null, image_path: path, details: details,
+      ...deckCol()
     }).select().single();
     if (ins.error) throw ins.error;
     S.latest[cur.id] = ins.data;
@@ -2481,18 +2544,22 @@ async function enterApp(user, team) {
   if (comp) { enterCompile(comp); return; }
   const dvSaved = deliverySaved();   // a compiled starter opened again: straight to its Drive upload (DMs). Customer files compiled in place (v2.77) open the app.
   if (dvSaved && !compiledMark() && await isDm()) { enterCompile({ order: dvSaved.order, starterId: null, delivery: true }); return; }
+  S.isDM = await isDm();   // before the deck question (v3.14: DMs always pick the deck)
   if (!docStore.get("slideqa.orderSet")) await askOrder();
   else {
     // The saved order was deleted (dashboard or 30-day retention): clear it and ask again instead of "Not to work" everywhere
     const gone = await savedOrderGone();
     if (gone) { clearSavedOrder(); await askOrder(gone); }
   }
+  // v3.14: an order with 2+ decks: which deck is this file? (asked once; saved next to the order in the document)
+  await loadDecks(orderKey());
+  if (S.multi && !deckSaved()) await askDeck();
   $("idBack").onclick = forgetOrder;
   if (!S.handlerAdded) {
     Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, debounce(refreshDeck, 250));
     S.handlerAdded = true;
   }
-  S.isDM = await isDm();   // DMs and active temporary DMs: compile bar, no clash banner (v2.77)
+  // S.isDM (DMs and active temporary DMs: compile bar, no clash banner, v2.77) was read before the order step
   // v3.02: read the deck, my sends and the distribution before the first render, so a slide never shows its place in the
   // file first and then jumps to its order position (the loading screen stays until then)
   try { await readDeck(); S.thumbKey = null; } catch (e) { say($("msg"), "Couldn't read the presentation: " + e.message, "err"); }
@@ -2536,7 +2603,123 @@ async function savedOrderGone() {
     return r.data.length ? null : id;
   } catch (e) { return null; }
 }
-const ORDER_KEYS = ["slideqa.orderSet", "slideqa.project", "slideqa.workfile", "slideqa.map", "slideqa.alt"];
+const ORDER_KEYS = ["slideqa.orderSet", "slideqa.project", "slideqa.workfile", "slideqa.map", "slideqa.alt", "slideqa.deck"];
+/* ---------- Multiple decks per order (v3.14, 18 Dec 2026; Figma 1860:23453, 1860:23510, compile 1668:3501 row F) ----------
+   An order can have several decks (order_decks, written by the dashboard's Assign order). Each file is one deck: the first open
+   asks which one ("Which deck is this?", skipped for a designer assigned in one deck only) and keeps the answer in the document
+   (slideqa.deck, next to the order). Assignments, sends, positions, versions, slide files, stages, compile and the Drive upload
+   then use that deck only. An order without deck rows (or with one) is one deck and works exactly as before: deck columns are
+   read only once order_decks is readable (S.decksOn) and written only when the order has 2+ decks (S.multi). */
+const deckNo = (r) => Number(r && r.deck_no) || 1;
+const inDeck = (r) => !S.multi || deckNo(r) === S.deck;
+const dcols = (cols) => (S.decksOn ? cols + ",deck_no" : cols);
+const deckCol = (r) => (S.multi ? { deck_no: r && r.deck_no ? deckNo(r) : S.deck } : {});
+const stageNamesOf = (rows) => [...new Set((rows || []).map((a) => a.stage).filter(Boolean))];
+const curDeck = () => (S.decks || []).find((d) => d.no === S.deck) || { no: S.deck || 1, name: "" };
+const deckFull = (d) => "Deck " + d.no + (d.name ? " \u00B7 " + d.name : "");
+const deckFolder = () => { const d = curDeck(); return (String(d.name || "").replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120)) || "Deck " + d.no; };
+const deckArg = () => (S.multi ? { deck: { no: S.deck, folder: deckFolder() } } : {});
+function deckSaved() { const n = Number(docStore.get("slideqa.deck")) || 0; return (S.decks || []).some((d) => d.no === n) ? n : 0; }
+async function loadDecks(id) {
+  S.decks = []; S.multi = false; S.deck = 1;
+  if (!/^\d+$/.test(id || "")) return;
+  try {
+    const r = await S.sb.from("order_decks").select("deck_no,name").eq("order_key", id).order("deck_no");
+    S.decksOn = !r.error;
+    if (!r.error) S.decks = (r.data || []).map((d) => ({ no: Number(d.deck_no) || 1, name: d.name || "" }));
+  } catch (e) { S.decksOn = false; }
+  S.multi = S.decks.length >= 2;
+  if (S.multi) S.deck = deckSaved() || 1;
+}
+// Per deck of the order's current stage: Uploaded (deliveries, DMs only) > Compiled (order_stages.compiled_at) > x/y approved.
+// mine = the decks I'm assigned in (a designer in one deck isn't asked).
+async function deckStatuses(order) {
+  const [as, sh, dl, os] = await Promise.all([
+    S.sb.from("slide_assignments").select("*").in("order_key", orderKeys(order)),
+    shotsOfOrder(dcols("id,slide_number,alternative_of,status,created_at,stage"), order),
+    S.sb.from("deliveries").select(dcols("stage")).eq("order_key", order),
+    S.sb.from("order_stages").select("*").eq("order_key", order)]);
+  const rows = currentStageRows(((as && as.data) || []).filter((a) => orderId(a.order_key) === order));
+  const stage = (rows.find((a) => a.stage) || {}).stage || "", by = {};
+  (S.decks || []).forEach((d) => {
+    const pos = new Set(rows.filter((a) => deckNo(a) === d.no).flatMap((a) => (a.slides || []).map(Number))), latest = {};
+    (((sh && sh.data) || [])).filter((r) => deckNo(r) === d.no && !r.alternative_of && pos.has(r.slide_number) && (!stage || !r.stage || r.stage === stage))
+      .forEach((r) => { const c = latest[r.slide_number]; if (!c || String(r.created_at) > String(c.created_at)) latest[r.slide_number] = r; });
+    const ok = Object.values(latest).filter((r) => r.status === "approved").length;
+    const up = !(dl && dl.error) && ((dl && dl.data) || []).some((x) => x.stage === stage && deckNo(x) === d.no);
+    const rec = !(os && os.error) && ((os && os.data) || []).find((x) => x.stage === stage && deckNo(x) === d.no);
+    // slides in the deck (deck question): the stage's base_count for this deck (Assign dialog's Slides field), else the
+    // deck's last final file, else its highest assigned slide
+    const prev = !(os && os.error) ? ((os && os.data) || []).filter((x) => deckNo(x) === d.no && Number(x.final_count) > 0).sort((a, b) => String(b.delivered_at || "").localeCompare(String(a.delivered_at || "")))[0] : null;
+    const slides = (rec && Number(rec.base_count) > 0) ? Number(rec.base_count) : prev ? Number(prev.final_count) : (pos.size ? Math.max(...pos) : 0);
+    by[d.no] = Object.assign(up ? { kind: "up" } : rec && rec.compiled_at ? { kind: "compiled" } : { kind: "n", approved: ok, total: pos.size }, { slides });
+  });
+  const mine = [...new Set(rows.filter((a) => a.assignee_id === S.user.id && (a.slides || []).length).map(deckNo))];
+  return { by, mine, stage };
+}
+// "Which deck is this?" (Figma 1860:23453 / 1876:4151). opts.change: from a pencil (Cancel goes back; a new deck reloads).
+function askDeck(opts) {
+  opts = opts || {};
+  return new Promise(async (resolve) => {
+    let st = { by: {}, mine: [] };
+    try { st = await deckStatuses(orderKey()); } catch (e) { console.warn("Slideshot decks:", e); }
+    if (!opts.change && !S.isDM && st.mine.length === 1) { docStore.set("slideqa.deck", String(st.mine[0])); S.deck = st.mine[0]; return resolve(); }   // assigned in one deck only
+    const back = !$("compileView").hidden ? "compileView" : "appView";
+    doneLoading(); ["appView", "orderView", "compileView"].forEach((v) => { $(v).hidden = true; }); $("deckView").hidden = false;
+    $("dkOrder").textContent = shownOrder(projectName());
+    $("deckSub").textContent = "This order has " + S.decks.length + " decks. Which one is this file?";
+    document.querySelectorAll(".foot-name").forEach((el) => { el.textContent = displayName(S.user); });
+    document.querySelectorAll(".foot-team").forEach((el) => { el.textContent = S.myTeam || ""; });
+    const sel = $("deckSel"), err = (m) => { $("deckErr").textContent = m || ""; sel.setAttribute("aria-invalid", m ? "true" : "false"); };
+    sel.innerHTML = '<option value="">Select a deck</option>';
+    S.decks.forEach((d) => {
+      const o = new Option(deckFull(d), String(d.no)), x = st.by[d.no];
+      o.dataset.label = d.name || "Deck " + d.no; if (d.name) o.dataset.kicker = "Deck " + d.no;
+      if (x && x.slides) { o.dataset.stat = x.slides + (x.slides === 1 ? " slide" : " slides"); o.dataset.tone = "reg"; }   // the deck's size, to match the open file (Uda, 18 Dec 2026)
+      sel.append(o);
+    });
+    sel.value = opts.change ? String(S.deck) : ""; err("");
+    sel.onchange = () => err("");
+    const close = () => { $("deckView").hidden = true; $(back).hidden = false; if (back === "appView") render(); resolve(null); };
+    $("deckCancel").onclick = opts.change ? close : forgetOrder;   // first open: back to "Which order is this?"
+    $("deckForm").onsubmit = (e) => {
+      e.preventDefault();
+      const n = Number(sel.value) || 0; if (!n) { err("Choose the deck of this file."); sel.focus(); return; }
+      if (opts.change) {
+        if (n === S.deck) { close(); return; }
+        // Positions and alternatives picked in this file belong to the old deck; sends already made stay there
+        const stt = Office.context.document.settings;
+        ["slideqa.map", "slideqa.alt"].forEach((k) => { try { stt.remove(k); } catch (e2) {} });
+        stt.set("slideqa.deck", String(n)); $("deckBtn").disabled = true;
+        stt.saveAsync(() => location.reload());
+        return;
+      }
+      docStore.set("slideqa.deck", String(n)); S.deck = n;
+      $("deckView").hidden = true;
+      resolve();
+    };
+    setTimeout(() => sel.focus(), 50);
+  });
+}
+function changeDeck() { askDeck({ change: true }); }
+// "Other decks in this order" (Figma 1879:4092): closed by default; rows "Deck 2 · name   5/8 approved | Compiled | Uploaded"
+const DK_SVG = { chevup: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M9.8501 8.27862C10.0119 8.44041 10.2742 8.44041 10.4359 8.27862C10.5977 8.11682 10.5977 7.85456 10.4359 7.69277L6.58585 3.84267C6.26227 3.51912 5.73773 3.51912 5.41415 3.84267L1.56405 7.69277C1.40226 7.85456 1.40226 8.11682 1.56405 8.27862C1.72585 8.44041 1.98811 8.44041 2.1499 8.27862L6 4.42852L9.8501 8.27862Z" fill="#5C6480"/></svg>', dot: '<svg width="4" height="4" viewBox="0 0 4 4" fill="none" aria-hidden="true"><path d="M0.5 2C0.5 1.17383 1.17383 0.5 2 0.5C2.82617 0.5 3.5 1.17383 3.5 2C3.5 2.82617 2.82617 3.5 2 3.5C1.17383 3.5 0.5 2.82617 0.5 2Z" fill="#C2CCDB"/></svg>' };
+async function renderOtherDecks(reload) {
+  const box = $("cpOther"); box.hidden = !S.multi; if (!S.multi) return;
+  const btn = $("cpOtherBtn"), list = $("cpOtherList");
+  btn.onclick = () => { CB.odkOpen = !CB.odkOpen; renderOtherDecks(); };
+  btn.setAttribute("aria-expanded", CB.odkOpen ? "true" : "false"); list.hidden = !CB.odkOpen;
+  if (reload || !CB.odk) { try { CB.odk = await deckStatuses(orderKey()); } catch (e) { CB.odk = { by: {} }; } }
+  list.innerHTML = "";
+  S.decks.filter((d) => d.no !== S.deck).forEach((d) => {
+    const r = document.createElement("div"); r.className = "cp-odk-r"; const x = (CB.odk && CB.odk.by[d.no]) || null;
+    const sp = (cls, t) => { const e = document.createElement("span"); e.className = cls; e.textContent = t; return e; };
+    const nm = sp("nm", d.name || ""); nm.title = deckFull(d);
+    r.append(sp("no", "Deck " + d.no)); r.insertAdjacentHTML("beforeend", DK_SVG.dot); r.append(nm,
+      !x ? sp("st", "") : x.kind === "up" ? sp("st ok", "Uploaded") : x.kind === "compiled" ? sp("st wait", "Compiled") : sp("st", x.approved + "/" + x.total + " approved"));
+    list.append(r);
+  });
+}
 function clearSavedOrder() {
   const st = Office.context.document.settings;
   ORDER_KEYS.forEach((k) => { try { st.remove(k); } catch (e) {} });
@@ -2852,7 +3035,7 @@ function cpShow(steps, problems, btn, btn2) {
       txt.append(rows);
     }
     (st.subs || []).forEach((t) => { const q = document.createElement("p"); q.className = "cp-sub" + (st.xs ? " xs" : ""); q.textContent = t; txt.append(q); });
-    if (st.action) { const b = document.createElement("button"); b.type = "button"; b.className = "cp-act"; b.textContent = st.action.label; b.onclick = st.action.fn; txt.append(b); }
+    (st.actions || (st.action ? [st.action] : [])).forEach((a) => { const b = document.createElement("button"); b.type = "button"; b.className = "cp-act" + (a.cls ? " " + a.cls : ""); b.textContent = a.label; b.onclick = a.fn; txt.append(b); });
     if (st.kind === "err" && problems && problems.length && i === steps.length - 1) {
       const ul = document.createElement("ul"); ul.className = "cp-problems";
       (problems.length > 8 ? problems.slice(0, 8).concat(["…and " + (problems.length - 8) + " more."]) : problems).forEach((t) => {
@@ -2983,26 +3166,29 @@ const CB_SVG = {
   chevup: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M13.1335 11.0382C13.3492 11.2539 13.6989 11.2539 13.9146 11.0382C14.1303 10.8224 14.1303 10.4728 13.9146 10.257L8.78113 5.12356C8.34969 4.69216 7.65031 4.69216 7.21887 5.12356L2.0854 10.257C1.86968 10.4728 1.86968 10.8224 2.0854 11.0382C2.30113 11.2539 2.65081 11.2539 2.86654 11.0382L8 5.90469L13.1335 11.0382Z" fill="#5C6480"/></svg>'
 };
 Object.assign(CP_SVG, { rotate: CB_SVG.rotate, tree: CB_SVG.tree });
-function compiledMark() { try { const v = docStore.get("slideshot.compiled"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && o.order ? o : null; } catch (e) { return null; } }
+function compiledMark() { try { const v = docStore.get("slideshot.compiled"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && o.order && (!S.multi || (Number(o.deck) || 1) === S.deck) ? o : null; } catch (e) { return null; } }
 const fmtWhen = (at) => { try { return new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return ""; } };
 const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); return f(z.cx) + " × " + f(z.cy) + " in"; };
 // What the current stage needs: its assigned positions, the latest sent slide for each, its alternatives, and what blocks compiling
 async function stagePlan(order) {
   const [sh, fi, as, dl, os] = await Promise.all([
-    shotsOfOrder(SHOT_COLS, order),
+    shotsOfOrder(shotCols(), order),
     readPaged(() => S.sb.from("slide_files").select("*").eq("order_key", order).order("id"), "slide files"),
     S.sb.from("slide_assignments").select("*").in("order_key", orderKeys(order)),
-    S.sb.from("deliveries").select("stage,uploaded_at").eq("order_key", order),
+    S.sb.from("deliveries").select(dcols("stage,uploaded_at")).eq("order_key", order),
     S.sb.from("order_stages").select("*").eq("order_key", order)]);
   if (sh.error) throw sh.error;
   if (as.error) throw as.error;
-  const rows = currentStageRows((as.data || []).filter((a) => orderId(a.order_key) === order));
-  const stage = (rows.find((a) => a.stage) || {}).stage || "First Draft", si = stageIndex(stage);
+  // v3.14: 2+ decks: this file's deck only (the stage is the order's, from every deck's rows)
+  if (S.multi) { [fi, dl, os].forEach((r) => { if (r && !r.error && r.data) r.data = r.data.filter(inDeck); }); sh.data = (sh.data || []).filter(inDeck); }
+  const orderRows = (as.data || []).filter((a) => orderId(a.order_key) === order), topRows = currentStageRows(orderRows);
+  const rows = topRows.filter(inDeck);
+  const stage = (topRows.find((a) => a.stage) || {}).stage || "First Draft", si = stageIndex(stage);
   // A slide counts for this stage when it was sent after the stage started (v2.86, pilot order #354513: the First Draft was
   // uploaded to Drive after the Revision 1 slides were sent, so "after the last earlier upload" dropped every revised slide).
   // Start = the earlier of: when the stage was first assigned (its rows' created_at; the dashboard keeps it when adjusting)
   // and the last Drive upload of an earlier stage. No earlier stage at all: every slide counts.
-  const ordRows = (as.data || []).filter((a) => orderId(a.order_key) === order);
+  const ordRows = orderRows.filter(inDeck);
   const upTo = ((dl && !dl.error && dl.data) || []).filter((d) => { const i = stageIndex(d.stage); return i >= 0 && i < si; }).map((d) => String(d.uploaded_at || "")).filter(Boolean).sort().pop() || "";
   const earlier = !!upTo || ordRows.some((a) => a.stage && stageIndex(a.stage) >= 0 && stageIndex(a.stage) < si);
   const assigned = rows.map((a) => String(a.created_at || "")).filter(Boolean).sort()[0] || "";
@@ -3012,7 +3198,7 @@ async function stagePlan(order) {
   const recs = os && !os.error ? os.data || [] : [], explicit = recs.some((r) => r.stage === stage);
   const delivered = {}; ((dl && !dl.error && dl.data) || []).forEach((d) => { if (!delivered[d.stage]) delivered[d.stage] = d.uploaded_at; });
   const orderShots = (sh.data || []).filter((r) => orderId(r.project) === order);
-  const model = explicit && window.SlideStages ? SlideStages.model({ shots: orderShots, rows: ordRows, stages: recs, delivered, fallback: stage }) : null;
+  const model = explicit && window.SlideStages ? SlideStages.model({ shots: orderShots, rows: ordRows, stages: recs, delivered, stageNames: stageNamesOf(orderRows), fallback: stage }) : null;
   const fresh = model ? (r) => model.stageOf(r) === stage : (r) => !since || String(r.created_at) > since;
   const newer = (r, c) => (model ? String(r.created_at) > String(c.created_at) : r.version > c.version);
   const latest = {}, first = {};
@@ -3079,6 +3265,7 @@ async function stagePlan(order) {
   alts.forEach((r) => { if (isBig(r)) big.push({ kind: "alt", label: "Alternative " + r.label, designer: r.designer, size: r.big, link: r.file && r.file.drive_link }); });
   return { order, stage, since, positions, items: items.filter((i) => !isBig(i.r)), news: news.filter((i) => !isBig(i.r)), alts: alts.filter((r) => !isBig(r)),
     sample: sample.filter((i) => !isBig(i.r)), big, people, problems: [...new Set(problems)], explicit: !!model, base, approved, total,
+    deck: S.multi ? S.deck : null, deckSize: S.multi ? Number((recs.find((r) => r.stage === stage) || {}).base_count) || base || null : null,
     maxPos: every.length ? every[every.length - 1] : 0, minPos: every.length ? every[0] : 0 };
 }
 // The bar in the dock (Figma "Compile slide": Not complete / Compiling / Ready); DMs and active temporary DMs only
@@ -3116,6 +3303,9 @@ function renderCbar() {
 function openStageCompile() {
   $("appView").hidden = true; $("compileView").hidden = false;
   $("cpOrder").textContent = "#" + orderKey();
+  $("cpDeck").hidden = !S.multi;
+  if (S.multi) { const d = curDeck(); $("cpDeckNo").textContent = "Deck " + d.no; $("cpDeckName").textContent = d.name || ""; $("cpDeckEdit").onclick = changeDeck; }
+  CB.odkOpen = false; CB.deckOk = false; renderOtherDecks(true);
   const bar = $("cpBar"); bar.hidden = false; bar.querySelector(".cbar-r").innerHTML = CB_SVG.chevup; bar.onclick = closeStageCompile;
   $("cpFlow").hidden = false; $("dv").hidden = true; $("dvDone").hidden = true;
   window.scrollTo(0, 0); CB.again = false; CB.mode = null; CB.anyway = false;
@@ -3185,6 +3375,13 @@ async function stageCheck() {
   let p;
   try { p = CB.plan = await stagePlan(orderKey()); CB.err = false; CB.loaded = true; CB.ids = await deckIds(); }
   catch (e) { stop("Couldn't load this order: " + (e.message || e) + ".", null, { label: "Check again", fn: stageCheck }); return; }
+  // F2 (v3.14): the file's slide count doesn't match the deck's (Assign order's Slides, order_stages.base_count). Never blocks.
+  if (S.multi && !CB.deckOk && p.deckSize && !onlyFile(p)) {
+    const have = CB.ids.length - cbOldAlts(p);
+    if (have !== p.deckSize) return cpShow([{ icon: "triangleWarn", kind: "warn dk", text: "Possibly wrong deck", xs: true,
+      subs: ["Deck " + S.deck + " has " + plural(p.deckSize, "slide") + ". This file has " + have + ". Please check again and open the correct deck."],
+      actions: [{ label: "Select the deck again", fn: changeDeck, cls: "brand" }, { label: "Continue anyway", fn: () => { CB.deckOk = true; stageCheck(); }, cls: "brand" }] }]);
+  }
   if (!p.total) return stop("No slides are assigned for " + p.stage + " yet.");
   if (p.problems.length) return stop("Not ready yet. Every slide must be approved and saved for compile.", p.problems);
   const of = onlyFile(p);
@@ -3213,7 +3410,7 @@ async function stageCheck() {
   const mk = compiledMark();
   if (mk && mk.order === p.order && mk.stage === p.stage && !CB.again) {
     // C8: compiled before. Replace reads the comments first (stageConfirm), like a first compile.
-    cpShow([cbHead(p), { icon: "done", text: "This file was compiled for " + p.stage + (mk.at ? " on " + fmtWhen(mk.at) : "") + "." }].concat(fccSteps(p)), null,
+    cpShow([cbHead(p), { icon: "done", text: "This file was compiled for " + (S.multi ? "Deck " + S.deck + " \u00B7 " : "") + p.stage + (mk.at ? " on " + fmtWhen(mk.at) : "") + "." }].concat(fccSteps(p)), null,
       { label: "Continue to upload", fn: stageToDrive }, { label: "Replace", fn: () => { CB.again = true; stageConfirm(true); } });
     fccRun(false);
     return;
@@ -3291,7 +3488,7 @@ async function stageConfirm(reading) {
   if (CB.cmt && CB.cmt.err) warns.push({ icon: "triangleWarn", kind: "warn", text: "Couldn't read the customer comments in this file." });
   // v2.98: a revision starts from the deck of the stage before; with another slide count, new slides land at other numbers
   const have = ids.length - cbOldAlts(p);
-  if (p.base && have !== p.base) warns.push({ icon: "triangleWarn", kind: "warn", text: "This file has " + plural(have, "slide") + ", but " + p.stage + " starts from a deck of " + plural(p.base, "slide") + ".",
+  if (p.base && have !== p.base && !S.multi) warns.push({ icon: "triangleWarn", kind: "warn", text: "This file has " + plural(have, "slide") + ", but " + p.stage + " starts from a deck of " + plural(p.base, "slide") + ".",
     subs: [(p.news || []).length ? "New slides are added after this file's last slide, so their numbers may not match." : baseFileHint(p.stage) + "."] });
   if (warns.length && !CB.anyway) {
     warns[warns.length - 1].action = { label: "Continue anyway", fn: () => { CB.anyway = true; confirmScreen(); } };
@@ -3452,7 +3649,7 @@ function logError(row, e) {
   try {
     if (!S.sb || !S.user) return;
     const d = (window.Office && Office.context && Office.context.diagnostics) || {};
-    const rec = Object.assign({ user_id: S.user.id, app_version: APP_VERSION, office_platform: d.platform || null, office_version: d.version || null }, row, errParts(e));
+    const rec = Object.assign({ user_id: S.user.id, app_version: APP_VERSION, office_platform: d.platform || null, office_version: d.version || null }, deckCol(), row, errParts(e));
     Promise.resolve(S.sb.from("compile_errors").insert(rec)).then((r) => { if (r && r.error) console.warn("Slideshot error log:", r.error.message || r.error); }, (x) => console.warn("Slideshot error log:", x));
   } catch (x) { console.warn("Slideshot error log:", x); }
 }
@@ -3635,11 +3832,12 @@ async function runStage() {
       CB.trimmed = true;
     }
     // altLabels: which alternative is which slide, for order_stages.alt_positions after the Drive upload
-    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode,
+    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode, deck: S.multi ? S.deck : undefined,
       altLabels: alts.map((r, k) => [r.label, CB.altIds[k]]).filter((x) => x[1]),
       checks: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).filter((x) => x.id) },
       CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).concat(CB.bigKeep || []), deck: CB.deck || null } : {})));
     CB.cache = {}; CB.again = false; CB.targets = null; CB.cmt = null;
+    markCompiled(p);   // v3.14: order_stages.compiled_at, so the dashboard and other decks' files show "Compiled"
     const lost = CB.cmtLost || [];
     cpShow([cbHead(p), { icon: "done", text: CB.mode === "only" ? "Completed. This file now has only the approved slides." : "Completed. The slides have been updated with the approved versions." }].concat(
       lost.length ? [{ icon: "triangleWarn", kind: "warn", text: "Customer comments on " + (lost.length === 1 ? "slide " : "slides ") + listText(lost) + " couldn't be kept.", subs: ["Copy them from the customer's file if they're needed."] }] : [],
@@ -3654,6 +3852,12 @@ async function runStage() {
     logRow(CB.done < total && CB.step !== "targets" && CB.step !== "alts" ? CB.done : null, CB.step || "unknown", e, { result: "stopped" });
     confirmScreen({ fail: nx, reason: errReason(where === "Deleting the other slides" ? "" : where, CB.step, e) });   // D2 (v2.92): the same screen with Try again
   } finally { CB.busy = false; }
+}
+function markCompiled(p) {
+  if (!S.decksOn) return;
+  let q = S.sb.from("order_stages").update({ compiled_at: new Date().toISOString() }).eq("order_key", String(p.order)).eq("stage", p.stage);
+  if (S.multi) q = q.eq("deck_no", S.deck);
+  Promise.resolve(q).then((r) => { if (r && r.error) console.warn("Slideshot compiled_at:", r.error.message || r.error); renderOtherDecks(true); }, (e) => console.warn("Slideshot compiled_at:", e));
 }
 // Continue to upload: the Drive form (D-series) with this stage preselected
 function stageToDrive() {
@@ -3751,7 +3955,7 @@ function fccPaint() {
   if (st === "checking") txt.append(el("p", "fcc-sum", "Comparing " + plural(n, "compiled slide") + " with the customer’s original…"));
   else if (st === "ok") txt.append(el("p", "fcc-sum", "All slides match the original"));
   else if (st === "none") {
-    txt.append(el("p", "fcc-sum", "Choose the customer’s original file to check the " + plural(n, "compiled slide") + "."));
+    txt.append(el("p", "fcc-sum", S.multi ? "Slideshot compares the " + plural(n, "compiled slide") + " with the customer’s original before you upload." : "Choose the customer’s original file to check the " + plural(n, "compiled slide") + "."));
     const b = el("button", "fcc-pick"); b.type = "button"; b.innerHTML = CMP_ICON.plus16; b.append(el("span", null, "Choose original"));
     b.onclick = () => { FCC.pick = true; $("cmpFile").click(); }; txt.append(b);
   } else if (st === "error") {
@@ -3854,6 +4058,14 @@ function dvShowDone(d, replaced) {
   const t = $("dvDoneText"), b = document.createElement("strong"); b.textContent = d.fileName;
   t.textContent = ""; t.append(b, document.createTextNode(replaced ? " has been replaced on Google Drive. Anyone at 24Slides with the link can open it." : " is on Google Drive. Anyone at 24Slides with the link can open it."));
   $("dvLink").href = d.link; $("dvLink").textContent = d.link; $("dvCopy").textContent = "Copy link";
+  // v3.14: "Deck 1 is ready to share!"; the last deck of the stage (F1, Figma 1876:3965): "All 3 decks are on Drive" + Order folder
+  const f1 = S.multi && !!d.all;
+  $("dvDoneT").textContent = !S.multi ? "Deck is ready to share!" : f1 ? "All " + S.decks.length + " decks are on Drive" : "Deck " + S.deck + " is ready to share!";
+  if (f1) t.textContent = "Order #" + DV.order + " \u00B7 " + d.stage + " is complete. The order folder holds one folder per deck. Share it with the PM.";
+  $("dvFolder").hidden = !(f1 && d.folder);
+  if (f1 && d.folder) { $("dvFolderLink").href = d.folder; $("dvFolderLink").textContent = d.folder; $("dvFolderCopy").textContent = "Copy link"; $("dvFolderCopy").onclick = () => copyLink(d.folder, $("dvFolderCopy")); }
+  $("dvLinkT").textContent = f1 ? "This deck \u00B7 " + (curDeck().name || "Deck " + S.deck) : "File link";
+  $("dvReplace").hidden = f1;
   dvPrevShow(); dvExtraShow();
 }
 async function enterDelivery(order) {
@@ -3861,7 +4073,7 @@ async function enterDelivery(order) {
   const saved = deliverySaved() || {};
   if (!saved.order) docStore.set("slideshot.delivery", JSON.stringify({ order }));
   let list = [];
-  try { const r = await S.sb.from("deliveries").select("stage,name,link,uploaded_at").eq("order_key", order).order("uploaded_at", { ascending: false }).limit(50); if (!r.error) list = r.data || []; } catch (e) {}
+  try { const r = await S.sb.from("deliveries").select(dcols("stage,name,link,uploaded_at")).eq("order_key", order).order("uploaded_at", { ascending: false }).limit(50); if (!r.error) list = (r.data || []).filter(inDeck); } catch (e) {}
   if (saved.link && saved.stage && !list.some((d) => d.stage === saved.stage)) list.push({ stage: saved.stage, name: saved.name, link: saved.link });
   DV.list = list;
   const top = Math.max(-1, ...list.map((d) => STAGES.indexOf(d.stage)));
@@ -3872,7 +4084,7 @@ async function enterDelivery(order) {
   try { const r = await S.sb.from("slide_assignments").select("stage").in("order_key", [order, "order #" + order]); if (!r.error && r.data) dm = (currentStageRows(r.data)[0] || {}).stage || ""; } catch (e) {}
   // This file's stage, else the DM's stage, else the next one after the order's latest upload (First Draft for a new order)
   sel.value = saved.stage || (STAGES.indexOf(dm) > top ? dm : top < 0 ? "First Draft" : STAGES[Math.min(STAGES.length - 1, top + 1)]);
-  $("dvName").value = dvCleanName(saved.name || (list[0] && list[0].name) || "", order);
+  $("dvName").value = dvCleanName(saved.name || (list[0] && list[0].name) || (S.multi ? curDeck().name : "") || "", order);   // v3.14: a deck's file is named after the deck
   dvNameError("");
   sel.onchange = () => { dvWarn(null); dvBtnLabel(); dvPreview(); };
   $("dvName").oninput = () => { dvWarn(null); dvNameError(""); dvPreview(); };
@@ -3889,7 +4101,7 @@ async function enterDelivery(order) {
   DV.fonts = EMBED_FONTS ? await cmpGet("fonts:" + order) : null; dvFontsShow();
   DV.prev = saved.previews && saved.previews.link ? saved.previews : null;
   DV.pdf = saved.pdf && saved.pdf.link ? saved.pdf : null; DV.gs = saved.gs && saved.gs.link ? saved.gs : null;
-  if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileId: saved.fileId, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx" });
+  if (saved.link && saved.stage) dvShowDone({ stage: saved.stage, name: saved.name, link: saved.link, fileId: saved.fileId, fileName: order + "_" + saved.name + "_" + saved.stage + ".pptx", all: saved.all, folder: saved.folder });
   else dvShowForm();
 }
 function copyLink(text, btn) {
@@ -4104,19 +4316,25 @@ async function uploadFinal() {
     dvBar("Reading the file…", 0);
     let blob = await readWholeFile((f) => dvBar("Reading the file…", f));
     if (DV.fonts && DV.fonts.fonts && DV.fonts.fonts.length) { step = "fonts"; dvBar("Adding the embedded fonts…", null); blob = (await addFonts(blob, DV.fonts)).blob; }
-    step = "start"; const st = await driveCall("start", { order: DV.order, stage, name, size: blob.size });
+    step = "start"; const st = await driveCall("start", Object.assign({ order: DV.order, stage, name, size: blob.size }, deckArg()));
     const prog = upProgress(st.replacing ? "Replacing" : "Uploading", blob.size);
     step = "upload"; let up; try { up = await drivePut(st.uploadUrl, blob, prog); } finally { prog.stop(); }
-    step = "finish"; const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name });
+    step = "finish"; const fin = await driveCall("finish", Object.assign({ fileId: up.id, order: DV.order, stage, name }, deckArg()));
     DV.size = blob.size;
     recordStageDeck(DV.order, stage, mk);   // v2.98, fire and forget
-    docStore.set("slideshot.delivery", JSON.stringify({ order: DV.order, stage, name, link: fin.link, fileId: up.id }));
+    // v3.14 (F1): the last deck of the stage on Drive: "All 3 decks are on Drive" + the stage folder
+    let all = false; const folder = fin.stageFolderLink || "";
+    if (S.multi) {
+      try { const r = await S.sb.from("deliveries").select("deck_no").eq("order_key", DV.order).eq("stage", stage); if (!r.error) { const have = new Set((r.data || []).map(deckNo)); have.add(S.deck); all = S.decks.every((x) => have.has(x.no)); } } catch (e) {}
+      renderOtherDecks(true);
+    }
+    docStore.set("slideshot.delivery", JSON.stringify(Object.assign({ order: DV.order, stage, name, link: fin.link, fileId: up.id }, S.multi ? { deck: S.deck, all, folder } : {})));
     DV.list = DV.list.filter((d) => d.stage !== stage).concat([{ stage, name, link: fin.link }]);
     const opt = [...$("dvStage").options].find((o) => o.value === stage); if (opt) opt.textContent = stage + " · uploaded";
     dvLock(false);
     const also = saveAs(), gs = also.gs && blob.size <= GS_MAX;
     DV.prev = null; DV.pdf = also.pdf ? { wait: true } : null; DV.gs = gs ? { wait: true } : also.gs ? { skip: "Not made: Google Slides takes files up to 100MB. This file is " + mbText(blob.size) + "." } : null;
-    dvShowDone({ stage, name, link: fin.link, fileName: fin.name, fileId: up.id }, st.replacing);
+    dvShowDone({ stage, name, link: fin.link, fileName: fin.name, fileId: up.id, all, folder }, st.replacing);
     $("dvDoneTitle").focus({ preventScroll: true });
     runExtras(stage, { gs, pdf: also.pdf, jpg: true });   // the link is ready now; the rest follows (never undoes the upload)
   } catch (e) {
@@ -4138,8 +4356,9 @@ async function recordStageDeck(order, stage, mk) {
     // v3.06: a Sample Draft also records the customer's deck size (its base_count = the deck when it started), which the First
     // Draft starts from: the slide count before Only approved slides deleted the rest, else this file's count (Keep all slides)
     if (stage === "Sample Draft") { const own = mk && mk.order === order && mk.stage === stage; const d = own && mk.mode === "only" ? Number(mk.deck) || 0 : own ? ids.length : 0; if (d) rec.base_count = d; }
-    const { data, error } = await S.sb.from("order_stages").update(rec)
-      .eq("order_key", key).eq("stage", stage).select("stage");
+    let uq = S.sb.from("order_stages").update(rec).eq("order_key", key).eq("stage", stage);
+    if (S.multi) uq = uq.eq("deck_no", S.deck);   // v3.14: this deck's record
+    const { data, error } = await uq.select("stage");
     if (error) throw error;
     if (!(data || []).length) console.info("Slideshot: no order_stages row for", stage, "(order without explicit stages)");
   } catch (e) { console.warn("Slideshot stage deck:", e); logError({ kind: "drive", order_key: String(order || "").replace(/\D/g, ""), stage, step: "stage_deck", result: "continued" }, e); }
@@ -4174,7 +4393,7 @@ async function uploadPreviews(order, stage) {
   }
   const total = jpgs.reduce((t, j) => t + j.blob.size, 0);
   let st;
-  try { st = await driveCall("previews", { order, stage, files: jpgs.map((j) => ({ name: j.name, size: j.blob.size })) }); }
+  try { st = await driveCall("previews", Object.assign({ order, stage, files: jpgs.map((j) => ({ name: j.name, size: j.blob.size })) }, deckArg())); }
   catch (e) { if (/unknown action/i.test(e.message || "")) throw new Error("the Drive upload function needs an update"); throw e; }
   const url = {}; (st.uploads || []).forEach((u) => { url[u.name] = u.uploadUrl; });
   const prog = upProgress("Uploading previews", total);
@@ -4232,11 +4451,11 @@ async function uploadPdf(stage) {
   const d = DV.last || {};
   dvBar("Making the PDF\u2026", 0);
   const blob = await readWholeFile((f) => dvBar("Making the PDF\u2026", f), true);
-  const st = await driveCall("start", { order: DV.order, stage, name: d.name, size: blob.size, kind: "pdf" });
+  const st = await driveCall("start", Object.assign({ order: DV.order, stage, name: d.name, size: blob.size, kind: "pdf" }, deckArg()));
   if (st.kind !== "pdf" || !/\.pdf$/i.test(st.fileName || "")) throw new Error("the Drive upload function needs an update");   // an older function would aim at the .pptx
   const prog = upProgress("Uploading PDF", blob.size);
   let up; try { up = await drivePut(st.uploadUrl, blob, prog, "application/pdf"); } finally { prog.stop(); }
-  const fin = await driveCall("finish", { fileId: up.id, order: DV.order, stage, name: d.name, kind: "pdf" });
+  const fin = await driveCall("finish", Object.assign({ fileId: up.id, order: DV.order, stage, name: d.name, kind: "pdf" }, deckArg()));
   return { link: fin.link };
 }
 // One after the other (one progress bar): Google Slides, PDF, slide JPGs. Each keeps its own result; confetti when all are done.
@@ -4355,6 +4574,7 @@ Office.onReady(async (info) => {
   document.querySelectorAll(".foot-top").forEach((b) => { b.onclick = () => setFootOpen(!S.footOpen); });
   document.querySelectorAll(".foot-signout").forEach((b) => { b.onclick = async () => { setFootOpen(false); await signOutSafe(); showLogin(); }; });
   $("orderEdit").onclick = changeOrder;
+  $("deckEdit").onclick = changeDeck;
 
   const { data } = await S.sb.auth.getSession();
   if (data.session) afterSignIn(data.session.user); else showLogin();

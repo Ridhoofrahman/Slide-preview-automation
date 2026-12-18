@@ -20,6 +20,10 @@
 //                                           returns {folderLink, uploads: [{name, uploadUrl}]}; a file with the same name is
 //                                           replaced (same link), older JPGs not in the list are moved to the trash, and the
 //                                           folder is shared with the domain (its files inherit that).
+//   Multiple decks (dashboard 1.8 / panel v3.14, 18 Dec 2026): start, finish, slides and previews take an optional
+//   deck {no, folder} (only when the order has 2+ decks). Files then go to <order>/<stage>/<deck folder>/ (folder = the deck's
+//   name, else "Deck N"), finish records deliveries.deck_no (unique order_key + stage + deck_no, sql/order-decks.sql) and
+//   shares the stage folder with the domain, returning its link as stageFolderLink (the "Order folder" card).
 //   bigslide_start {order, slide, size}     v3.01 (pilot #354635): a designer's one-slide file over the 50 MB Supabase limit goes to
 //                                           <order>/Slides for compile/<order>_Slide <slide>.pptx (same name = replaced). Returns {uploadUrl, fileName}.
 //   bigslide_finish {fileId, order}         shares it with the domain, returns {link}. Both: a DM, an active temporary DM, or a
@@ -101,6 +105,19 @@ async function findOne(name: string, parent: string, mime?: string) {
   const r = await drive(`/files?${ALL}&includeItemsFromAllDrives=true&corpora=drive&driveId=${DRIVE_ID}&fields=files(id,name)&q=${encodeURIComponent(query)}`);
   return ((await r.json()).files || [])[0] || null;
 }
+// Multiple decks: {no, folder} from the request, or null for a single-deck order (today's paths)
+function deckOf(b: Record<string, unknown>): { no: number; folder: string } | null {
+  const d = (b.deck || null) as Record<string, unknown> | null;
+  if (!d) return null;
+  const no = Number(d.no), name = String(d.folder || "").trim();
+  if (!(no >= 1 && no <= 50) || !name || name.length > 120 || /[\\/:*?"<>|]/.test(name)) return null;
+  return { no, folder: name };
+}
+// The stage folder of an order, and inside it the deck's folder when there is one
+async function stageDir(order: string, stage: string, deck: { no: number; folder: string } | null) {
+  const stageId = await folder(stage, await folder(order, PARENT_ID));
+  return { stageId, dir: deck ? await folder(deck.folder, stageId) : stageId };
+}
 async function folder(name: string, parent: string): Promise<string> {
   const f = await findOne(name, parent, FOLDER);
   if (f) return f.id;
@@ -155,7 +172,7 @@ Deno.serve(async (req) => {
         if (!(size > 0)) return reply({ error: "Missing file size." }, 400);
         const pdf = b.kind === "pdf", TYPE = pdf ? PDF : PPTX;
         const fileName = `${order}_${name}_${stage}.${pdf ? "pdf" : "pptx"}`;
-        const stageId = await folder(stage, await folder(order, PARENT_ID));
+        const deck = deckOf(b), { dir: stageId } = await stageDir(order, stage, deck);
         const existing = await findOne(fileName, stageId);
         // Resumable session; the browser's Origin is passed on so Google allows the upload from the add-in (CORS)
         const origin = req.headers.get("origin") || ORIGINS[0];
@@ -165,7 +182,7 @@ Deno.serve(async (req) => {
         const r = await init;
         const uploadUrl = r.headers.get("location");
         if (!uploadUrl) throw new Error("Drive didn't return an upload URL");
-        return reply({ uploadUrl, fileName, path: `${order}/${stage}/${fileName}`, replacing: !!existing, kind: pdf ? "pdf" : "pptx" });
+        return reply({ uploadUrl, fileName, path: `${order}/${stage}/${deck ? deck.folder + "/" : ""}${fileName}`, replacing: !!existing, kind: pdf ? "pdf" : "pptx" });
       }
       case "finish": {
         const id = String(b.fileId || "");
@@ -176,15 +193,28 @@ Deno.serve(async (req) => {
           body: JSON.stringify({ type: "domain", domain: DOMAIN, role: "reader", allowFileDiscovery: false }) });
         const link = `https://drive.google.com/file/d/${id}/view`;
         // Record it (one row per order + stage; uploading the same stage again updates the row). The test page sends no order.
-        const order = String(b.order || ""), stage = String(b.stage || ""), name = String(b.name || "").trim();
+        const order = String(b.order || ""), stage = String(b.stage || ""), name = String(b.name || "").trim(), deck = deckOf(b);
+        let stageFolderLink: string | undefined;
         if (b.kind !== "pdf" && /^\d{3,9}$/.test(order) && /^(Sample Draft|First Draft|Revision \d{1,2})$/.test(stage) && name) {
           const meta = (u.user.user_metadata || {}) as Record<string, unknown>;
-          const { error } = await admin.from("deliveries").upsert({ order_key: order, stage, name, file_name: f.name, file_id: id, link,
-            size_bytes: Number(f.size) || null, uploaded_by: u.user.id, uploaded_by_name: String(meta.name || u.user.email || ""), uploaded_at: new Date().toISOString() },
-            { onConflict: "order_key,stage" });
+          const row: Record<string, unknown> = { order_key: order, stage, name, file_name: f.name, file_id: id, link,
+            size_bytes: Number(f.size) || null, uploaded_by: u.user.id, uploaded_by_name: String(meta.name || u.user.email || ""), uploaded_at: new Date().toISOString() };
+          if (deck) row.deck_no = deck.no;
+          let { error } = await admin.from("deliveries").upsert(row, { onConflict: deck ? "order_key,stage,deck_no" : "order_key,stage" });
+          // Single-deck order after sql/order-decks.sql: the unique key is (order_key, stage, deck_no), deck_no defaults to 1
+          if (error && !deck) ({ error } = await admin.from("deliveries").upsert(Object.assign(row, { deck_no: 1 }), { onConflict: "order_key,stage,deck_no" }));
           if (error) console.error("drive-upload: deliveries not recorded:", error);
+          if (deck) {
+            // The stage folder holds one folder per deck: shared with the domain, so the "Order folder" link opens for the PM
+            const of = await findOne(order, PARENT_ID, FOLDER), sf = of ? await findOne(stage, of.id, FOLDER) : null;
+            if (sf) {
+              await drive(`/files/${sf.id}/permissions?${ALL}`, { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: "domain", domain: DOMAIN, role: "reader", allowFileDiscovery: false }) }).catch((e) => console.error("drive-upload: share stage folder", e));
+              stageFolderLink = `https://drive.google.com/drive/folders/${sf.id}`;
+            }
+          }
         }
-        return reply({ link, name: f.name });
+        return reply({ link, name: f.name, stageFolderLink });
       }
       case "slides": {
         const id = String(b.fileId || ""), order = String(b.order || ""), stage = String(b.stage || ""), name = String(b.name || "").trim();
@@ -213,7 +243,7 @@ Deno.serve(async (req) => {
         const nameRe = new RegExp("^" + order + "_Slide \\d{1,4}\\.jpg$");
         if (!files.length || files.length > 400) return reply({ error: "Send 1 to 400 slide previews." }, 400);
         for (const f of files) if (!nameRe.test(String(f.name || "")) || !(Number(f.size) > 0) || Number(f.size) > 30 * 1048576) return reply({ error: "Bad preview file: " + String(f.name || "") }, 400);
-        const dir = await folder(PREVIEWS, await folder(stage, await folder(order, PARENT_ID)));
+        const dir = await folder(PREVIEWS, (await stageDir(order, stage, deckOf(b))).dir);
         await drive(`/files/${dir}/permissions?${ALL}`, { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type: "domain", domain: DOMAIN, role: "reader", allowFileDiscovery: false }) });
         // What's already there (one page is enough for a deck)

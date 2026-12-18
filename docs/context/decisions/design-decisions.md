@@ -89,6 +89,16 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 
 - **Link to Inner Platform** (Uda, 4 Dec 2026; pilot request by a designer): pasted by the DM in Assign order until there is an Inner Platform API; one per order; only shown on the order number in the Distribution table (↗, new tab). Figma 1681:17128.
 
+## Multiple decks per order (Uda's spec, 18 Dec 2026; built dashboard 1.8 + panel v3.14, mock-tested only)
+- An order can hold several decks; each has its own positions, starting at 1. Same order number, same stage for all decks.
+- Single-deck orders look and behave exactly as before: no deck UI, no `deck_no` written (always 1).
+- The DM splits the customer's files before assigning; no mapping from one source deck.
+- A stage is done only when **every** deck has a delivery.
+- Wrong-deck check compares slide counts and never blocks.
+- Base slide count per stage **per deck** lives in `order_stages.base_count` (key now `order_key, stage, deck_no`), so the existing revision logic (`SlideStages.model`) runs once per deck unchanged. Chosen over a JSON map on one row: same code path for one or many decks, and the delivery trigger already writes per row.
+- Slack says "Deck k of n" (never the deck name: names may carry customer content).
+- Label: "Deck N" everywhere (Figma uses "Deck A/B/C" on the review page and Distribution; kept numbers to match the add-in and Slack. Uda to confirm).
+
 ## Access
 - Sign in with Slack.
 - Auto-signup limited to @24slides.com, plus allowlists.

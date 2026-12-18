@@ -54,8 +54,10 @@ const actors = (rows: QueueRow[], ctx: Context) =>
 export function buildMessage(rows: QueueRow[], ctx: Context): Message | null {
   if (!rows.length) return null;
   const rs = [...rows].sort((a, b) => a.id - b.id), first = rs[0], last = rs[rs.length - 1];
-  const order = "#" + first.order_key;
-  const link = (nums: number[]) => ctx.dashboardUrl + "?order=" + encodeURIComponent(first.order_key) + (nums.length ? "&slide=" + uniq(nums)[0] : "");
+  // Multiple decks (18 Dec 2026, sql/order-decks.sql): "#45236, Deck 2 of 3" when the order has 2+ decks; never the deck's name
+  const dk = Number(first.payload.deck_no) || 0, dn = Number(first.payload.deck_count) || 0, multi = dn >= 2 && dk >= 1;
+  const plainOrder = "#" + first.order_key, order = plainOrder + (multi ? `, Deck ${dk} of ${dn}` : "");
+  const link = (nums: number[]) => ctx.dashboardUrl + "?order=" + encodeURIComponent(first.order_key) + (multi ? "&deck=" + dk : "") + (nums.length ? "&slide=" + uniq(nums)[0] : "");
 
   switch (first.event) {
     case "slide_sent":
@@ -93,9 +95,9 @@ export function buildMessage(rows: QueueRow[], ctx: Context): Message | null {
       if (!after.length) return ctx.assignments.length ? { text: `You no longer have slides in ${order}.` } : null;
       if (!before.length) {
         if (last.actor_id && last.actor_id === first.recipient_id)                   // a DM who assigned themselves
-          return { text: `You assigned yourself ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${order} in Slideshot.` };
+          return { text: `You assigned yourself ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${plainOrder} in Slideshot.` };
         const by = who(ctx, last.actor_id, last.actor_name, false);
-        return { text: `${by} assigned you ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${order} in Slideshot.` };
+        return { text: `${by} assigned you ${slidesText(after)} in ${order}. Open the deck in PowerPoint and type ${plainOrder} in Slideshot.` };
       }
       let text = `Your slides in ${order} changed: you now have ${listText(after)}.`;
       const gone = before.filter((n) => !after.includes(n));
