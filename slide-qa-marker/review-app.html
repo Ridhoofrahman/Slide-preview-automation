@@ -1074,9 +1074,11 @@
   .as-decks { display: flex; flex-direction: column; gap: 12px; width: 544px; max-width: 100%; margin-top: -4px; }
   .as-decks[hidden] { display: none; }
   .as-deckrow { position: relative; display: flex; align-items: center; gap: 16px; padding-left: 40px; }
-  .as-deckrow::before { content: ""; position: absolute; left: 19px; top: -32px; width: 15px; height: 52px; box-sizing: border-box; border-left: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; border-bottom-left-radius: 8px; pointer-events: none; }
-  .as-deckrow:first-child::before { top: -17px; height: 37px; }
-  .as-deckrow .lbl { flex: none; font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; }
+  /* Tree line from the Order number field (Uda, 18 Dec 2026: one unbroken line down to the last deck): each row draws its
+     elbow from the gap above it to its middle; every row but the last also carries the line on through the gap below */
+  .as-deckrow::before { content: ""; position: absolute; left: 19px; top: -12px; width: 15px; height: calc(50% + 12px); box-sizing: border-box; border-left: 1px solid #DDE4EE; border-bottom: 1px solid #DDE4EE; border-bottom-left-radius: 8px; pointer-events: none; }
+  .as-deckrow:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: -12px; bottom: -12px; border-left: 1px solid #DDE4EE; pointer-events: none; }   /* straight through, past the elbow's curve; starts at the Order number field's bottom edge (12px gap), never over it */
+  .as-deckrow .lbl { flex: none; min-width: 50px; font-size: 14px; line-height: 20px; color: #6A7389; white-space: nowrap; font-variant-numeric: tabular-nums; }   /* same width for every "Deck N", so the name fields line up */
   .as-deckrow .nm { flex: 1; min-width: 0; }
   .as-deckrow .ct { position: relative; flex: none; width: 123px; }
   .as-dialog .as-deckrow .ct input { padding-right: 56px; -moz-appearance: textfield; }
@@ -1088,7 +1090,7 @@
   .as-deckx:focus-visible { outline: 2px solid #3D66F5; outline-offset: 1px; }
   .as-hdeck, .as-cols > .as-deck { display: none; }
   /* 2+ decks: a "Deck to work" column (Figma 1862:15797: dialog 1144, Designer 200 · Deck 200 · Slides 435 · Note 205) */
-  .as-dialog.decks { width: min(1144px, calc(100vw - 32px)); }
+  .as-dialog.decks, #assignDialog.as-dialog { width: min(1144px, calc(100vw - 32px)); }   /* Assign order opens at the decks width, so + Deck doesn't resize it (Uda, 18 Dec 2026) */
   .as-dialog.decks .as-hdeck, .as-dialog.decks .as-cols > .as-deck { display: block; }
   .as-dialog.decks .as-cols, .as-dialog.decks.fb .as-cols { grid-template-columns: minmax(0, 200fr) minmax(0, 200fr) minmax(0, 435fr) minmax(140px, 205fr); }
   .as-err { margin: 0; font-size: 14px; line-height: 20px; color: #A81A1A; }
@@ -1906,7 +1908,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.8.2";   // dashboard version (no UI); 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
+const DASH_VERSION = "1.8.3";   // dashboard version (no UI); 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key") + (S.decksOn ? ",deck_no" : "");
 // Multiple decks per order (18 Dec 2026, sql/order-decks.sql): S.decksOn once order_decks can be read; only then are deck_no
@@ -3355,7 +3357,7 @@ function renderDecks() {
     const row = el("div", "as-deckrow"), nm = document.createElement("input"), ct = el("span", "ct"), ci = document.createElement("input");
     nm.className = "nm"; nm.placeholder = "Deck name"; nm.maxLength = 120; nm.autocomplete = "off"; nm.value = d.name || ""; nm.setAttribute("aria-label", "Deck " + d.no + " name");
     nm.oninput = () => { d.name = nm.value; nm.classList.remove("bad-f"); $("asErr").textContent = ""; syncDecks(); };
-    ci.type = "number"; ci.min = "1"; ci.step = "1"; ci.inputMode = "numeric"; ci.autocomplete = "off"; ci.value = d.slides || ""; ci.setAttribute("aria-label", "Slides in Deck " + d.no);
+    ci.type = "number"; ci.placeholder = "0"; ci.min = "1"; ci.step = "1"; ci.inputMode = "numeric"; ci.autocomplete = "off"; ci.value = d.slides || ""; ci.setAttribute("aria-label", "Slides in Deck " + d.no);
     ci.oninput = () => { d.slides = Math.max(0, Math.round(Number(ci.value) || 0)); ci.classList.remove("bad-f"); $("asErr").textContent = ""; syncDecks(); };
     ct.append(ci, el("span", "", "Slides"));
     const x = el("button", "as-deckx"); x.type = "button"; x.innerHTML = XRED16; x.setAttribute("aria-label", "Remove Deck " + d.no);
