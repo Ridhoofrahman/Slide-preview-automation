@@ -1066,7 +1066,7 @@
 
 <script>
 const IMAGE_WIDTH = 1600, THUMB_WIDTH = 640;
-const APP_VERSION = "3.18";
+const APP_VERSION = "3.19";
 const STATUS_LABEL = { ready: "Waiting for review", approved: "Approved", changes: "Change needed" };
 const S = { files: {}, savedFiles: {}, filesLoaded: false, noteOpen: false, notes: {}, noteFor: null, undo: null, undoTimer: null, updating: {}, justSent: {}, summaryOpen: false, sb: null, user: null, slides: [], currentId: null, latest: {}, comments: {}, canImage: false, busy: false, thumbToken: 0, channel: null, handlerAdded: false };
 const $ = (id) => document.getElementById(id);
@@ -3166,7 +3166,11 @@ const CB_SVG = {
   chevup: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M13.1335 11.0382C13.3492 11.2539 13.6989 11.2539 13.9146 11.0382C14.1303 10.8224 14.1303 10.4728 13.9146 10.257L8.78113 5.12356C8.34969 4.69216 7.65031 4.69216 7.21887 5.12356L2.0854 10.257C1.86968 10.4728 1.86968 10.8224 2.0854 11.0382C2.30113 11.2539 2.65081 11.2539 2.86654 11.0382L8 5.90469L13.1335 11.0382Z" fill="#5C6480"/></svg>'
 };
 Object.assign(CP_SVG, { rotate: CB_SVG.rotate, tree: CB_SVG.tree });
-function compiledMark() { try { const v = docStore.get("slideshot.compiled"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; return o && o.order && (!S.multi || (Number(o.deck) || 1) === S.deck) ? o : null; } catch (e) { return null; } }
+// The deck a compile mark is for. "deck" already meant the file's slide count on Only-approved files (v3.06), so the deck
+// number is "deckNo" (v3.19, Uda's test #52803: an Only file's mark said deck 5 = its count, so Deck 1 never found its
+// own mark and the final content check spun forever). Marks of v3.14-3.18: "deck" is the number unless mode is "only".
+function markDeck(o) { if (o.deckNo != null) return Number(o.deckNo) || 1; return o.mode !== "only" && o.deck != null ? Number(o.deck) || 1 : null; }
+function compiledMark() { try { const v = docStore.get("slideshot.compiled"); const o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; if (!o || !o.order) return null; const dn = markDeck(o); return !S.multi || dn == null || dn === S.deck ? o : null; } catch (e) { return null; } }
 const fmtWhen = (at) => { try { return new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return ""; } };
 const inchesText = (z) => { const f = (v) => String(+(v / 914400).toFixed(2)); return f(z.cx) + " × " + f(z.cy) + " in"; };
 // What the current stage needs: its assigned positions, the latest sent slide for each, its alternatives, and what blocks compiling
@@ -3832,7 +3836,7 @@ async function runStage() {
       CB.trimmed = true;
     }
     // altLabels: which alternative is which slide, for order_stages.alt_positions after the Drive upload
-    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode, deck: S.multi ? S.deck : undefined,
+    docStore.set("slideshot.compiled", JSON.stringify(Object.assign({ order: p.order, stage: p.stage, at: new Date().toISOString(), alts: CB.altIds, news: CB.addIds, mode: CB.mode, deckNo: S.multi ? S.deck : undefined,
       altLabels: alts.map((r, k) => [r.label, CB.altIds[k]]).filter((x) => x[1]),
       checks: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).filter((x) => x.id) },
       CB.mode === "only" ? { slots: reps.map((it, i) => ({ n: it.n, id: CB.newIds[i] })).concat(CB.bigKeep || []), deck: CB.deck || null } : {})));
@@ -3901,7 +3905,8 @@ function fccSteps(p) {
   return [{ fcc: true, icon: "loader", text: "Final content check" }];
 }
 async function fccRun(force) {
-  const mk = compiledMark(); if (!mk || !$("fccStep")) return;
+  const mk = compiledMark(); if (!$("fccStep")) return;
+  if (!mk) { FCC.state = "empty"; fccPaint(); return; }   // no compile of this file to check: drop the row (never a spinner that doesn't end)
   if (!force && FCC.at === mk.at && FCC.state !== "idle" && FCC.state !== "checking") { fccPaint(); return; }   // results stay until Check again or a new compile
   const tok = ++FCC.token, started = Date.now(); FCC.at = mk.at; FCC.list = []; FCC.err = ""; FCC.state = "idle"; fccPaint();
   try {

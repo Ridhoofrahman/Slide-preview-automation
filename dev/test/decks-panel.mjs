@@ -28,6 +28,19 @@ async function upload(p) {
   return name;
 }
 
+// 0. v3.19 (Uda's test #52803): Deck 1 compiled with Only approved slides; the final content check must finish, not spin
+{ const p = await page('stage=ready&dm=1&decks=3&deck=1&fcc=diff', 900);
+  await p.click('#cbar'); await p.waitForTimeout(2000);
+  if (await vis(p, '#cpSteps .cp-step.warn .cp-act')) { await p.click('#cpSteps .cp-step.warn .cp-act:last-of-type'); await p.waitForTimeout(1500); }
+  const r = await p.$('input[type=radio][value=only]'); if (r) await r.check();
+  await p.click('#cpBtn'); await p.waitForTimeout(5000);
+  const mk = await p.evaluate(() => JSON.parse(Office.context.document.settings.get('slideshot.compiled') || 'null'));
+  ok(mk && mk.deckNo === 1 && mk.mode === 'only', 'only mark: deckNo 1 kept apart from the slide count: ' + JSON.stringify(mk && { deck: mk.deck, deckNo: mk.deckNo, mode: mk.mode }));
+  const st = await p.evaluate(() => FCC.state);
+  ok(st !== 'idle' && st !== 'checking', 'final content check finished after an Only compile: ' + st);
+  await shot(p, 'fcc-only-deck1');
+  await p.close(); }
+
 // 1. Designer assigned in one deck only: no question, Deck 2 is saved, header shows it, same position as Kevin's Deck 1 slide 1
 { const p = await page('decks=d1&n=1');
   ok(!(await vis(p, '#deckView')) && await vis(p, '#appView'), 'designer in one deck: question skipped');
@@ -76,7 +89,7 @@ async function upload(p) {
   ok(plan.total === 7 && plan.size === 12, 'plan is deck 1 only: ' + JSON.stringify(plan));
   await p.click('#cpBtn'); await p.waitForTimeout(3500);
   ok(/Completed/.test(await txt(p, '#cpSteps')), 'compiled');
-  ok(await p.evaluate(() => JSON.parse(Office.context.document.settings.get('slideshot.compiled')).deck) === 1, 'compiled mark has deck 1');
+  ok(await p.evaluate(() => JSON.parse(Office.context.document.settings.get('slideshot.compiled')).deckNo) === 1, 'compiled mark has deckNo 1');
   ok(await p.evaluate(() => (window.__updates || []).some(([t, u]) => t === 'order_stages' && u.compiled_at)), 'order_stages.compiled_at written');
   const name = await upload(p);
   ok(name === 'Annual report', 'file name defaults to the deck name: ' + name);
