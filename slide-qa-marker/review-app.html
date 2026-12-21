@@ -524,9 +524,6 @@
   .bd-stat.tt::before { background: #7D4FE0; }    /* icon/information */
   .bd-stat.int::before { background: #3B74F5; }   /* icon/brand */
   .bd-stat.smp::before { background: #8F98AD; }   /* icon/subtle: Sample Draft (not in Figma yet) */
-  /* Multiple decks: "3 DECKS" chip (Figma 1865:16100; the Figma border #DDE3EC is drawn as outline/soft/neutral) */
-  .bd-decks { display: inline-flex; align-items: center; gap: 4px; height: 20px; box-sizing: border-box; padding: 3px 8px; background: #F7F9FC; border: 1px solid #DDE4EE; border-radius: 4px; font-size: 12px; line-height: 14px; font-weight: 500; color: #5C6480; white-space: nowrap; }
-  .bd-decks svg { width: 12px; height: 12px; flex: none; }
   .bd-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .bd-title { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .bd-title h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #1A1F2E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1912,7 +1909,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.8.5";   // dashboard version (no UI); 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
+const DASH_VERSION = "1.8.6";   // dashboard version (no UI); 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key") + (S.decksOn ? ",deck_no" : "");
 // Multiple decks per order (18 Dec 2026, sql/order-decks.sql): S.decksOn once order_decks can be read; only then are deck_no
@@ -2361,7 +2358,6 @@ function cardMenu(p, anchor) {
   setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { close(); document.removeEventListener("click", off); } }), 0);
 }
 // icon/decks (Figma 1865:16101, exported)
-const DECKS12 = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><path d="M2.5 3.5H7.5C8.05228 3.5 8.5 3.94772 8.5 4.5V8.5C8.5 9.05228 8.05228 9.5 7.5 9.5H2.5C1.94772 9.5 1.5 9.05228 1.5 8.5V4.5C1.5 3.94772 1.94772 3.5 2.5 3.5Z" stroke="#5C6480"/><path d="M3.5 2H9.5C9.76522 2 10.0196 2.10536 10.2071 2.29289C10.3946 2.48043 10.5 2.73478 10.5 3V8" stroke-linecap="round" stroke="#5C6480"/></svg>';
 // Builder DS Icon/regular/ellipsis-vertical (16px, icon/neutral)
 const ELLIPSIS_V = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path transform="translate(7.0857 1.6)" d="M0.914286 10.9714C1.42857 10.9714 1.82857 11.3714 1.82857 11.8857C1.82857 12.4 1.42857 12.8 0.914286 12.8C0.4 12.8 0 12.4 0 11.8857C0 11.3714 0.4 10.9714 0.914286 10.9714ZM0.914286 5.48571C1.42857 5.48571 1.82857 5.88571 1.82857 6.4C1.82857 6.91429 1.42857 7.31429 0.914286 7.31429C0.4 7.31429 0 6.91429 0 6.4C0 5.88571 0.4 5.48571 0.914286 5.48571ZM0 0.914286C0 0.4 0.4 0 0.914286 0C1.42857 0 1.82857 0.4 1.82857 0.914286C1.82857 1.42857 1.42857 1.82857 0.914286 1.82857C0.4 1.82857 0 1.42857 0 0.914286Z" fill="#5C6480"/></svg>';
 // Stage of an order: FIRST DRAFT until a final file is on Drive. After an upload, the order stays on that stage until
@@ -2423,7 +2419,6 @@ function orderCard(p) {
   stats.append(stageChip(stage));
   if (orderMeta((S.assignments || {})[p.key]).internal) stats.append(el("span", "bd-stat int", "INTERNAL"));
   if (p.teams && p.teams.size > 1) { const t = el("span", "bd-stat tt", "TAG TEAM"); t.title = [...p.teams].join(" + "); stats.append(t); }
-  if (p.multi) { const d = el("span", "bd-decks"); d.innerHTML = DECKS12; d.append(p.decks.length + " DECKS"); d.title = p.decks.map(SlideDecks.full).join("\n"); stats.insertBefore(d, stats.children[1] || null); }
   c.append(stats);
   const info = el("div", "bd-info"), title = el("div", "bd-title");
   const t = el("h3", "", p.name); t.title = p.name;
