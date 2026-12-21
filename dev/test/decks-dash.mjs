@@ -45,7 +45,14 @@ const text = (page, sel) => page.$eval(sel, (e) => e.textContent.trim()).catch((
   const page = await open('decks=3&order=351265&slide=1', 1100, 900);
   await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + 'review-top-deck1.png' });
-  ok(!(await page.$eval('#rvDeck', (e) => e.hidden)), 'deck dropdown in the top strip');
+  ok(!(await page.$eval('#rvDeck', (e) => e.hidden)), 'deck dropdown shown');
+  ok(await page.$eval('#rvDeck', (e) => !!e.closest('.rv-head') && e.nextElementSibling && e.nextElementSibling.id === 'rvAdjust'), 'narrow: deck dropdown in the header, before Adjust');
+  await page.click('.rv-deckbtn'); await page.waitForTimeout(200);
+  const m = await page.$eval('.rv-deckmenu', (e) => { const r = e.getBoundingClientRect(); return { r: r.right, w: innerWidth }; });
+  ok(m.r <= m.w, 'narrow: deck menu inside the window');
+  await page.screenshot({ path: OUT + 'review-top-deck-menu.png' });
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(400);
+  ok(await page.$eval('#rvDeck', (e) => !!e.closest('.rv-strip')), 'wide again: deck dropdown back in the side strip');
   await page.close();
 }
 // 3. Banner: 2 of 3 uploaded; then every deck on Drive
