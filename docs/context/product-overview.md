@@ -25,7 +25,8 @@
 6. The DM copies the link for the PM.
 
 ## Status (22 Dec 2026)
-- Panel **v3.19** (dashboard 1.9):
+- Panel **v3.19** (dashboard 1.10):
+  - **Upcoming orders on today's Distribution**: one row per designer with "2 upcoming orders · next deadline Wed, 23 Dec" and "View 23 Dec →" (dashboard 1.10, 22 Dec 2026, pilot question by Indah; mock-tested);
   - **Slack notification settings** per DM (When a slide is done / When a designer is done + deadline reminder / Hourly summary / Off) and a new order card ⋯ menu (Copy final link with a per-deck menu; Compile removed) (dashboard 1.9, mock- and PGlite-tested; needs `sql/notification-settings.sql` and a `notify-slack` redeploy; 22 Dec 2026);
   - **multiple decks per order**: the DM adds decks in Assign order, designers pick their file's deck once, DMs compile and upload deck by deck into one Drive folder per deck; a stage is done when every deck is on Drive; single-deck orders unchanged (v3.14–3.19 / 1.8–1.8.6, mock-tested; needs `sql/order-decks.sql` and redeploys of `drive-upload` and `notify-slack`; 18 Dec 2026);
   - board and review page load every slide of the last 30 days, page by page: orders older than the newest 1000 slides showed "nothing sent yet" (Supabase returns at most 1000 rows per request); the daily clean-up decides only from a complete read; the add-in reads an order's slides page by page too (dashboard 1.7, v3.13, mock-tested with 2,500 slides; 17 Dec 2026);

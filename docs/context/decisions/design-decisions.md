@@ -16,6 +16,7 @@
 ## Orders and distribution
 - Order identity = order number. Revisions keep the same ID as their First Draft (Inner Platform).
 - Distribution is per stage; only the latest stage counts.
+- Distribution shows upcoming orders on today's page, so DMs don't think a new order is missing (Indah, 22 Dec 2026).
 - Slide positions follow the file as it changes: numbering and full deck vs working file are re-read; sent slides keep their positions (Uda, 16 Dec 2026, v3.12).
 - Sent positions follow the designer: another designer's send never moves my slide, even with the same slide id (Uda, 9 Dec 2026, v3.01).
 - Treatment points: Fix-up 1, Redesign 4, Redraw 8, Feedback (FB) 0.25 / 0.5 / 1 / 4 per slide (3 Dec 2026).

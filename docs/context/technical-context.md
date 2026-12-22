@@ -9,7 +9,7 @@
 | File | Role |
 |---|---|
 | `panel.html` | The add-in, one file; `APP_VERSION` bumps on every change (now 3.13) |
-| `review-app.html` | The dashboard; `DASH_VERSION` in the code, not shown (1.7 since 17 Dec 2026: paged reads, every shot of the last 30 days) |
+| `review-app.html` | The dashboard; `DASH_VERSION` in the code, not shown (1.10 since 22 Dec 2026: upcoming orders row on today's Distribution) |
 | `compare-original.js` | Compare engine, lazy-loaded |
 | `slide-details.js` | Fonts and speaker notes |
 | `positions.js` | Which sent slide holds an order position (`SlidePositions`), shared by panel and dashboard (v2.87) |

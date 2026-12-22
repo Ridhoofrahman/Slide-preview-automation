@@ -899,6 +899,18 @@
   .dd-none { margin: 0; padding: 24px 20px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6A7389; }   /* empty table (Figma 1820:27784): row padding 16 + cell 8, text-s/Medium */
   .dd-box { padding: 0; border: 1px solid #DDE4EE; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); overflow: auto hidden; }   /* the table itself carries the border */
   .dd-table { min-width: 860px; }
+  /* Upcoming orders row (today only; mock JpywrX8nnRDPmB356bQRT9, Uda 22 Dec 2026) */
+  .dd-up { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; margin: 0; padding: 10px 20px; border: 0; border-top: 1px solid #DDE4EE; background: #F7F9FC; font: inherit; font-size: 14px; line-height: 20px; color: #454C63; text-align: left; cursor: pointer; }
+  .dd-up:hover { background: #EEF2F8; }
+  .dd-up:hover .dd-upgo { text-decoration: underline; }
+  .dd-up:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
+  .dd-upic { display: inline-flex; color: #5C6480; }
+  .dd-upic svg { width: 16px; height: 16px; }
+  .dd-uptx { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .dd-uptx .dot { width: 4px; height: 4px; flex: none; display: grid; place-items: center; }
+  .dd-uptx .dot::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: #C2CCDB; }   /* divider/strong, as in the deadline cell */
+  .dd-uptx b { font-weight: 500; color: #1A1F2E; }
+  .dd-upgo { flex: none; font-weight: 500; color: #2557D4; }
   .dd-tr { display: flex; align-items: stretch; font-size: 14px; line-height: 20px; color: #454C63; }
   /* Columns (Figma 483:16733, 2026-11-30): order 240, type 300, slides to work (flex), deadline 160, approved 148; each column after the first has a 1px outline/soft/neutral line on its left, full row height */
   .dd-tr > span { box-sizing: border-box; display: flex; align-items: center; }
@@ -1958,7 +1970,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.9.1";   // dashboard version (no UI); 1.9.1 = hover on notification options; 1.9 = Slack notification settings + order card menu; 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
+const DASH_VERSION = "1.10";   // dashboard version (no UI); 1.10 = upcoming orders row on today's Distribution; 1.9.1 = hover on notification options; 1.9 = Slack notification settings + order card menu; 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key") + (S.decksOn ? ",deck_no" : "");
 // Multiple decks per order (18 Dec 2026, sql/order-decks.sql): S.decksOn once order_decks can be read; only then are deck_no
@@ -2948,6 +2960,8 @@ function designerCard(d) {
     // Older days still waiting show on today's page with their date
     r.carry = today && r.late && r.t < t0;
   });
+  // Upcoming (Indah, 22 Dec 2026): on today's page, unfinished current-stage orders with a deadline after today
+  const up = today ? rows.filter((r) => !r.past && !r.complete && r.t !== Infinity && r.t >= d1) : [];
   // This day's orders: deadline on the day; today also gets unfinished overdue orders and orders without a deadline
   rows.splice(0, rows.length, ...rows.filter((r) => (r.t >= d0 && r.t < d1) || r.carry || (today && r.t === Infinity)));
   // Assigned points: slides × TREAT_POINTS over the orders of this day (finished ones too)
@@ -3041,9 +3055,26 @@ function designerCard(d) {
     if (!S.viewer) { row.onclick = open; row.onkeydown = (e) => { if (e.key === "Enter") open(); }; }
     body.append(row);
   });
-  if (!rows.length) body.append(el("p", "dd-none", "No order assigned yet"));
-  table.append(body); box.append(table); card.append(box);
+  if (!rows.length) body.append(el("p", "dd-none", up.length ? "No order due today" : "No order assigned yet"));
+  table.append(body);
+  if (up.length) table.append(upcomingRow(up, d.name));
+  box.append(table); card.append(box);
   return card;
+}
+// One row at the bottom of a designer's table on today's page: "2 upcoming orders · next deadline Wed, 23 Dec   View 23 Dec →"
+// (mock JpywrX8nnRDPmB356bQRT9, Uda 22 Dec 2026); a click moves the page to that day, like the date arrows
+function upcomingRow(up, name) {
+  const next = new Date(Math.min(...up.map((r) => r.t))); next.setHours(0, 0, 0, 0);
+  const days = Math.round((next - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  const wd = next.toLocaleDateString("en-GB", { weekday: "short" }), dm = next.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const n = up.length, what = n + (n === 1 ? " upcoming order" : " upcoming orders");
+  const b = el("button", "dd-up"); b.type = "button";
+  b.setAttribute("aria-label", what + " for " + name + ", next deadline " + wd + ", " + dm + ". View " + dm);
+  const ic = el("span", "dd-upic"); ic.innerHTML = ICONS.calday;
+  const tx = el("span", "dd-uptx"); tx.append(el("b", "", what), el("span", "dot"), document.createTextNode("next deadline " + wd + ", " + dm));
+  b.append(ic, tx, el("span", "dd-upgo", "View " + dm + " \u2192"));
+  b.onclick = () => { BOARD.day = days; hideNotePop(); renderBoard(); };
+  return b;
 }
 // ---- Activity panel (Figma 1440:66675, empty 1440:66770, events 701:7378; decisions in docs/context/features/activity.md)
 // Opens from the side nav on Distribution and Assigned orders, over the page; closes on the button or a click outside.

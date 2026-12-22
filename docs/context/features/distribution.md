@@ -59,6 +59,7 @@ Uses the existing Assign form (`openAssign(key, title, preset, {mode, stage})`, 
 
 ## Distribution view
 - One day per page, one card per designer. A designer with no orders that day comes last with the table header (no count) and the row "No order assigned yet" (Figma 1820:27784, 15 Dec 2026; before, free designers shared one card).
+- **Upcoming orders** (dashboard 1.10, 22 Dec 2026; pilot question by Indah: a new order with tomorrow's deadline seemed missing; mock https://claude.ai/artifact/JpywrX8nnRDPmB356bQRT9; mock-tested only): on **today's page only**, a designer with unfinished orders of the current stage whose deadline is after today gets one row at the bottom of the table: calendar icon, "**2 upcoming orders** · next deadline Wed, 23 Dec" and, on the right, "View 23 Dec →" (row `#F7F9FC`, top line `#DDE4EE`, text `#454C63`, link `#2557D4`; hover `#EEF2F8`). A click moves the page to that day, like the date arrows. Completed orders and orders without a deadline don't count (no deadline stays on today as before). With nothing due today but upcoming orders the table reads "No order due today", then the row; with nothing at all it still reads "No order assigned yet". The Assigned orders count and Assigned points stay for the day shown. Other days: no row. Mock `/review?dist=1&up=1`.
 - Assigned points per designer.
 - Deadlines: **Overdue** in red, under 2 h in yellow, Completed in green.
 - `+` on a card assigns an order to that designer.

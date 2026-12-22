@@ -60,7 +60,17 @@ if(new URLSearchParams(location.search).get('dist')){const h=(x)=>new Date(Date.
  db.slide_assignments.push(Object.assign(A('Order #777001','uBudi','Budi','Cascade',[1,2,3],h(50)),{stage:'Sample Draft',treatments:{fu:[1,2],rd:[3],rw:[]}}));
  X('Order #351265',a=>({deadline:h(-26)}));
  // the First Draft of #351164, three days ago: history kept under the Revision 1 rows above
- db.slide_assignments.push(Object.assign(A('Order #351164','uBudi','Budi','Cascade',[1,2,3,4,5,7,9],h(-72)),{stage:'First Draft',treatments:{fu:[1,2,3,4],rd:[5,7],rw:[9]}}));}
+ db.slide_assignments.push(Object.assign(A('Order #351164','uBudi','Budi','Cascade',[1,2,3,4,5,7,9],h(-72)),{stage:'First Draft',treatments:{fu:[1,2,3,4],rd:[5,7],rw:[9]}}));
+ // &up=1 (upcoming row, 22 Dec 2026): fixed days at 15:00; Dewi only upcoming; Rama a completed order in 3 days (not counted);
+ // Lina an order without a deadline (stays on today); Thomas a tag team order with Syarif in 2 days
+ if(new URLSearchParams(location.search).get('up')){const day=(n)=>{const x=new Date();x.setDate(x.getDate()+n);x.setHours(15,0,0,0);return x.toISOString()};
+  db.slide_assignments.push(Object.assign(A('Order #888001','uDewi','Dewi','Cascade',[1,2,3],day(2)),{stage:'First Draft',treatments:{fu:[1,2,3],rd:[],rw:[]}}),
+   Object.assign(A('Order #888002','uDewi','Dewi','Cascade',[1],day(4)),{stage:'First Draft',treatments:{fu:[1],rd:[],rw:[]}}),
+   Object.assign(A('Order #888003','uRama','Rama','Cascade',[1,2],day(3)),{stage:'First Draft',treatments:{fu:[1,2],rd:[],rw:[]}}),
+   Object.assign(A('Order #888004','uLina','Lina','Cascade',[1],null),{stage:'First Draft',treatments:{fu:[1],rd:[],rw:[]}}),
+   Object.assign(A('Order #888005','uThomas','Thomas','Cascade',[1,2],day(2)),{stage:'First Draft',treatments:{fu:[1,2],rd:[],rw:[]}}),
+   Object.assign(A('Order #888005','uSyarif','Syarif','Trident',[3],day(2)),{stage:'First Draft',treatments:{fu:[3],rd:[],rw:[]}}));
+  db.slide_shots.push(shot('Order #888003',1,'r1','a','approved',30,'Cascade','Rama'),shot('Order #888003',2,'r2','b','approved',35,'Cascade','Rama'));}}
 // ?tdm=1: an active temporary DM (Budi, with a note) and a scheduled one (Rama, tomorrow); ?viewer=temp: signed in as Budi, temporary DM now
 db.temp_dms=[];
 if(new URLSearchParams(location.search).get('tdm')||VIEWER==='temp'){const at=(d,hh)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(hh,0,0,0);return x.toISOString()};const hr=new Date().getHours();
