@@ -18,7 +18,7 @@ Direct messages from the Slideshot bot, batched per recipient and order.
 ## Notification settings (dashboard 1.9, 22 Dec 2026; Figma 1884:26800 menu, 1884:26868 dialog; mock- and database-tested only)
 Each DM chooses how the **review messages** reach them (slides sent, new versions, alternatives). Assignment, approval and change-request messages are unchanged.
 - **Where:** account menu › **Notification settings** (first item, above Assign temporary DM), for DMs and active Temporary DMs. Hidden until `sql/notification-settings.sql` has run on live.
-- **Dialog:** "Notification settings" / "Choose when you'd like to receive order updates in Slack." Four radios; nothing changes until **Save**; a failed save keeps the dialog open with "Couldn't save your setting. Try again." No toast on success.
+- **Dialog:** "Notification settings" / "Choose when you'd like to receive order updates in Slack." Four radios; nothing changes until **Save**; a failed save keeps the dialog open with "Couldn't save your setting. Try again." No toast on success. Hover on an option (dashboard 1.9.1, Uda 22 Dec 2026; not in Figma): row `#F7F9FC`, an empty radio's border `#C2CCDB`, a checked one `#0C7F49`.
 
 | Option | What happens |
 |---|---|
