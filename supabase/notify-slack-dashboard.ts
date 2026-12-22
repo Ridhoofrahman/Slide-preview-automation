@@ -4,6 +4,10 @@
 // Called every minute by pg_cron (sql/notifications-cron.sql) with the header x-cron-secret.
 // Each run: claim the due groups (notify_claim, skip locked), build one message per group, send it as a DM
 // from the Slideshot bot (chat.postMessage, channel = the recipient's Slack user id), mark the rows sent.
+// The run itself is runOnce in messages.ts (also run by dev/test/notify-settings.mjs against a real Postgres); this file
+// gives it its reads and writes. Notification settings (sql/notification-settings.sql, 22 Dec 2026): groups of a DM on
+// When a designer is done are held (notify_hold) until the designer has nothing left; Hourly summary groups and the
+// missing slides reminder are built here too.
 // Failures retry after 1, 5 and 15 minutes; after 5 attempts the rows keep last_error.
 //
 // Secrets: SLACK_BOT_TOKEN (xoxb-…), NOTIFY_CRON_SECRET. DRY_RUN is on unless DRY_RUN=false: messages are
@@ -12,12 +16,13 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // ---- messages.ts (inlined) ----
-// Slack message text for one group of queued events (pure functions, no I/O; tested with dev/notify-test.mjs).
+// Slack message text for one group of queued events, and one sender run (runOnce). No I/O of its own: the run gets its
+// reads and writes through Deps (index.ts: Supabase; dev/test/notify-settings.mjs: a real Postgres in PGlite).
 // Privacy: order number, slide numbers, counts, people's names and a link only. Never slide images,
-// comment text, customer or file names.
+// comment text, customer, file or deck names.
 
 type QueueRow = {
-  id: number; event: string; recipient_id: string; actor_id: string | null; actor_name: string | null;
+  id: number; event: string; recipient_id: string | null; actor_id: string | null; actor_name: string | null;
   order_key: string; payload: Record<string, any>; group_key: string;
 };
 type Person = { user_id: string; name: string | null; team: string | null; slack_user_id: string | null; email: string | null };
@@ -131,107 +136,203 @@ function buildMessage(rows: QueueRow[], ctx: Context): Message | null {
   return null;
 }
 
-// ---- index.ts ----
-
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-const TOKEN = Deno.env.get("SLACK_BOT_TOKEN") || "";
-const SECRET = Deno.env.get("NOTIFY_CRON_SECRET") || "";
-const DRY_RUN = (Deno.env.get("DRY_RUN") ?? "true").toLowerCase() !== "false";
-const DASHBOARD = "https://ridhoofrahman.github.io/Slide-preview-automation/slide-qa-marker/review.html";
-
-function sameSecret(a: string, b: string): boolean {
-  if (!a || !b || a.length !== b.length) return false;
-  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
+// ---- Notification settings (sql/notification-settings.sql, 22 Dec 2026) ----
+// Group kinds by key: "<recipient>|<order>|done|…" When a designer is done, "<recipient>|hourly" Hourly summary,
+// event deadline_reminder (recipient set at send time), anything else as before (When a slide is done and the other events).
+type Kind = "plain" | "done" | "hourly" | "reminder";
+function kindOf(g: QueueRow[]): Kind {
+  const parts = g[0].group_key.split("|");
+  if (g[0].event === "deadline_reminder") return "reminder";
+  if (parts[1] === "hourly") return "hourly";
+  if (parts[2] === "done") return "done";
+  return "plain";
 }
+// One row of notify_order_state: what is left per deck and designer in the order's current stage
+type StateRow = { stage: string | null; deck_no: number; designer_id: string | null; designer_name: string | null; team: string | null;
+  assigned: number; unsent: number; changes: number; waiting: number; deadline: string | null };
+type ShotInfo = { id: string; order_key: string | null; stage: string | null; deck_no: number | null };
+type Delivery = { order_key: string; stage: string; deck_no?: number | null };
 
-async function slack(method: string, body: Record<string, unknown>): Promise<any> {
-  const r = await fetch("https://slack.com/api/" + method, {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + TOKEN, "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(10000),
+const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+const designerKey = (r: QueueRow) => String(r.payload.designer_key ?? r.payload.designer ?? "");
+const designerOf = (r: QueueRow) => (r.payload.designer || "A designer") + (r.payload.team ? "_" + r.payload.team : "");
+const orderText = (r: QueueRow) => {
+  const dk = Number(r.payload.deck_no) || 0, dn = Number(r.payload.deck_count) || 0;
+  return "#" + r.order_key + (dn >= 2 && dk >= 1 ? `, Deck ${dk} of ${dn}` : "");
+};
+// "slides 1–9, new versions of slides 3 and 5 and an alternative of slide 1" (a slide sent new and again counts as new)
+function sendsText(rows: QueueRow[]): string {
+  const main = rows.filter((r) => !isAlt(r)), alts = rows.filter(isAlt);
+  const fresh = uniq(main.filter((r) => Number(r.payload.version) <= 1).map((r) => Number(r.payload.slide_number)));
+  const again = uniq(main.filter((r) => Number(r.payload.version) > 1).map((r) => Number(r.payload.slide_number))).filter((n) => !fresh.includes(n));
+  const parts: string[] = [];
+  if (fresh.length) parts.push(slidesText(fresh));
+  if (again.length) parts.push("new versions of " + slidesText(again));
+  const altNums = alts.map((r) => Number(r.payload.alternative_of));
+  if (altNums.length) parts.push(altNums.length === 1 ? "an alternative of slide " + altNums[0] : "alternatives of " + slidesText(altNums));
+  return joinAnd(parts);
+}
+// When a designer is done: how many slides the designer still owes in that order, stage and deck (unsent + changes).
+// null = unknown (no state): send anyway.
+function leftFor(rows: QueueRow[], state: StateRow[] | null): number | null {
+  if (!state) return null;
+  const key = designerKey(rows[0]), deck = Number(rows[0].payload.deck_no) || 1;
+  return state.filter((s) => (s.deck_no || 1) === deck && (isUuid(key) ? s.designer_id === key : s.designer_name === key))
+    .reduce((n, s) => n + (s.unsent || 0) + (s.changes || 0), 0);
+}
+function buildDoneMessage(rows: QueueRow[], ctx: Context): Message | null {
+  const rs = [...rows].sort((a, b) => a.id - b.id), last = rs[rs.length - 1];
+  const nums = uniq(rs.map((r) => Number(r.payload.slide_number)));
+  if (!nums.length) return null;
+  const dk = Number(last.payload.deck_no) || 0, multi = (Number(last.payload.deck_count) || 0) >= 2 && dk >= 1;
+  const main = uniq(rs.filter((r) => !isAlt(r)).map((r) => Number(r.payload.slide_number)));
+  const url = ctx.dashboardUrl + "?order=" + encodeURIComponent(last.order_key) + (multi ? "&deck=" + dk : "") + "&slide=" + (main[0] || nums[0]) + (main.length ? "" : "&alt=1");
+  return { text: `${designerOf(last)} has sent all their slides in ${orderText(last)}: ${sendsText(rs)}.`, url };
+}
+// Hourly summary: rows whose slide is deleted, or whose stage (and deck) is already on Drive, are left out
+function hourlyRows(rows: QueueRow[], shots: Map<string, ShotInfo>, delivered: Delivery[]): QueueRow[] {
+  return rows.filter((r) => {
+    const s = shots.get(String(r.payload.shot_id));
+    if (!s) return false;
+    return !(s.stage && delivered.some((d) => d.order_key === r.order_key && d.stage === s.stage && (Number(d.deck_no) || 1) === (Number(s.deck_no) || 1)));
   });
-  const j = await r.json().catch(() => ({ ok: false, error: "http " + r.status }));
-  if (!j.ok) throw new Error(method + ": " + (j.error || "failed"));
-  return j;
+}
+function buildHourlyMessage(rows: QueueRow[], ctx: Context): Message | null {
+  if (!rows.length) return null;
+  const rs = [...rows].sort((a, b) => a.id - b.id), byOrder = new Map<string, QueueRow[]>();
+  for (const r of rs) { const k = orderText(r); byOrder.set(k, [...(byOrder.get(k) || []), r]); }
+  const lines: string[] = [];
+  for (const [order, list] of byOrder) {
+    const byDesigner = new Map<string, QueueRow[]>();
+    for (const r of list) { const k = designerOf(r); byDesigner.set(k, [...(byDesigner.get(k) || []), r]); }
+    lines.push(`• ${order}: ` + [...byDesigner].map(([who, l]) => `${who} sent ${sendsText(l)}`).join("; ") + ".");
+  }
+  const count = new Set(rs.map((r) => String(r.payload.shot_id))).size;
+  return { text: `Hourly summary: ${plural(count, "slide")} to review.\n` + lines.join("\n"), url: ctx.dashboardUrl };
+}
+// Missing slides reminder, per recipient team. null = nothing missing for that team.
+function reminderValid(row: QueueRow, state: StateRow[] | null): boolean {
+  if (!state || !state.length) return false;
+  const st = state[0];
+  if ((st.stage || null) !== (row.payload.stage || null)) return false;                     // the order moved to another stage
+  const a = st.deadline ? new Date(st.deadline).getTime() : NaN, b = row.payload.deadline ? new Date(row.payload.deadline).getTime() : NaN;
+  return a === b;                                                                            // deadline changed: its own reminder
+}
+const missingTeams = (state: StateRow[]) =>
+  [...new Set(state.filter((s) => s.team && s.designer_id && (s.unsent || 0) + (s.changes || 0) > 0).map((s) => s.team as string))];
+function buildReminder(row: QueueRow, state: StateRow[], team: string, ctx: Context, now = Date.now()): Message | null {
+  const mine = state.filter((s) => s.team === team);
+  const owe = new Map<string, number>();
+  for (const s of mine) {
+    const n = (s.unsent || 0) + (s.changes || 0);
+    if (!s.designer_id || n <= 0) continue;
+    const who = (s.designer_name || "A designer") + "_" + team;
+    owe.set(who, (owe.get(who) || 0) + n);
+  }
+  if (!owe.size) return null;
+  const waiting = mine.reduce((n, s) => n + (s.waiting || 0), 0);
+  const mins = Math.max(0, Math.round((new Date(row.payload.deadline).getTime() - now) / 60000));
+  const due = mins >= 90 ? "in " + plural(Math.round(mins / 60), "hour") : mins > 0 ? "in " + plural(mins, "minute") : "now";
+  const stage = row.payload.stage ? ` (${row.payload.stage})` : "";
+  const list = joinAnd([...owe].sort((a, b) => a[0].localeCompare(b[0])).map(([who, n]) => who + " " + plural(n, "slide")));
+  const wait = waiting ? ` ${plural(waiting, "slide")} ${waiting === 1 ? "waits" : "wait"} for your review.` : "";
+  return { text: `#${row.order_key}${stage} is due ${due} and slides are still missing. Still to send: ${list}.${wait}`,
+           url: ctx.dashboardUrl + "?order=" + encodeURIComponent(row.order_key) };
 }
 
-// Slack id from the profile cache or the Slack sign-in; else look it up by email and cache it
-async function slackId(p: Person | undefined): Promise<string | null> {
-  if (!p) return null;
-  if (p.slack_user_id) return p.slack_user_id;
-  if (DRY_RUN || !TOKEN || !p.email) return null;
-  try {
-    const j = await slack("users.lookupByEmail", { email: p.email });
-    const id = j.user?.id as string | undefined;
-    if (id) { await admin.from("profiles").update({ slack_user_id: id }).eq("user_id", p.user_id); p.slack_user_id = id; }
-    return id || null;
-  } catch { return null; }
-}
-
-Deno.serve(async (req) => {
-  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-  if (req.method !== "POST") return reply({ error: "method not allowed" }, 405);
-  if (!SECRET) return reply({ error: "NOTIFY_CRON_SECRET is not set" }, 500);
-  if (!sameSecret(req.headers.get("x-cron-secret") || "", SECRET)) return reply({ error: "forbidden" }, 403);
-  if (!DRY_RUN && !TOKEN) return reply({ error: "SLACK_BOT_TOKEN is not set" }, 500);
-
-  const { data: claimed, error } = await admin.rpc("notify_claim", { p_groups: 100 });
-  if (error) return reply({ error: "claim failed: " + error.message }, 500);
-  const rows = (claimed || []) as QueueRow[];
-  if (!rows.length) return reply({ groups: 0, dryRun: DRY_RUN });
-
+// ---- One sender run ----
+type Deps = {
+  claim(): Promise<QueueRow[]>;
+  people(ids: string[]): Promise<Person[]>;
+  shotStatus(ids: string[]): Promise<{ id: string; status: string }[]>;
+  openComments(ids: string[]): Promise<{ shot_id: string }[]>;
+  assignments(order: string): Promise<Assignment[]>;
+  orderState(order: string): Promise<StateRow[] | null>;          // null: couldn't read (function missing)
+  shotInfo(ids: string[]): Promise<ShotInfo[]>;
+  deliveries(orders: string[]): Promise<Delivery[]>;
+  reminderRecipients(teams: string[]): Promise<{ user_id: string; team: string }[]>;
+  send(to: Person | undefined, msg: Message, groupKey: string): Promise<string>;   // the text stored as sent; throws on failure
+  done(ids: number[], message: string | null): Promise<void>;
+  hold(ids: number[]): Promise<void>;
+  failed(ids: number[], error: string): Promise<void>;
+  dashboardUrl: string;
+  now?: () => number;
+};
+async function runOnce(d: Deps) {
+  const rows = await d.claim();
+  if (!rows.length) return { groups: 0 };
   const groups = new Map<string, QueueRow[]>();
   for (const r of rows) groups.set(r.group_key, [...(groups.get(r.group_key) || []), r]);
+  const kinds = new Map<string, Kind>([...groups].map(([k, g]) => [k, kindOf(g)]));
+  const of = (k: Kind) => [...groups].filter(([key]) => kinds.get(key) === k).map(([, g]) => g);
 
-  // Everything the messages need, in a few reads
+  // What is left per order (done + reminder groups)
+  const states = new Map<string, StateRow[] | null>();
+  for (const ok of new Set([...of("done"), ...of("reminder")].map((g) => g[0].order_key)))
+    states.set(ok, await d.orderState(ok).catch(() => null));
+  // Reminder recipients: DMs and active Temporary DMs of the teams with missing slides, on When a designer is done
+  const remTo = new Map<string, { user_id: string; team: string }[]>();
+  for (const g of of("reminder")) {
+    const st = states.get(g[0].order_key) || null;
+    if (!reminderValid(g[0], st)) continue;
+    const teams = missingTeams(st!);
+    remTo.set(g[0].group_key, teams.length ? await d.reminderRecipients(teams).catch(() => []) : []);
+  }
+
   const ids = new Set<string>();
-  for (const r of rows) { ids.add(r.recipient_id); if (r.actor_id) ids.add(r.actor_id); }
-  const { data: ppl } = await admin.rpc("notify_people", { p_ids: [...ids] });
-  const people = new Map<string, Person>(((ppl || []) as Person[]).map((p) => [p.user_id, p]));
+  for (const r of rows) { if (r.recipient_id) ids.add(r.recipient_id); if (r.actor_id) ids.add(r.actor_id); }
+  for (const list of remTo.values()) for (const x of list) ids.add(x.user_id);
+  const people = new Map<string, Person>(((ids.size ? await d.people([...ids]) : []) || []).map((p) => [p.user_id, p]));
 
-  const shotIds = [...new Set(rows.filter((r) => r.event === "approved" || r.event === "changes_requested").map((r) => String(r.payload.shot_id)))];
+  const decisionIds = [...new Set(rows.filter((r) => r.event === "approved" || r.event === "changes_requested").map((r) => String(r.payload.shot_id)))];
   const shotStatus = new Map<string, string>(), openComments = new Map<string, number>();
-  if (shotIds.length) {
-    const { data: shots } = await admin.from("slide_shots").select("id,status").in("id", shotIds);
-    for (const s of shots || []) shotStatus.set(s.id, s.status);
-    const { data: cs } = await admin.from("shot_comments").select("shot_id").in("shot_id", shotIds).eq("resolved", false);
-    for (const c of cs || []) openComments.set(c.shot_id, (openComments.get(c.shot_id) || 0) + 1);
+  if (decisionIds.length) {
+    for (const s of await d.shotStatus(decisionIds)) shotStatus.set(s.id, s.status);
+    for (const c of await d.openComments(decisionIds)) openComments.set(c.shot_id, (openComments.get(c.shot_id) || 0) + 1);
   }
-
   const assignmentsByOrder = new Map<string, Assignment[]>();
-  for (const ok of new Set(rows.filter((r) => r.event === "assignment_changed").map((r) => r.order_key))) {
-    const { data: as } = await admin.from("slide_assignments").select("order_key,order_name,assignee_id,assignee_name,assignee_team,slides").ilike("order_name", "%" + ok + "%");
-    assignmentsByOrder.set(ok, ((as || []) as any[]).filter((a) => String(a.order_name || a.order_key).replace(/\D/g, "") === ok));
+  for (const ok of new Set(rows.filter((r) => r.event === "assignment_changed").map((r) => r.order_key))) assignmentsByOrder.set(ok, await d.assignments(ok));
+  // Hourly: the slides still there, and which stages are on Drive
+  const hourlyIds = [...new Set(of("hourly").flat().map((r) => String(r.payload.shot_id)))];
+  const shots = new Map<string, ShotInfo>(), delivered: Delivery[] = [];
+  if (hourlyIds.length) {
+    for (const s of await d.shotInfo(hourlyIds)) shots.set(String(s.id), s);
+    delivered.push(...await d.deliveries([...new Set(of("hourly").flat().map((r) => r.order_key))]));
   }
 
-  let sent = 0, skipped = 0, failed = 0;
+  let sent = 0, skipped = 0, failed = 0, held = 0;
   for (const [key, g] of groups) {
-    const groupIds = g.map((r) => r.id);
+    const groupIds = g.map((r) => r.id), kind = kinds.get(key)!;
+    const ctx: Context = { people, shotStatus, openComments, assignments: assignmentsByOrder.get(g[0].order_key) || [], dashboardUrl: d.dashboardUrl };
     try {
-      const ctx: Context = { people, shotStatus, openComments, assignments: assignmentsByOrder.get(g[0].order_key) || [], dashboardUrl: DASHBOARD };
-      const msg = buildMessage(g, ctx);
-      if (!msg) { await admin.rpc("notify_done", { p_ids: groupIds, p_message: null }); skipped++; continue; }
-      if (DRY_RUN) {
-        console.log("[dry-run]", key.split("|").slice(1, 3).join(" "), "→", g[0].recipient_id, ":", msg.text, msg.url ? "[Open in Slideshot] " + msg.url : "");
-        await admin.rpc("notify_done", { p_ids: groupIds, p_message: "[dry-run] " + msg.text });
-        sent++; continue;
+      if (kind === "reminder") {
+        const st = states.get(g[0].order_key) || null, out: string[] = [];
+        let errors = 0;
+        for (const to of remTo.get(key) || []) {
+          const msg = buildReminder(g[0], st!, to.team, ctx, d.now ? d.now() : Date.now());
+          if (!msg) continue;
+          try { out.push(await d.send(people.get(to.user_id), msg, key)); } catch (e) { errors++; console.warn("reminder to", to.user_id, "failed:", (e as Error)?.message || e); }
+        }
+        await d.done(groupIds, out.length ? out.join("\n") : null);       // once per deadline, even when one recipient failed
+        if (out.length) sent++; else if (errors) failed++; else skipped++;
+        continue;
       }
-      const channel = await slackId(people.get(g[0].recipient_id));
-      if (!channel) throw new Error("no Slack user for this account");
-      const esc = msg.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");   // names are plain text, not Slack markup
-      const blocks: unknown[] = [{ type: "section", text: { type: "mrkdwn", text: esc } }];
-      if (msg.url) blocks.push({ type: "actions", elements: [{ type: "button", text: { type: "plain_text", text: "Open in Slideshot" }, url: msg.url }] });
-      await slack("chat.postMessage", { channel, text: esc, blocks, unfurl_links: false, unfurl_media: false });
-      await admin.rpc("notify_done", { p_ids: groupIds, p_message: msg.text });
+      let msg: Message | null;
+      if (kind === "done") {
+        const left = leftFor(g, states.get(g[0].order_key) || null);
+        if (left !== null && left > 0) { await d.hold(groupIds); held++; continue; }
+        msg = buildDoneMessage(g, ctx);
+      } else if (kind === "hourly") msg = buildHourlyMessage(hourlyRows(g, shots, delivered), ctx);
+      else msg = buildMessage(g, ctx);
+      if (!msg) { await d.done(groupIds, null); skipped++; continue; }
+      await d.done(groupIds, await d.send(people.get(g[0].recipient_id || ""), msg, key));
       sent++;
     } catch (e) {
       failed++;
-      await admin.rpc("notify_failed", { p_ids: groupIds, p_error: String((e as Error)?.message || e) });
+      await d.failed(groupIds, String((e as Error)?.message || e));
     }
   }
-  return reply({ groups: groups.size, sent, skipped, failed, dryRun: DRY_RUN });
-});
+  return { groups: groups.size, sent, skipped, failed, held };
+}
+
+// ---- index.ts ----

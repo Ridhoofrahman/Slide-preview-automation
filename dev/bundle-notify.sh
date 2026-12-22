@@ -8,7 +8,7 @@ D=supabase/functions/notify-slack
   echo "// = $D/index.ts with $D/messages.ts inlined. Edit those two files, not this one."
   sed -n '1,/^import { createClient/p' $D/index.ts
   echo; echo "// ---- messages.ts (inlined) ----"
-  sed -E 's/^export (type|function|const) /\1 /' $D/messages.ts
+  sed -E 's/^export (type|function|const|async function) /\1 /' $D/messages.ts
   echo; echo "// ---- index.ts ----"
   sed '1,/^import { buildMessage/d' $D/index.ts
 } > supabase/notify-slack-dashboard.ts

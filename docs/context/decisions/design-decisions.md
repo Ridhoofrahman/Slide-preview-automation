@@ -99,6 +99,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 - Slack says "Deck k of n" (never the deck name: names may carry customer content).
 - Label: "Deck N" everywhere (Figma uses "Deck A/B/C" on the review page and Distribution; kept numbers to match the add-in and Slack. Uda to confirm).
 
+- **Order card ⋯ menu** (22 Dec 2026, Figma 1884:30882): Copy final link (only when the latest stage is on Drive, a nested deck menu for 2+ decks), Assign order, Delete order. No Compile item. Label "Assign order" kept (Figma: "Assignment").
+
 ## Access
 - Sign in with Slack.
 - Auto-signup limited to @24slides.com, plus allowlists.
@@ -106,6 +108,8 @@ Each stage (Sample Draft, First Draft, Revision 1, 2, …) is its own explicit s
 ## Notifications
 - Slack direct messages, batched 3 / 5 min; assignment changes go out at the next cron run (window 0, within a minute; Uda, 16 Dec 2026, was 1 min). No images, comment text or customer names.
 - Never about your own action, except assignment changes: a DM who assigns slides to themselves gets "You assigned yourself slides … in #N. Open the deck in PowerPoint and type #N in Slideshot." (Uda, 16 Dec 2026; live in `notify_enqueue` since that day).
+
+- **Notification settings** (Uda's spec, 22 Dec 2026; dashboard 1.9): per DM, for review messages only: When a slide is done (default = old behaviour), When a designer is done (+ reminder 2 h before the deadline), Hourly summary, Off. Stored per user (`notification_settings`); no row = When a slide is done, so the release changes nobody's messages. Per-order settings on hold.
 
 ## Content check
 - Feature named Content check (as in the Inner Platform), 8 Dec 2026.

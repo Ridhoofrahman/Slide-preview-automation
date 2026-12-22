@@ -563,6 +563,18 @@
   .bd-menuitem:hover:not(:disabled) { background: #F7F9FC; }
   .bd-menuitem:disabled { color: #A3ADC2; cursor: not-allowed; }
   .bd-menuitem.danger { color: #A81A1A; font-weight: 400; background: none; }
+  /* Order card ⋯ menu (Figma 1884:30882, 22 Dec 2026): 180 wide, padding 4, items 38 high (padding 8, radius 8) in text-s/Regular
+     text/body; opens 5px left of the ⋯ and 8px under it, to the left of it when there is no room on the right. Shadow/m */
+  .bd-cmenu { right: auto; width: 180px; min-width: 0; box-sizing: border-box; }
+  .bd-cmenu .bd-menuitem { display: flex; align-items: center; gap: 8px; height: 38px; box-sizing: border-box; padding: 8px; border-radius: 8px; color: #454C63; }
+  .bd-cmenu .bd-menuitem.danger { color: #D62020; }
+  .bd-cmenu .bd-menuitem:focus-visible, .bd-sub .rv-deckitem:focus-visible { outline: 2px solid #3D66F5; outline-offset: -2px; }
+  .bd-cmenu .bd-menuitem .lb { flex: 1; min-width: 0; }
+  .bd-cmenu .bd-menuitem svg { flex: none; width: 16px; height: 16px; }
+  .bd-cmenu .bd-menuitem[aria-expanded="true"] { background: #F7F9FC; }
+  /* Nested menu: one item per deck, as the review page's deck menu (Figma 1876:4202) without a status */
+  .bd-sub { position: absolute; z-index: 7; width: 280px; box-sizing: border-box; padding: 4px; display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border: 1px solid #DDE4EE; border-radius: 8px; box-shadow: var(--sh-m); }
+  .bd-sub[hidden] { display: none; }
   .bd.solo .bd-body { grid-template-columns: 1fr; }
   .bd-retention { margin: 4px 0 0; font-size: 12px; color: #A3ADC2; }
   .bd-state { min-height: calc(100vh - 56px - 64px - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
@@ -1394,6 +1406,23 @@
   .bd-new:disabled, .dd-head .bd-new:disabled, .dd-head .bd-new:disabled:hover { background: #DDE4EE; color: #A3ADC2; cursor: not-allowed; box-shadow: none; }   /* background/disabled/default, text/disabled (Figma 1351:55834) */
   .dd-add:disabled, .dd-add:disabled:hover { color: #5C6480; cursor: not-allowed; }   /* the table's + keeps its colour in Figma 1351:54828; it just does nothing */
 
+  /* ---- Notification settings (Figma 1884:26868, 22 Dec 2026): 600 wide, title text-base/Medium, description text-s/Regular
+     text/caption, one bordered list (radius 8) of options padded 8/12 with a line between; Builder DS Checkbox "Circle" 16px:
+     white + outline/soft/neutral, selected background/success/default + outline/soft/success with the white check */
+  .ns-dialog { width: min(600px, calc(100vw - 32px)); }
+  .ns-desc { margin: 0; font-size: 14px; line-height: 20px; color: #6A7389; }
+  .ns-opts { display: flex; flex-direction: column; border: 1px solid #DDE4EE; border-radius: 8px; overflow: hidden; }
+  .ns-opt { position: relative; display: grid; grid-template-columns: 16px 1fr; column-gap: 8px; row-gap: 4px; align-items: center; padding: 8px 12px; background: #FFFFFF; cursor: pointer; }
+  .ns-opt + .ns-opt { border-top: 1px solid #DDE4EE; }
+  .as-dialog .ns-opt input { position: absolute; width: 1px; height: 1px; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+  .ns-dot { width: 16px; height: 16px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid #DDE4EE; border-radius: 999px; background: #FFFFFF; box-shadow: 0 2px 4px -4px rgba(24,39,75,.05); }   /* the checkbox's own shadow in Figma */
+  .ns-dot svg { display: none; }
+  .ns-opt input:checked + .ns-dot { background: #12A45F; border-color: #7ED9A8; }
+  .ns-opt input:checked + .ns-dot svg { display: block; }
+  .ns-opt input:focus-visible + .ns-dot { outline: 2px solid #3D66F5; outline-offset: 2px; }
+  .ns-name { font-size: 14px; line-height: 20px; font-weight: 500; color: #454C63; }
+  .ns-sub { grid-column: 2; font-size: 14px; line-height: 20px; color: #6A7389; }
+
   /* ---- Temporary DM (Figma 1365:55851) ---- */
   /* Account menu (Figma 1365:57437): padding 8, gap 8, radius 12; head name 14 Medium, team 12 caption; items 36 high, 14 Medium */
   .bd-memenu { min-width: 210px; box-sizing: border-box; padding: 8px; gap: 8px; border-radius: 12px; box-shadow: var(--sh-m); }
@@ -1706,6 +1735,7 @@
           <div class="bd-mehead"><strong id="meName"></strong><span class="bd-team" id="myTeam" hidden></span></div>
           <div class="bd-medivider" aria-hidden="true"></div>
           <div class="bd-meitems">
+            <button id="nsOpen" class="bd-menuitem" type="button" role="menuitem" hidden>Notification settings</button>
             <button id="tdOpen" class="bd-menuitem" type="button" role="menuitem" hidden>Assign temporary DM</button>
             <button id="me" class="bd-menuitem" type="button" role="menuitem">Change your name</button>
             <button id="signOutBtn" class="bd-menuitem" type="button" role="menuitem">Sign out</button>
@@ -1868,6 +1898,21 @@
     <div class="as-actions"><span class="sp"></span><button type="button" class="as-cancel" id="tdCancel">Cancel</button><button type="submit" class="as-save" id="tdSave">Set as temporary DM</button></div>
   </form>
 </dialog>
+<!-- Slack notification settings (22 Dec 2026, Figma 1884:26868; sql/notification-settings.sql). Check icon exported from Figma -->
+<dialog id="nsDialog" class="as-dialog ns-dialog" aria-labelledby="nsTitle" aria-describedby="nsDesc">
+  <form id="nsForm" novalidate>
+    <h2 id="nsTitle">Notification settings</h2>
+    <p class="ns-desc" id="nsDesc">Choose when you’d like to receive order updates in Slack.</p>
+    <div class="ns-opts" role="radiogroup" aria-labelledby="nsTitle">
+      <label class="ns-opt"><input type="radio" name="nsMode" value="slide"><span class="ns-dot" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10" fill="none"><path transform="translate(1.5 1.5)" d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke="#FFFFFF" stroke-linecap="round"/></svg></span><span class="ns-name">When a slide is done</span><span class="ns-sub">A message each time slides are sent.</span></label>
+      <label class="ns-opt"><input type="radio" name="nsMode" value="designer"><span class="ns-dot" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10" fill="none"><path transform="translate(1.5 1.5)" d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke="#FFFFFF" stroke-linecap="round"/></svg></span><span class="ns-name">When a designer is done</span><span class="ns-sub">One message when a designer has sent all their slides for an order, and a reminder if any are still missing 2 hours before the deadline.</span></label>
+      <label class="ns-opt"><input type="radio" name="nsMode" value="hourly"><span class="ns-dot" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10" fill="none"><path transform="translate(1.5 1.5)" d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke="#FFFFFF" stroke-linecap="round"/></svg></span><span class="ns-name">Hourly summary</span><span class="ns-sub">One message an hour with the new slides from all your orders. No message if nothing is new.</span></label>
+      <label class="ns-opt"><input type="radio" name="nsMode" value="off"><span class="ns-dot" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10" fill="none"><path transform="translate(1.5 1.5)" d="M0.500002 3.92865L2.44718 6.0149C2.674 6.25793 3.07042 6.21605 3.24145 5.93099L6.5 0.500076" stroke="#FFFFFF" stroke-linecap="round"/></svg></span><span class="ns-name">Off</span><span class="ns-sub">No Slack messages about slides to review. Check the dashboard instead.</span></label>
+    </div>
+    <p class="as-err" id="nsErr" role="alert"></p>
+    <div class="as-actions"><span class="sp"></span><button type="button" class="as-cancel" id="nsCancel">Cancel</button><button type="submit" class="as-save" id="nsSave">Save</button></div>
+  </form>
+</dialog>
 <dialog id="deleteDialog" class="confirm" aria-labelledby="delTitle">
   <h2 id="delTitle"></h2>
   <p id="delBody"></p>
@@ -1909,7 +1954,7 @@ const RETENTION_DAYS = cfg.RETENTION_DAYS || 30; // projects are removed this lo
 // Load reduction (16 Dec 2026; sql/load-reduction.sql): the board reads every column but details (fonts and speaker notes, the
 // bulk of each row), which the review page fetches for the open version only (shotDetails). order_key = the order's digits,
 // filled by trigger; before that SQL has run it isn't there and the board reads without it (S.noOrderKey).
-const DASH_VERSION = "1.8.6";   // dashboard version (no UI); 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
+const DASH_VERSION = "1.9";   // dashboard version (no UI); 1.9 = Slack notification settings + order card menu; 1.8 = multiple decks per order; 1.1 = load reduction; 1.2 = stacked review page (≤ 1200px); 1.3 = slide details popover; 1.4 = Builder DS date + time picker; 1.5 = slide strip on the left (wider than 1200px); 1.6 = order activity; 1.7 = paged reads (every shot of the last 30 days)
 const SHOT_COLS = "id,file_key,project,slide_id,slide_number,alternative_of,total_slides,version,designer,designer_id,team,note,image_path,status,reviewed_by,reviewed_at,created_at,stage";
 const shotCols = () => SHOT_COLS + (S.noOrderKey ? "" : ",order_key") + (S.decksOn ? ",deck_no" : "");
 // Multiple decks per order (18 Dec 2026, sql/order-decks.sql): S.decksOn once order_decks can be read; only then are deck_no
@@ -2058,57 +2103,6 @@ function copyText(text, onDone) {
 const baseFileText = (p) => p && stageNum(orderStage(p)) >= 2 ? "Open the file you sent the customer last (or the one they sent back)" : "Open the customer’s original file";
 const compileHint = (p) => baseFileText(p) + " in PowerPoint, then click Compile slides in Slideshot.";
 const allSlidesApproved = (p) => !!p && p.slides.length > 0 && projectProgress(p).allApproved && p.slides.every((s) => s.status === "approved");
-// Run fn with another deck on screen, then put the shown deck back (card numbers over every deck)
-function withDeck(p, no, fn) { const was = p.deck; useDeck(p, no); try { return fn(); } finally { useDeck(p, was); } }
-const orderAllApproved = (p) => !!p && (p.decks || [{ no: 1 }]).every((d) => withDeck(p, d.no, () => allSlidesApproved(p)));
-// "Compile order": a starter .pptx (assets/compile-starter.pptx with the order number filled in). Opened in PowerPoint,
-// Slideshot reads "Compile Order #N" from its first slide and adds the saved slide files (panel: enterCompile).
-function loadScript(src) { return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => fail(new Error("couldn't load " + src)); document.head.append(t); }); }
-// The starter slide is laid out for 13.333 x 7.5 in (12192000 x 6858000 EMU). For another slide size, scale its shapes
-// and text by the same factor (the gradient background fills any size); the illustration stays in the bottom-left corner.
-async function scaleStarterSlide(zip, size) {
-  const cx = Number((size.match(/\bcx="(\d+)"/) || [])[1]), cy = Number((size.match(/\bcy="(\d+)"/) || [])[1]);
-  if (!cx || !cy || (cx === 12192000 && cy === 6858000)) return;
-  const r = Math.min(cx / 12192000, cy / 6858000), n = (v) => Math.round(Number(v) * r);
-  let xml = await zip.file("ppt/slides/slide1.xml").async("string");
-  xml = xml.replace(/<a:off x="(-?\d+)" y="(-?\d+)"\/>/g, (m, x, y) => '<a:off x="' + n(x) + '" y="' + n(y) + '"/>')
-    .replace(/<a:ext cx="(\d+)" cy="(\d+)"\/>/g, (m, a, b) => '<a:ext cx="' + n(a) + '" cy="' + n(b) + '"/>')
-    .replace(/\bsz="(\d+)"/g, (m, v) => 'sz="' + Math.max(100, Math.round((Number(v) * r) / 50) * 50) + '"')
-    .replace(/<a:spcPts val="(\d+)"\/>/g, (m, v) => '<a:spcPts val="' + n(v) + '"/>');
-  // keep the illustration on the bottom edge
-  xml = xml.replace(/(name="Slideshot art"[\s\S]*?<a:off x="-?\d+" y=")(\d+)("\/><a:ext cx="\d+" cy=")(\d+)/, (m, a, y, b, h) => a + Math.max(0, cy - Number(h) + n(19050)) + b + h);
-  zip.file("ppt/slides/slide1.xml", xml);
-}
-async function downloadCompileStarter(p) {
-  const id = orderId(p.name || p.key);
-  try {
-    if (!window.JSZip) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
-    const res = await fetch("assets/compile-starter.pptx?v=" + Date.now()); if (!res.ok) throw new Error("starter file " + res.status);
-    const zip = await JSZip.loadAsync(await res.arrayBuffer());
-    // The starter has no add-in part since 2026-11-26 (auto-open showed an empty pane on Mac): the slide says to click Slideshot
-    for (const part of ["ppt/slides/slide1.xml", "ppt/webextensions/webextension1.xml"]) { const f = zip.file(part); if (f) zip.file(part, (await f.async("string")).split("{{ORDER}}").join(id)); }
-    // Same slide size as the order's slides: with a different size PowerPoint scales every inserted slide and writes
-    // its text formatting into the slide (white titles turned black on a 20 x 11.25 in deck, found 2026-11-24)
-    try {
-      const f = await S.sb.from("slide_files").select("storage_path").eq("order_key", id).limit(1);
-      const path = !f.error && f.data[0] && f.data[0].storage_path;
-      if (path) {
-        const dl = await S.sb.storage.from("slide-files").download(path);
-        if (!dl.error) {
-          const one = await JSZip.loadAsync(await dl.data.arrayBuffer());
-          const size = ((await one.file("ppt/presentation.xml").async("string")).match(/<p:sldSz\b[^>]*\/>/) || [])[0];
-          if (size) {
-            const pres = await zip.file("ppt/presentation.xml").async("string"); zip.file("ppt/presentation.xml", pres.replace(/<p:sldSz\b[^>]*\/>/, size));
-            await scaleStarterSlide(zip, size);
-          }
-        }
-      }
-    } catch (e) { console.warn("Slideshot: starter keeps the default slide size:", e); }
-    const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Order " + id + " - compile.pptx";
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 15000);
-  } catch (e) { window.alert("Couldn't make the compile file: " + (e.message || e)); }
-}
 // Remove orders with no activity for RETENTION_DAYS (runs at most once a day per browser). Decides only from complete data
 // (17 Dec 2026): every slide sent in the last RETENTION_DAYS (S.shots, every page) and every older slide (paged). An order is
 // active when any of its slides (by order digits, any spelling) was sent within RETENTION_DAYS.
@@ -2337,25 +2331,98 @@ function openProject(p, keepStage) {
   const first = list.find((x) => x.status === "ready") || list.find((x) => x.status === "changes") || list[0];
   if (first) openReview(keyOf(first));
 }
+// The final file links of the order's current stage, one per deck, or null while that stage isn't (fully) on Drive.
+// Several decks: only when every deck of the stage has its file (Uda, 22 Dec 2026).
+function finalLinks(p) {
+  const key = orderId(p.name || p.key), stage = orderStage(p);
+  const ds = (S.allDeliveries || []).filter((d) => d.order_key === key && d.stage === stage && d.link);   // newest first
+  if (!p.multi) return ds.length ? [ds[0]] : null;
+  const out = (p.decks || []).map((dk) => ds.find((d) => deckNo(d) === dk.no));
+  return out.length && out.every(Boolean) ? out : null;
+}
+const stageLinkText = (stage) => "Link to " + (stage === "First Draft" ? "the First Draft" : stage) + " copied";
+// Order card ⋯ menu (Figma 1884:30882, 22 Dec 2026): Copy final link (only when the stage is on Drive; 2+ decks: a nested
+// menu with one item per deck), Assign order, Delete order (real DMs). Arrow keys move, → / Enter open the nested menu,
+// ← / Esc close it; it opens on hover too and to the left when there is no room on the right.
+function closeCardMenus() {
+  document.querySelectorAll(".bd-cmenu").forEach((m) => { if (m._close) m._close(false); else m.remove(); });
+}
 function cardMenu(p, anchor) {
-  document.querySelectorAll(".bd-menu").forEach((m) => m.remove());
-  const m = el("div", "bd-menu"); m.setAttribute("role", "menu");
-  const prog = projectProgress(p);
-  const item = (label, fn, opts = {}) => { const b = el("button", "bd-menuitem" + (opts.danger ? " danger" : ""), label); b.setAttribute("role", "menuitem"); b.disabled = !!opts.disabled; if (opts.title) b.title = opts.title; b.onclick = (e) => { e.stopPropagation(); m.remove(); fn(); }; m.append(b); };
-  const fin = finalFile(p);
-  // Multiple decks: one link per deck uploaded in the latest uploaded stage
-  if (fin && p.multi) (S.allDeliveries || []).filter((d) => d.order_key === fin.order_key && d.stage === fin.stage).sort((a, b) => deckNo(a) - deckNo(b))
-    .forEach((d) => item("Copy final file link (" + fin.stage + ", " + SlideDecks.label(deckNo(d)) + ")", () => copyText(d.link, () => toast("Link to " + SlideDecks.label(deckNo(d)) + " copied")), { title: d.file_name }));
-  else if (fin) item("Copy final file link (" + fin.stage + ")", () => copyText(fin.link, () => toast("Link to " + (fin.stage === "First Draft" ? "the First Draft" : fin.stage) + " copied")), { title: fin.file_name });
-  item("Compile order", () => toast(compileHint(p), 6000), { disabled: !orderAllApproved(p), title: orderAllApproved(p) ? compileHint(p) : "Available when every slide is approved" });
+  closeCardMenus();
+  const m = el("div", "bd-menu bd-cmenu"); m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Actions for " + p.name);
+  let sub = null, subBtn = null, subTimer = 0;
+  const close = (focusBack) => {
+    clearTimeout(subTimer); m.remove(); anchor.setAttribute("aria-expanded", "false");
+    document.removeEventListener("click", outside, true); document.removeEventListener("keydown", onKey, true);
+    if (focusBack) anchor.focus();
+  };
+  m._close = close;
+  const item = (label, fn, opts = {}) => {
+    const b = el("button", "bd-menuitem" + (opts.danger ? " danger" : "")); b.type = "button"; b.setAttribute("role", "menuitem");
+    b.append(el("span", "lb", label));
+    if (opts.title) b.title = opts.title;
+    if (fn) b.onclick = (e) => { e.stopPropagation(); close(false); fn(); };
+    m.append(b); return b;
+  };
+  const links = finalLinks(p), stage = orderStage(p);
+  if (links && !p.multi) item("Copy final link", () => copyText(links[0].link, () => toast(stageLinkText(stage))), { title: links[0].file_name });
+  else if (links) {
+    subBtn = item("Copy final link", null);
+    subBtn.insertAdjacentHTML("beforeend", CHEV_R); subBtn.setAttribute("aria-haspopup", "menu"); subBtn.setAttribute("aria-expanded", "false");
+    sub = el("div", "bd-sub"); sub.setAttribute("role", "menu"); sub.setAttribute("aria-label", "Final links by deck"); sub.hidden = true;
+    links.forEach((d) => {
+      const rec = deckRec(p, deckNo(d)) || { no: deckNo(d) }, name = (rec.name || "").trim();
+      const o = el("button", "rv-deckitem"); o.type = "button"; o.setAttribute("role", "menuitem"); if (d.file_name) o.title = d.file_name;
+      const t = el("span", "t"); if (name) t.append(el("span", "", SlideDecks.label(rec)));
+      t.append(el("b", "", name || SlideDecks.label(rec))); o.append(t);
+      o.onclick = (e) => { e.stopPropagation(); close(false); copyText(d.link, () => toast("Link to " + SlideDecks.label(rec) + " copied")); };
+      sub.append(o);
+    });
+    m.append(sub);
+    const openSub = (focusFirst) => {
+      clearTimeout(subTimer);
+      if (sub.hidden) {
+        sub.hidden = false; subBtn.setAttribute("aria-expanded", "true");
+        // Right of the menu, first deck level with the item; to the left when it doesn't fit in the window
+        sub.style.top = (subBtn.offsetTop - 5) + "px"; sub.style.left = "calc(100% + 5px)"; sub.style.right = "auto";   // 4px outside the menu's 1px border
+        if (sub.getBoundingClientRect().right > window.innerWidth - 8) { sub.style.left = "auto"; sub.style.right = "calc(100% + 5px)"; }
+      }
+      if (focusFirst) sub.querySelector("button").focus();
+    };
+    const closeSub = (focusParent) => { clearTimeout(subTimer); sub.hidden = true; subBtn.setAttribute("aria-expanded", "false"); if (focusParent) subBtn.focus(); };
+    const later = () => { clearTimeout(subTimer); subTimer = setTimeout(() => closeSub(false), 250); };   // time to move the pointer across
+    subBtn.onclick = (e) => { e.stopPropagation(); openSub(e.detail === 0); };   // keyboard (Enter / Space) also moves focus in
+    subBtn.onmouseenter = () => openSub(false); subBtn.onmouseleave = later;
+    sub.onmouseenter = () => clearTimeout(subTimer); sub.onmouseleave = later;
+    m._openSub = openSub; m._closeSub = closeSub;
+  }
   if (canAssign()) item("Assign order", () => openAssign(p.key));
   if (canManage()) item("Delete order", () => askDeleteProject(p.key), { danger: true });
+  // Another item under the pointer closes the nested menu after the same short delay, so a diagonal move into it works
+  m.querySelectorAll(":scope > .bd-menuitem").forEach((b) => { if (b !== subBtn) b.addEventListener("mouseenter", () => { if (sub && !sub.hidden) subBtn.onmouseleave(); }); });
   const card = anchor.closest(".bd-card") || anchor.parentElement;
-  m.style.top = (anchor.getBoundingClientRect().bottom - card.getBoundingClientRect().top + 4) + "px";
   card.append(m); anchor.setAttribute("aria-expanded", "true");
-  const close = () => { m.remove(); anchor.setAttribute("aria-expanded", "false"); };
-  m.addEventListener("click", () => anchor.setAttribute("aria-expanded", "false"));
-  setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { close(); document.removeEventListener("click", off); } }), 0);
+  const a = anchor.getBoundingClientRect(), c = card.getBoundingClientRect();
+  m.style.top = (a.bottom - c.top - card.clientTop + 8) + "px";               // positions count from inside the card's border
+  m.style.left = (a.left - c.left - card.clientLeft - 5) + "px";
+  if (a.left - 5 + m.offsetWidth > window.innerWidth - 8) m.style.left = (a.right - c.left - card.clientLeft + 5 - m.offsetWidth) + "px";   // last card: open to the left
+  function outside(e) { if (!m.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) close(false); }
+  function onKey(e) {
+    const inSub = sub && sub.contains(document.activeElement);
+    const list = [...(inSub ? sub.querySelectorAll("button") : m.querySelectorAll(":scope > .bd-menuitem"))];
+    const i = list.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (inSub) m._closeSub(true); else close(true); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); const n = list.length; if (!n) return;
+      list[i < 0 ? (e.key === "ArrowDown" ? 0 : n - 1) : (i + (e.key === "ArrowDown" ? 1 : n - 1)) % n].focus(); return;
+    }
+    if (e.key === "Home" || e.key === "End") { if (i >= 0) { e.preventDefault(); list[e.key === "Home" ? 0 : list.length - 1].focus(); } return; }
+    if (e.key === "ArrowRight" && subBtn && document.activeElement === subBtn) { e.preventDefault(); m._openSub(true); return; }
+    if (e.key === "ArrowLeft" && inSub) { e.preventDefault(); m._closeSub(true); return; }
+    if (e.key === "Tab") close(false);
+  }
+  setTimeout(() => { document.addEventListener("click", outside, true); document.addEventListener("keydown", onKey, true); }, 0);
+  return m;
 }
 // icon/decks (Figma 1865:16101, exported)
 // Builder DS Icon/regular/ellipsis-vertical (16px, icon/neutral)
@@ -2424,7 +2491,7 @@ function orderCard(p) {
   const t = el("h3", "", p.name); t.title = p.name;
   const more = el("button", "bd-more"); more.type = "button"; more.innerHTML = ELLIPSIS_V;
   more.setAttribute("aria-label", "More actions for " + p.name); more.title = "More actions"; more.setAttribute("aria-haspopup", "menu"); more.setAttribute("aria-expanded", "false");
-  more.onclick = (e) => { e.stopPropagation(); if (more.getAttribute("aria-expanded") === "true") { document.body.click(); return; } cardMenu(p, more); };
+  more.onclick = (e) => { e.stopPropagation(); if (more.getAttribute("aria-expanded") === "true") { closeCardMenus(); return; } const m = cardMenu(p, more); if (e.detail === 0) { const f = m.querySelector(".bd-menuitem"); if (f) f.focus(); } };
   title.append(t, more); info.append(title);
   const row = (label, value) => { const r = el("div", "bd-row"); r.append(el("span", "", label)); if (typeof value === "string") r.append(el("span", "v", value)); else r.append(value); info.append(r); return r; };
   const people = orderPeople(p), avs = el("span", "bd-avs");
@@ -2516,6 +2583,7 @@ function sideNav(me) {
   btn.title = me + (S.myTeam ? " \u00B7 " + S.myTeam : "");
   const menu = $("meMenu");
   $("tdOpen").hidden = !S.realDM;   // only a real DM assigns a temporary DM
+  syncNotifyItem();                 // DMs and active Temporary DMs, once notification_settings is readable
   const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside); };
   const outside = (e) => { if (!menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
   btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); setTimeout(() => document.addEventListener("click", outside), 0); };
@@ -2801,6 +2869,39 @@ async function saveTempDM() {
   if (error) { err(/temp_dms|relation|schema cache/i.test(error.message) ? "The database needs an update first (sql/temp-dms.sql)." : "Couldn't save: " + error.message); return; }
   S.tempDms = (S.tempDms || []).concat(data || row).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
   $("tdDialog").close(); renderBoard(); toast(v.name + " is temporary DM " + (tdActive(data || row) ? "now" : "from " + tdAt(v.from)));
+}
+// ---- Slack notification settings (22 Dec 2026, Figma 1884:26800 / 1884:26868; sql/notification-settings.sql) ----
+// DMs and active Temporary DMs pick how they hear about slides to review. One row per user in notification_settings;
+// no row = When a slide is done (what everyone got before). Until the SQL has run on live the table can't be read and
+// the menu item stays hidden. Nothing is saved until Save; a failed save keeps the dialog open with the error.
+const NS_MODES = ["slide", "designer", "hourly", "off"];
+async function loadNotifySetting() {
+  S.notify = null; syncNotifyItem();
+  if (!S.user || !(S.realDM || S.tempDM)) return;
+  try {
+    const { data, error } = await S.sb.from("notification_settings").select("review_mode").eq("user_id", S.user.id).maybeSingle();
+    if (!error) S.notify = { mode: NS_MODES.includes(data && data.review_mode) ? data.review_mode : "slide" };
+  } catch (e) {}
+  syncNotifyItem();
+}
+function syncNotifyItem() { const b = $("nsOpen"); if (b) b.hidden = !(S.notify && (S.realDM || S.tempDM)); }
+function openNotify() {
+  if (!S.notify) return;
+  $("nsForm").querySelectorAll('input[name="nsMode"]').forEach((r) => { r.checked = r.value === S.notify.mode; });
+  $("nsErr").textContent = ""; $("nsSave").disabled = false;
+  $("nsDialog").showModal();
+  const c = $("nsForm").querySelector('input[name="nsMode"]:checked'); if (c) c.focus();
+}
+async function saveNotify() {
+  const r = $("nsForm").querySelector('input[name="nsMode"]:checked');
+  if (!r || !S.notify) return;
+  $("nsSave").disabled = true; $("nsErr").textContent = "";
+  let error = null;
+  try { ({ error } = await S.sb.from("notification_settings").upsert({ user_id: S.user.id, review_mode: r.value }, { onConflict: "user_id" })); }
+  catch (e) { error = e; }
+  $("nsSave").disabled = false;
+  if (error) { console.warn("Slideshot: notification setting not saved:", error); $("nsErr").textContent = "Couldn’t save your setting. Try again."; return; }
+  S.notify.mode = r.value; $("nsDialog").close();
 }
 // The page changes role when a window starts or ends (or a DM revokes it): reload at that moment
 let tdTimer = null;
@@ -4739,6 +4840,7 @@ async function enter(user, team) {
   $("content").innerHTML = ""; $("boardView").classList.add("solo"); { const e = el("div", "bd-state loading"); e.append(loadingIllo(), el("strong", "", "Loading slides…")); $("content").append(e); }
   try { await loadAll(); } catch (e) { $("content").innerHTML = ""; $("content").append(el("p", "msg err", "Couldn't load slides: " + e.message)); return; }
   renderBoard();
+  loadNotifySetting();   // one small read; shows "Notification settings" in the account menu when the table exists
   if (!S.viewer) openDeepLink();
   rtSync();   // already made by loadAll; no-op unless it failed
   tempDMWatch();
@@ -4868,6 +4970,9 @@ function rtSync() {
   $("asAdd").onclick = () => { const r = assignRow(); $("asRows").append(r); syncStageMode(); updateRemoveButtons(); r.querySelector("select").focus(); r.scrollIntoView({ block: "nearest" }); };
   $("asCancel").onclick = () => $("assignDialog").close();
   $("tdOpen").onclick = openTempDM;
+  $("nsOpen").onclick = openNotify;
+  $("nsCancel").onclick = () => $("nsDialog").close();
+  $("nsForm").addEventListener("submit", (e) => { e.preventDefault(); saveNotify(); });
   $("tdCancel").onclick = () => $("tdDialog").close();
   $("tdForm").addEventListener("submit", (e) => { e.preventDefault(); saveTempDM(); });
   $("tdForm").addEventListener("input", tdSync); $("tdForm").addEventListener("change", tdSync);

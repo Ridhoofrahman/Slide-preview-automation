@@ -33,7 +33,8 @@
 - `deck_no int not null default 1` on `slide_assignments`, `slide_shots`, `slide_files`, `deliveries`, `compile_errors`, `order_stages`; keys now `order_stages (order_key, stage, deck_no)`, `deliveries (order_key, stage, deck_no)`, `slide_files (file_key, slide_id)` unchanged; `order_stages.compiled_at` (set by the add-in after a compile). `positions.js` keys positions by order | deck | slide number. Both apps read `deck_no` only when `order_decks` is readable and write it only on 2+ decks;
 - `compile_errors`: every compile or Drive upload error the add-in meets (v2.95, `sql/compile-errors.sql`; each user inserts own rows, DMs read);
 - `login_handoffs`;
-- `notification_queue`: Slack messages waiting to be sent.
+- `notification_queue`: Slack messages waiting to be sent. Since `sql/notification-settings.sql` (dashboard 1.9): event `deadline_reminder`, nullable `recipient_id` (reminder rows, fanned out by the function), held rows have `send_after = 'infinity'`.
+- `notification_settings` (`sql/notification-settings.sql`): one row per user, `review_mode` slide | designer | hourly | off; own row read/write (RLS), members only; no row = slide. A trigger regroups waiting rows when it changes. RPCs for the function: `notify_order_state`, `notify_reminder_recipients`, `notify_hold`; `notify_enqueue` / `notify_claim` rewritten; trigger `notify_deadline_queue` on `slide_assignments`. Run after notifications, temp-dm-notify, load-reduction, revision-stages and order-decks SQL; safe to run twice.
 
 **Storage:**
 - bucket `slides` holds the slide images and voice notes;
@@ -46,7 +47,7 @@
 
 **Edge functions:**
 - `login-handoff`: Slack sign-in through the system browser;
-- `notify-slack`: the Slack notifier; called **every minute** by the cron job `slideshot-notify-slack` (`pg_cron` + `net.http_post`); with nothing due it returns right after `notify_claim` (one cheap query; the 30-day clean-up of sent rows runs hourly since 16 Dec 2026);
+- `notify-slack`: the Slack notifier; called **every minute** by the cron job `slideshot-notify-slack` (`pg_cron` + `net.http_post`); logic in `runOnce` (`messages.ts`, I/O injected; tested by `node dev/test/notify-settings.mjs` against PGlite, devDependency `@electric-sql/pglite`); with nothing due it returns right after `notify_claim` (one cheap query; the 30-day clean-up of sent rows runs hourly since 16 Dec 2026);
 - `drive-upload`: final files to Google Drive; DMs and active Temporary DMs.
 
 They are pasted by hand in the Supabase dashboard, with JWT verification off.

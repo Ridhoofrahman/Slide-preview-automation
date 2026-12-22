@@ -2,13 +2,17 @@
 // Called every minute by pg_cron (sql/notifications-cron.sql) with the header x-cron-secret.
 // Each run: claim the due groups (notify_claim, skip locked), build one message per group, send it as a DM
 // from the Slideshot bot (chat.postMessage, channel = the recipient's Slack user id), mark the rows sent.
+// The run itself is runOnce in messages.ts (also run by dev/test/notify-settings.mjs against a real Postgres); this file
+// gives it its reads and writes. Notification settings (sql/notification-settings.sql, 22 Dec 2026): groups of a DM on
+// When a designer is done are held (notify_hold) until the designer has nothing left; Hourly summary groups and the
+// missing slides reminder are built here too.
 // Failures retry after 1, 5 and 15 minutes; after 5 attempts the rows keep last_error.
 //
 // Secrets: SLACK_BOT_TOKEN (xoxb-…), NOTIFY_CRON_SECRET. DRY_RUN is on unless DRY_RUN=false: messages are
 // logged and stored in notification_queue.message, nothing goes to Slack.
 // Deploy with JWT verification OFF (pg_cron calls it with the cron secret, not a user token).
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { buildMessage, type Assignment, type Context, type Person, type QueueRow } from "./messages.ts";
+import { runOnce, type Deps, type Person, type QueueRow } from "./messages.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -56,59 +60,39 @@ Deno.serve(async (req) => {
   if (!sameSecret(req.headers.get("x-cron-secret") || "", SECRET)) return reply({ error: "forbidden" }, 403);
   if (!DRY_RUN && !TOKEN) return reply({ error: "SLACK_BOT_TOKEN is not set" }, 500);
 
-  const { data: claimed, error } = await admin.rpc("notify_claim", { p_groups: 100 });
-  if (error) return reply({ error: "claim failed: " + error.message }, 500);
-  const rows = (claimed || []) as QueueRow[];
-  if (!rows.length) return reply({ groups: 0, dryRun: DRY_RUN });
-
-  const groups = new Map<string, QueueRow[]>();
-  for (const r of rows) groups.set(r.group_key, [...(groups.get(r.group_key) || []), r]);
-
-  // Everything the messages need, in a few reads
-  const ids = new Set<string>();
-  for (const r of rows) { ids.add(r.recipient_id); if (r.actor_id) ids.add(r.actor_id); }
-  const { data: ppl } = await admin.rpc("notify_people", { p_ids: [...ids] });
-  const people = new Map<string, Person>(((ppl || []) as Person[]).map((p) => [p.user_id, p]));
-
-  const shotIds = [...new Set(rows.filter((r) => r.event === "approved" || r.event === "changes_requested").map((r) => String(r.payload.shot_id)))];
-  const shotStatus = new Map<string, string>(), openComments = new Map<string, number>();
-  if (shotIds.length) {
-    const { data: shots } = await admin.from("slide_shots").select("id,status").in("id", shotIds);
-    for (const s of shots || []) shotStatus.set(s.id, s.status);
-    const { data: cs } = await admin.from("shot_comments").select("shot_id").in("shot_id", shotIds).eq("resolved", false);
-    for (const c of cs || []) openComments.set(c.shot_id, (openComments.get(c.shot_id) || 0) + 1);
-  }
-
-  const assignmentsByOrder = new Map<string, Assignment[]>();
-  for (const ok of new Set(rows.filter((r) => r.event === "assignment_changed").map((r) => r.order_key))) {
-    const { data: as } = await admin.from("slide_assignments").select("order_key,order_name,assignee_id,assignee_name,assignee_team,slides").ilike("order_name", "%" + ok + "%");
-    assignmentsByOrder.set(ok, ((as || []) as any[]).filter((a) => String(a.order_name || a.order_key).replace(/\D/g, "") === ok));
-  }
-
-  let sent = 0, skipped = 0, failed = 0;
-  for (const [key, g] of groups) {
-    const groupIds = g.map((r) => r.id);
-    try {
-      const ctx: Context = { people, shotStatus, openComments, assignments: assignmentsByOrder.get(g[0].order_key) || [], dashboardUrl: DASHBOARD };
-      const msg = buildMessage(g, ctx);
-      if (!msg) { await admin.rpc("notify_done", { p_ids: groupIds, p_message: null }); skipped++; continue; }
+  let claimError = "";
+  const data = <T>(r: { data: unknown; error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message); return (r.data || []) as T; };
+  const deps: Deps = {
+    claim: async () => { const r = await admin.rpc("notify_claim", { p_groups: 100 }); if (r.error) { claimError = r.error.message; return []; } return (r.data || []) as QueueRow[]; },
+    people: async (ids) => data<Person[]>(await admin.rpc("notify_people", { p_ids: ids })),
+    shotStatus: async (ids) => data(await admin.from("slide_shots").select("id,status").in("id", ids)),
+    openComments: async (ids) => data(await admin.from("shot_comments").select("shot_id").in("shot_id", ids).eq("resolved", false)),
+    // Exact order spellings (load rules: no ilike '%…%'): digits since the Assign dialog, "order #N" on the oldest rows
+    assignments: async (ok) => (data<any[]>(await admin.from("slide_assignments").select("order_key,order_name,assignee_id,assignee_name,assignee_team,slides").in("order_key", [ok, "order #" + ok])))
+      .filter((a) => String(a.order_name || a.order_key).replace(/\D/g, "") === ok),
+    orderState: async (ok) => { const r = await admin.rpc("notify_order_state", { p_order: ok }); return r.error ? null : (r.data || []) as any; },
+    shotInfo: async (ids) => data(await admin.from("slide_shots").select("id,order_key,stage,deck_no").in("id", ids)),
+    deliveries: async (orders) => data(await admin.from("deliveries").select("order_key,stage,deck_no").in("order_key", orders)),
+    reminderRecipients: async (teams) => data(await admin.rpc("notify_reminder_recipients", { p_teams: teams })),
+    send: async (to, msg, key) => {
       if (DRY_RUN) {
-        console.log("[dry-run]", key.split("|").slice(1, 3).join(" "), "→", g[0].recipient_id, ":", msg.text, msg.url ? "[Open in Slideshot] " + msg.url : "");
-        await admin.rpc("notify_done", { p_ids: groupIds, p_message: "[dry-run] " + msg.text });
-        sent++; continue;
+        console.log("[dry-run]", key.split("|").slice(1, 3).join(" "), "→", to?.user_id, ":", msg.text, msg.url ? "[Open in Slideshot] " + msg.url : "");
+        return "[dry-run] " + msg.text;
       }
-      const channel = await slackId(people.get(g[0].recipient_id));
+      const channel = await slackId(to);
       if (!channel) throw new Error("no Slack user for this account");
       const esc = msg.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");   // names are plain text, not Slack markup
       const blocks: unknown[] = [{ type: "section", text: { type: "mrkdwn", text: esc } }];
       if (msg.url) blocks.push({ type: "actions", elements: [{ type: "button", text: { type: "plain_text", text: "Open in Slideshot" }, url: msg.url }] });
       await slack("chat.postMessage", { channel, text: esc, blocks, unfurl_links: false, unfurl_media: false });
-      await admin.rpc("notify_done", { p_ids: groupIds, p_message: msg.text });
-      sent++;
-    } catch (e) {
-      failed++;
-      await admin.rpc("notify_failed", { p_ids: groupIds, p_error: String((e as Error)?.message || e) });
-    }
-  }
-  return reply({ groups: groups.size, sent, skipped, failed, dryRun: DRY_RUN });
+      return msg.text;
+    },
+    done: async (ids, message) => { await admin.rpc("notify_done", { p_ids: ids, p_message: message }); },
+    hold: async (ids) => { await admin.rpc("notify_hold", { p_ids: ids }); },
+    failed: async (ids, error) => { await admin.rpc("notify_failed", { p_ids: ids, p_error: error }); },
+    dashboardUrl: DASHBOARD,
+  };
+  const out = await runOnce(deps);
+  if (claimError) return reply({ error: "claim failed: " + claimError }, 500);
+  return reply({ ...out, dryRun: DRY_RUN });
 });

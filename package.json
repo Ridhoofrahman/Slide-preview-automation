@@ -13,6 +13,7 @@
     "notify-bundle": "sh dev/bundle-notify.sh"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "jsdom": "^31.0.1",
     "playwright": "^1.48.0"
   }
